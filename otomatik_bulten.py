@@ -399,8 +399,54 @@ def sonuc_raporu_kontrol_et():
     evrim_raporu = beyin.gece_kendini_gelistir()
     if evrim_raporu:
         telegram_gonder(evrim_raporu)
+def canli_radar_tara():
+    try:
+        from mimari_5katman import _canli_saha_baski_getir
+        tarih_bugun = datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d")
+        arsiv_alarm = json.load(open("canli_alarmlar.json", "r", encoding="utf-8")) if os.path.exists("canli_alarmlar.json") else []
+        alarmlar = []
+        hdr = {"User-Agent": "Mozilla/5.0"}
+        u_kok = "https://espn.com"
+        for lig_ad, yol in LIGLER.get("Futbol", {}).items():
+            r = requests.get(f"{u_kok}{yol}/scoreboard?dates={tarih_bugun}", headers=hdr, timeout=5)
+            if r.status_code != 200:
+                continue
+            for ev in (r.json().get("events") or []):
+                comp = (ev.get("competitions") or [{}])[0]
+                st_ad = ((comp.get("status") or {}).get("type") or {}).get("state", "")
+                dk_str = str(((comp.get("status") or {}).get("type") or {}).get("shortDetail") or "")
+                dk_num = int("".join(c for c in dk_str.split("+")[0] if c.isdigit()) or 0)
+                mac_id = str(ev.get("id") or "")
+                if st_ad != "in" or not (55 <= dk_num <= 82) or mac_id in arsiv_alarm:
+                    continue
+                taks = comp.get("competitors") or []
+                if len(taks) < 2:
+                    continue
+                ev_t = next((t for t in taks if t.get("homeAway") == "home"), taks[0])
+                dep_t = next((t for t in taks if t.get("homeAway") == "away"), taks[1])
+                ev_ad = (ev_t.get("team") or {}).get("displayName", "Ev")
+                dep_ad = (dep_t.get("team") or {}).get("displayName", "Dep")
+                ev_sk, dep_sk = int(ev_t.get("score") or 0), int(dep_t.get("score") or 0)
+                sb = _canli_saha_baski_getir(lig_ad, ev_ad, dep_ad, tarih_bugun)
+                if not sb:
+                    continue
+                top_isabet = int(sb.get("ev_isabet", 0) + sb.get("dep_isabet", 0))
+                top_korner = int(sb.get("ev_korner", 0) + sb.get("dep_korner", 0))
+                if (top_isabet >= 6 or top_korner >= 8) and abs(ev_sk - dep_sk) <= 1:
+                    arsiv_alarm.append(mac_id)
+                    alarmlar.append(f"⚡ [{lig_ad}] {ev_ad} {ev_sk}-{dep_sk} {dep_ad} ({dk_str})\n   📊 İsabetli Şut: {int(sb.get('ev_isabet',0))}-{int(sb.get('dep_isabet',0))} | Korner: {int(sb.get('ev_korner',0))}-{int(sb.get('dep_korner',0))} -> GOL / BASKI RADARI!")
+        if alarmlar:
+            with open("canli_alarmlar.json", "w", encoding="utf-8") as f:
+                json.dump(arsiv_alarm[-150:], f)
+            telegram_gonder("🚨 CANLI GOL & GERİ DÖNÜŞ RADARI (Spam Korumalı)\n\n" + "\n\n".join(alarmlar[:4]))
+    except Exception:
+        pass
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv.pop(1) == "rapor":
+    if len(sys.argv) > 1 and sys.argv[1] == "rapor":
         sonuc_raporu_kontrol_et()
+    elif len(sys.argv) > 1 and sys.argv[1] == "canli":
+        canli_radar_tara()
     else:
         bulten_olustur_ve_gonder()
+        canli_radar_tara()
