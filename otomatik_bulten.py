@@ -407,7 +407,7 @@ def canli_radar_tara():
         alarmlar = []
         hdr = {"User-Agent": "Mozilla/5.0"}
         u_kok = "https://espn.com"
-        for lig_ad, yol in LIGLER.get("Futbol", {}).items():
+        for lig_ad, yol in TUM_LIGLER.get("Futbol", {}).items():
             r = requests.get(f"{u_kok}{yol}/scoreboard?dates={tarih_bugun}", headers=hdr, timeout=5)
             if r.status_code != 200:
                 continue
