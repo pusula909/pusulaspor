@@ -322,6 +322,9 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             dep_att, dep_yed, _ = dep_st
             bek_ev = ((ev_att + dep_yed) / 2.0) + (2.5 if is_nba else 2.0)
             bek_dep = ((dep_att + ev_yed) / 2.0) - (1.5 if is_nba else 1.0)
+            if is_nba and (bek_ev < 95.0 or bek_dep < 95.0):
+                bek_ev = max(104.0, lig_ort + ((ev_guc - dep_guc) * 9.0) + 2.5)
+                bek_dep = max(102.0, lig_ort - ((ev_guc - dep_guc) * 9.0) - 1.5)
             veri_kaynagi = "Normal Dagilim + Son 6 Mac"
         else:
             fark_puan = (ev_guc - dep_guc) * (18.0 if is_nba else 14.0) + (2.8 if is_nba else 2.2)
