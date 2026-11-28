@@ -1067,6 +1067,15 @@ if gorunum == "Canli Kupon Takip":
                     _ozet_satirlar.append(f"• {_rm.get('Mac')} | {_rm.get('Oynanan')} -> {_rm.get('Skor')} ({_rm.get('Durum')})")
                 telegram_mesaj_gonder(tg_token, tg_chat_id, "\n".join(_ozet_satirlar))
                 st.session_state.kupon_bildirim_gonderildi = True
+        try:
+            import json as _jk
+            _kp_dosya = _jk.load(open("kayitli_kuponlar.json", "r", encoding="utf-8")) if os.path.exists("kayitli_kuponlar.json") else []
+            _kp_id = "_".join(str(x.get("id")) + str(x.get("tahmin")) for x in st.session_state.kupon_listesi)
+            if not any(k.get("kp_id") == _kp_id for k in _kp_dosya):
+                _kp_dosya.append({"kp_id": _kp_id, "tarih": tarih, "tamamlandi": False, "maclar": list(st.session_state.kupon_listesi)})
+                _jk.dump(_kp_dosya[-20:], open("kayitli_kuponlar.json", "w", encoding="utf-8"))
+        except Exception:
+            pass
                 _k_havuz["bildirim_atildi"] = True
 
         st.divider()
