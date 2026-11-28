@@ -1076,7 +1076,7 @@ if gorunum == "Canli Kupon Takip":
                 _jk.dump(_kp_dosya[-20:], open("kayitli_kuponlar.json", "w", encoding="utf-8"))
         except Exception:
             pass
-                _k_havuz["bildirim_atildi"] = True
+        _k_havuz["bildirim_atildi"] = True
 
         st.divider()
         kupon_turu = st.radio(
