@@ -380,6 +380,32 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 _olay_b = f" | ⚡ {_sb_b['son_olay']}" if _sb_b.get("son_olay") else ""
                 _baski_etiket = f"FG: %{_sb_b.get('ev_fg', 0):.0f}-%{ _sb_b.get('dep_fg', 0):.0f}{_olay_b}"
 
+    _smart_etiket = ""
+    try:
+        import os as _os_m, json as _js_m
+        if _os_m.path.exists("haftalik_arsiv.json"):
+            _ars = _js_m.load(open("haftalik_arsiv.json", "r", encoding="utf-8"))
+            _lig_k = [x for x in _ars[-50:] if x.get("lig") == lig_adi]
+            if len(_lig_k) >= 4:
+                _isabet = sum(1 for x in _lig_k if x.get("tuttu")) / len(_lig_k)
+                guven = min(92, max(45, guven + (2 if _isabet >= 0.68 else (-4 if _isabet < 0.45 else 0))))
+        if state == "pre" and b_oran and b_oran > 1.01 and "PAS GEC" not in ana_tercih:
+            _oh = _js_m.load(open("oran_hafizasi.json", "r", encoding="utf-8")) if _os_m.path.exists("oran_hafizasi.json") else {}
+            _mk = f"{tarih_str}_{ev_ad}_{dep_ad}_{ana_tercih}"
+            if _mk not in _oh:
+                _oh[_mk] = b_oran
+                _js_m.dump(dict(list(_oh.items())[-250:]), open("oran_hafizasi.json", "w", encoding="utf-8"))
+            else:
+                _ilk_or = float(_oh[_mk])
+                if _ilk_or > 1.01 and ((_ilk_or - b_oran) / _ilk_or) >= 0.06:
+                    guven = min(92, guven + 3)
+                    _smart_etiket = f" · 📉 Akıllı Para ({_ilk_or}→{b_oran})"
+                elif _ilk_or > 1.01 and ((b_oran - _ilk_or) / _ilk_or) >= 0.08:
+                    guven = max(48, guven - 3)
+                    _smart_etiket = f" · 📈 Oran Yükseldi ({_ilk_or}→{b_oran})"
+    except Exception:
+        pass
+
     adil_oran = round(100.0 / max(10, guven), 2)
     pas_mi = "PAS GEC" in ana_tercih
     ev_yuzde = round(((guven / 100.0) * b_oran - 1.0) * 100, 1) if (b_oran and b_oran > 1.01) else 0.0
@@ -399,8 +425,8 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     oran_sutun = f"%{guven} · {b_oran}" if (b_oran and b_oran > 1.01) else f"%{guven} · Adil {adil_oran}"
     ev_sutun = "⚠️ Askıda" if askida_mi else (f"🔥 {ev_yuzde:+.1f}%" if ev_yuzde >= 2.0 else (f"{ev_yuzde:+.1f}%" if (b_oran and b_oran > 1.01) else "—"))
     _kisa_brm = barem_tercih.replace(" (Beklenti:", " (").replace(" gol)", "g)").replace(" sayi)", "s)").replace("Barem Pas Gec", "Pas").replace("Canli Pas Gec", "Pas").replace("Canli ", "")
-    _kisa_saha = _baski_etiket.split(" | ⚡")[0].replace("Şut:", "Ş:").replace(" K:", " K:") if ("_baski_etiket" in locals() and _baski_etiket) else ""
-    barem_tam = f"{_kisa_brm} · {_kisa_saha}" if _kisa_saha else _kisa_brm
+    _kisa_saha = _baski_etiket.split(" | ⚡").replace("Şut:", "Ş:").replace(" K:", " K:") if ("_baski_etiket" in locals() and _baski_etiket) else ""
+    barem_tam = f"{_kisa_brm} · {_kisa_saha}{_smart_etiket}" if _kisa_saha else f"{_kisa_brm}{_smart_etiket}"
     deger_puani = round(min(9.6, max(3.5, (guven / 10.0) - (1.8 if pas_mi else 0.0))), 1)
     ozet_satir = f"{karar_etiket} | {ana_tercih} ({oran_sutun}) | {barem_tam}"
 
