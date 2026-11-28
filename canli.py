@@ -1822,7 +1822,11 @@ else:
             _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
             _kr = str(_m.get("🎯 Karar", ""))
             _cls = "b-green" if "DEĞERLİ" in _kr else ("b-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr) else ("b-amber" if ("ASKIDA" in _kr or "FAVORİ" in _kr) else "b-gray"))
-            _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_m.get('📌 Tercih','')}</div><div class='p-oran'>{_m.get('📊 İhtimal & Oran','')}</div><div class='p-detay'>{_m.get('💎 Değer & Barem','')}</div></div>")
+            _d_parca = str(_m.get('💎 Değer & Barem', '')).replace("📡 Canlı Akış | ", "").split(" · ")
+            _ust_d = _d_parca[0]
+            _alt_d = " · ".join(_d_parca[1:]) if len(_d_parca) > 1 else ""
+            _sag_html = f"<div style='font-weight:700;color:#0F172A;font-size:12.5px'>{_ust_d}</div>" + (f"<div style='font-size:11px;color:#64748B;margin-top:2px'>{_alt_d}</div>" if _alt_d else "")
+            _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_m.get('📌 Tercih','')}</div><div class='p-oran'>{_m.get('📊 İhtimal & Oran','')}</div><div class='p-detay'>{_sag_html}</div></div>")
         _kart_html.append("</div>")
         st.markdown("".join(_kart_html), unsafe_allow_html=True)
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
