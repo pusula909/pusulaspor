@@ -1794,11 +1794,37 @@ else:
                         _temiz_ai = f"📊 Sistem Analizi ({k['ev']} - {k['dep']}): {k['ozet']} — Canlı veri ve olasılık motoru bu karşılaşmayı günün öne çıkan istatistiksel fırsatları arasına aldı."
                     st.info(_temiz_ai)
 
-        st.subheader(f"{lig} | Canli Skor, IY / Ceyrek Detaylari ve AI Analiz")
-        df_ham = pd.DataFrame(maclar)
-        _pro_sutunlar = [c for c in ["Dakika / Ceyrek", "Maç", "Canli Skor", "🎯 Karar", "📌 Tercih", "📊 İhtimal & Oran", "💎 Değer & Barem"] if c in df_ham.columns]
-        gosterilecek_tablo = df_ham[_pro_sutunlar]
-        st.dataframe(gosterilecek_tablo, use_container_width=True, hide_index=True)
+        st.markdown("""
+        <style>
+        .pro-wrap {background:#F8FAFC; padding:16px; border-radius:18px; border:1px solid #E2E8F0; margin:10px 0 18px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+        .pro-head {display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding:0 4px;}
+        .pro-title {font-size:18px; font-weight:800; color:#0F172A; letter-spacing:-0.3px;}
+        .pro-sub {font-size:12px; color:#64748B; font-weight:600; background:#FFFFFF; padding:4px 10px; border-radius:99px; border:1px solid #E2E8F0;}
+        .pro-row {display:grid; grid-template-columns:115px 1.5fr 85px 1.25fr 1.35fr 115px 1.5fr; align-items:center; gap:10px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:11px 14px; margin-bottom:8px; box-shadow:0 2px 6px rgba(15,23,42,0.03); transition:all .15s ease;}
+        .pro-row:hover {border-color:#94A3B8; box-shadow:0 6px 16px rgba(15,23,42,0.07); transform:translateY(-1px);}
+        .p-dk {font-size:12px; font-weight:700; color:#334155;}
+        .p-live {display:inline-block; background:#FEE2E2; color:#DC2626; padding:3px 8px; border-radius:8px; font-weight:800; font-size:11px;}
+        .p-mac {font-size:13.5px; font-weight:700; color:#0F172A;}
+        .p-skor {font-size:14px; font-weight:800; color:#0F172A; background:#F1F5F9; text-align:center; padding:5px 8px; border-radius:9px; border:1px solid #E2E8F0;}
+        .p-badge {display:inline-block; padding:4px 10px; border-radius:99px; font-size:11.5px; font-weight:700; white-space:nowrap;}
+        .b-green {background:#DCFCE7; color:#15803D; border:1px solid #BBF7D0;}
+        .b-blue {background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD;}
+        .b-amber {background:#FEF3C7; color:#B45309; border:1px solid #FDE68A;}
+        .b-gray {background:#F1F5F9; color:#475569; border:1px solid #E2E8F0;}
+        .p-tercih {font-size:13px; font-weight:700; color:#1E293B;}
+        .p-oran {font-size:12.5px; font-weight:700; color:#0F172A; background:#F8FAFC; padding:4px 8px; border-radius:8px; text-align:center; border:1px solid #E2E8F0;}
+        .p-detay {font-size:12px; font-weight:600; color:#475569; line-height:1.35;}
+        </style>
+        """, unsafe_allow_html=True)
+        _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · Pro Görünüm</div></div>"]
+        for _m in maclar:
+            _dk = str(_m.get("Dakika / Ceyrek", ""))
+            _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
+            _kr = str(_m.get("🎯 Karar", ""))
+            _cls = "b-green" if "DEĞERLİ" in _kr else ("b-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr) else ("b-amber" if ("ASKIDA" in _kr or "FAVORİ" in _kr) else "b-gray"))
+            _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_m.get('📌 Tercih','')}</div><div class='p-oran'>{_m.get('📊 İhtimal & Oran','')}</div><div class='p-detay'>{_m.get('💎 Değer & Barem','')}</div></div>")
+        _kart_html.append("</div>")
+        st.markdown("".join(_kart_html), unsafe_allow_html=True)
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
             import time as _t_auto
             st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
