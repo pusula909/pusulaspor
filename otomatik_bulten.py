@@ -442,11 +442,53 @@ def canli_radar_tara():
     except Exception:
         pass
 
+def kuponlari_kontrol_et():
+    try:
+        if not os.path.exists("kayitli_kuponlar.json"):
+            return
+        kuponlar = json.load(open("kayitli_kuponlar.json", "r", encoding="utf-8"))
+        degisti = False
+        hdr = {"User-Agent": "Mozilla/5.0"}
+        u_kok = "https://espn.com"
+        for kp in kuponlar:
+            if kp.get("tamamlandi"):
+                continue
+            yatan, bitti_say, detaylar = 0, 0, []
+            for m in kp.get("maclar", []):
+                r = requests.get(f"{u_kok}{m.get('yol')}/summary?event={m.get('id')}", headers=hdr, timeout=5)
+                if r.status_code != 200:
+                    continue
+                comp = ((r.json().get("header") or {}).get("competitions") or [{}])[0]
+                st_ad = ((comp.get("status") or {}).get("type") or {}).get("state", "pre")
+                taks = comp.get("competitors") or []
+                ev_s = int(float(next((t.get("score") for t in taks if t.get("homeAway") == "home"), 0) or 0))
+                dep_s = int(float(next((t.get("score") for t in taks if t.get("homeAway") == "away"), 0) or 0))
+                t = str(m.get("tahmin", ""))
+                tuttu = (t == "MS 1" and ev_s > dep_s) or (t == "MS 2" and dep_s > ev_s) or (t == "MS 0" and ev_s == dep_s) or ("UST" in t and (ev_s + dep_s) > float(next((x for x in t.split() if "." in x), 2.5))) or ("ALT" in t and (ev_s + dep_s) < float(next((x for x in t.split() if "." in x), 2.5)))
+                if st_ad == "post":
+                    bitti_say += 1
+                    if not tuttu:
+                        yatan += 1
+                    detaylar.append(f"{'✅' if tuttu else '❌'} {m.get('ev')} {ev_s}-{dep_s} {m.get('dep')} ({t})")
+                else:
+                    detaylar.append(f"⏳ {m.get('ev')} {ev_s}-{dep_s} {m.get('dep')} ({t})")
+            if yatan > 0 or (bitti_say == len(kp.get("maclar", [])) and bitti_say > 0):
+                kp["tamamlandi"] = True
+                degisti = True
+                baslik = "🎉 KUPON KAZANDI!" if yatan == 0 else "❌ KUPON KAYBETTİ!"
+                telegram_gonder(f"{baslik}\n\n" + "\n".join(detaylar))
+        if degisti:
+            json.dump(kuponlar[-20:], open("kayitli_kuponlar.json", "w", encoding="utf-8"))
+    except Exception:
+        pass
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "rapor":
         sonuc_raporu_kontrol_et()
     elif len(sys.argv) > 1 and sys.argv[1] == "canli":
         canli_radar_tara()
+        kuponlari_kontrol_et()
     else:
         bulten_olustur_ve_gonder()
         canli_radar_tara()
+        kuponlari_kontrol_et()
