@@ -1842,6 +1842,58 @@ else:
             _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_m.get('📌 Tercih','')}</div><div class='p-oran'>{_m.get('📊 İhtimal & Oran','')}</div><div class='p-detay'>{_sag_html}</div></div>")
         _kart_html.append("</div>")
         st.markdown("".join(_kart_html), unsafe_allow_html=True)
+        try:
+            import os as _os_k, json as _js_k
+            _karne_yol = "gunluk_performans_karne.json"
+            _kr_veri = _js_k.load(open(_karne_yol, "r", encoding="utf-8")) if _os_k.path.exists(_karne_yol) else {}
+            _t_str = str(tarih)
+            if _t_str not in _kr_veri:
+                _kr_veri[_t_str] = {}
+            _deg = False
+            for _m in maclar:
+                _mid = str(_m.get("ID") or _m.get("Maç"))
+                _terc = str(_m.get("📌 Tercih", ""))
+                _dk_m = str(_m.get("Dakika / Ceyrek", ""))
+                _sk_m = str(_m.get("Canli Skor", "vs"))
+                if "PAS GEC" in _terc:
+                    continue
+                if _mid not in _kr_veri[_t_str] and "CANLI" not in _dk_m and "Bitti" not in _dk_m:
+                    _kr_veri[_t_str][_mid] = {"spor": spor_turu, "mac": _m.get("Maç", ""), "ev": _m.get("Ev Sahibi", ""), "dep": _m.get("Deplasman", ""), "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
+                    _deg = True
+                elif _mid in _kr_veri[_t_str]:
+                    _eski = _kr_veri[_t_str][_mid]
+                    if "Bitti" in _dk_m and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
+                        _p_sk = [int(x.strip()) for x in _sk_m.split("-")]
+                        _es, _ds = _p_sk[0], _p_sk[1]
+                        _t_up = _eski.get("tercih", "")
+                        _ev_n, _dp_n = _eski.get("ev", ""), _eski.get("dep", "")
+                        _tuttu = ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or (_ev_n and _ev_n in _t_up and "Kazanir" in _t_up and _es > _ds) or (_dp_n and _dp_n in _t_up and "Kazanir" in _t_up and _ds > _es)
+                        _eski["skor"] = _sk_m
+                        _eski["durum"] = "✅ TUTTU" if _tuttu else "❌ YATTI"
+                        _deg = True
+                    elif "CANLI" in _dk_m and _eski.get("durum") == "⏳ Bekliyor":
+                        _eski["skor"] = _sk_m
+                        _eski["durum"] = f"📡 Canlı ({_sk_m})"
+                        _deg = True
+            if _deg:
+                _son_gunler = dict(list(_kr_veri.items())[-14:])
+                _js_k.dump(_son_gunler, open(_karne_yol, "w", encoding="utf-8"), ensure_ascii=False)
+            if _kr_veri:
+                st.markdown("### 📊 Günlük Performans & AI Tahmin Karnesi (Futbol & Basketbol)")
+                for _g_tarih in sorted(_kr_veri.keys(), reverse=True):
+                    _g_maclar = list(_kr_veri[_g_tarih].values())
+                    if not _g_maclar:
+                        continue
+                    _tutan = sum(1 for x in _g_maclar if x.get("durum") == "✅ TUTTU")
+                    _yatan = sum(1 for x in _g_maclar if x.get("durum") == "❌ YATTI")
+                    _biten = _tutan + _yatan
+                    _basari = f"%{round((_tutan / _biten) * 100, 1)}" if _biten > 0 else "Maçlar Bekleniyor"
+                    with st.expander(f"📅 {_g_tarih} Karnesi · {len(_g_maclar)} Tahmin | ✅ {_tutan} Tuttu · ❌ {_yatan} Yattı | 🎯 Başarı: {_basari}", expanded=(_g_tarih == _t_str)):
+                        for _km in _g_maclar:
+                            _renk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F1F5F9")
+                            st.markdown(f"<div style='background:{_renk};padding:8px 12px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px;color:#0F172A;'><span><b>[{_km.get('spor','Spor')}]</b> {_km.get('mac','')} — <i>{_km.get('tercih','')}</i></span><span><b>Skor:</b> {_km.get('skor','vs')} | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
+        except Exception:
+            pass
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
             import time as _t_auto
             st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
