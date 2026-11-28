@@ -22,7 +22,7 @@ jobs:
           python-version: '3.11'
 
       - name: Kutuphaneleri Yukle
-        run: pip install requests google-genai
+        run: pip install requests google-genai streamlit
 
       - name: Canli Maclari Tara ve Telegrama Gonder
         env:
@@ -31,10 +31,10 @@ jobs:
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           GROQ_KEY: ${{ secrets.GROQ_KEY }}
         run: |
-          python canli_tarayici.py
+          python otomatik_bulten.py canli
           git config user.name "PusulaSpor Bot"
           git config user.email "bot@pusulaspor.local"
-          git add canli_uyarilar.json
+          git add canli_uyarilar.json canli_alarmlar.json || true
           git commit -m "Canli uyari hafizasi guncellendi" || exit 0
           git pull --rebase origin main || exit 0
           git push
