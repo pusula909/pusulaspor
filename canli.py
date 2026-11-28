@@ -1857,7 +1857,7 @@ else:
             if not _mac_ad or "PAS GEC" in _terc:
                 continue
             if _mac_ad not in _kr_veri[_t_str] and "CANLI" not in _dk_m and "Bitti" not in _dk_m:
-                _kr_veri[_t_str][_mac_ad] = {"spor": str(spor_dal), "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
+                _kr_veri[_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
                 _deg = True
             elif _mac_ad in _kr_veri[_t_str]:
                 _eski = _kr_veri[_t_str][_mac_ad]
