@@ -58,17 +58,14 @@ def _canli_piyasa_oranlari_cek(odds_api_key):
                     elif mk.get("key") == "totals":
                         for out in (mk.get("outcomes") or list()):
                             tot_hat = float(out.get("point") or 0)
-                            if "basketball" in sk and tot_hat > 0 and tot_hat < 160.0:
-                                tot_hat = 0.0
-                                continue
+                            
                             if str(out.get("name") or "").lower() == "over":
                                 tot_ust = float(out.get("price") or 0)
                             elif str(out.get("name") or "").lower() == "under":
                                 tot_alt = float(out.get("price") or 0)
                 if "basketball" in sk and tot_hat < 160.0:
                     tot_hat, tot_ust, tot_alt = 0.0, 0.0, 0.0
-                if ev and dep:
-                    sozluk[(ev, dep)] = {"ms1": h2h_oran.get(ev, 0.0), "msx": h2h_oran.get("DRAW", 0.0), "ms2": h2h_oran.get(dep, 0.0), "barem": tot_hat, "ust": tot_ust, "alt": tot_alt}
+                
         except Exception:
             continue
     return sozluk
@@ -373,7 +370,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             else:
                 barem_tercih, barem_guven = f"Canli Pas Gec ({canli_hat} | Proj: {bek_top})", max(_yz_cu, 100 - _yz_cu)
         elif aktif_hat > 0:
-            _b_hedef = ev_ad if abs(aktif_hat - bek_ev) < 15.0 else (dep_ad if abs(aktif_hat - bek_dep) < 15.0 else "Maç Toplamı")
+            _b_hedef = (ev_ad if abs(aktif_hat - bek_ev) <= abs(aktif_hat - bek_dep) else dep_ad) if (is_nba and aktif_hat < 160.0) else "Maç Toplamı"
             _b_proj = bek_ev if _b_hedef == ev_ad else (bek_dep if _b_hedef == dep_ad else bek_top)
             _b_sigma = max(4.0, round(sigma_top * 0.65, 1)) if _b_hedef != "Maç Toplamı" else sigma_top
             p_ust = 1.0 - _normal_cdf(aktif_hat, _b_proj, _b_sigma)
