@@ -406,6 +406,9 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     except Exception:
         pass
 
+    canli_mi = (state == "in")
+    if canli_mi:
+        b_oran = 0.0
     adil_oran = round(100.0 / max(10, guven), 2)
     pas_mi = "PAS GEC" in ana_tercih
     ev_yuzde = round(((guven / 100.0) * b_oran - 1.0) * 100, 1) if (b_oran and b_oran > 1.01) else 0.0
@@ -413,6 +416,8 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
 
     if pas_mi:
         karar_etiket = "⚪ PAS GEÇ (Dengeli)"
+    elif canli_mi:
+        karar_etiket = "📡 CANLI SAHA ANALİZİ"
     elif askida_mi:
         karar_etiket = "🟠 ORAN ASKIDA (Teyit Et)"
     elif b_oran and b_oran >= 1.35 and ev_yuzde >= 3.0:
@@ -423,7 +428,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         karar_etiket = "🔵 İSTATİSTİK ÜSTÜN"
 
     oran_sutun = f"%{guven} · {b_oran}" if (b_oran and b_oran > 1.01) else f"%{guven} · Adil {adil_oran}"
-    ev_sutun = "⚠️ Askıda" if askida_mi else (f"🔥 {ev_yuzde:+.1f}%" if ev_yuzde >= 2.0 else (f"{ev_yuzde:+.1f}%" if (b_oran and b_oran > 1.01) else "—"))
+    ev_sutun = "📡 Canlı Akış" if canli_mi else ("⚠️ Askıda" if askida_mi else (f"🔥 {ev_yuzde:+.1f}%" if ev_yuzde >= 2.0 else (f"{ev_yuzde:+.1f}%" if (b_oran and b_oran > 1.01) else "—")))
     _kisa_brm = barem_tercih.replace(" (Beklenti:", " (").replace(" gol)", "g)").replace(" sayi)", "s)").replace("Barem Pas Gec", "Pas").replace("Canli Pas Gec", "Pas").replace("Canli ", "")
     _kisa_saha = _baski_etiket.split(" | ⚡")[0].replace("Şut:", "Ş:").replace(" K:", " K:") if ("_baski_etiket" in locals() and _baski_etiket) else ""
     barem_tam = f"{_kisa_brm} · {_kisa_saha}{_smart_etiket}" if _kisa_saha else f"{_kisa_brm}{_smart_etiket}"
