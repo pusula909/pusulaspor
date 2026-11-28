@@ -1864,7 +1864,7 @@ else:
                 if "PAS GEC" not in _terc and _mac_ad not in _kr_veri["taraf"][_t_str]:
                     _kr_veri["taraf"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
                     _deg = True
-                if ("UST" in _brm or "ALT" in _brm) and "Pas" not in _brm and _mac_ad not in _kr_veri["barem"][_t_str]:
+                if ("UST" in _brm or "ALT" in _brm) and "Pas" not in _brm:
                     _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
                     _deg = True
             for _kat in ("taraf", "barem"):
