@@ -58,6 +58,8 @@ def _canli_piyasa_oranlari_cek(odds_api_key):
                     elif mk.get("key") == "totals":
                         for out in (mk.get("outcomes") or list()):
                             tot_hat = float(out.get("point") or 0)
+                            if "basketball" in sk and tot_hat > 0 and tot_hat < 160.0:
+                                tot_hat = 0.0
                             if str(out.get("name") or "").lower() == "over":
                                 tot_ust = float(out.get("price") or 0)
                             elif str(out.get("name") or "").lower() == "under":
