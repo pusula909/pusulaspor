@@ -398,6 +398,21 @@ def sonuc_raporu_kontrol_et():
 
     evrim_raporu = beyin.gece_kendini_gelistir()
     if evrim_raporu:
+    try:
+        v_yol = "sistem_versiyon.json"
+        sv = json.load(open(v_yol, "r", encoding="utf-8")) if os.path.exists(v_yol) else {"surum": 1.0, "esik": 62}
+        if os.path.exists("haftalik_arsiv.json"):
+            son_kayitlar = json.load(open("haftalik_arsiv.json", "r", encoding="utf-8"))[-25:]
+            if len(son_kayitlar) >= 8:
+                oran = sum(1 for x in son_kayitlar if x.get("tuttu")) / len(son_kayitlar)
+                yeni_esik = min(68, sv.get("esik", 62) + 2) if oran < 0.55 else (max(60, sv.get("esik", 62) - 1) if oran >= 0.68 else sv.get("esik", 62))
+                if yeni_esik != sv.get("esik", 62):
+                    sv["surum"] = round(sv.get("surum", 1.0) + 0.1, 1)
+                    sv["esik"] = yeni_esik
+                    json.dump(sv, open(v_yol, "w", encoding="utf-8"))
+                    telegram_gonder(f"🔄 SİSTEM v{sv['surum']} GÜNCELLEMESİ\nSon {len(son_kayitlar)} maçtaki %{int(oran*100)} başarı oranına göre güven barajı otomatik %{yeni_esik} olarak kalibre edildi.")
+    except Exception:
+        pass
         telegram_gonder(evrim_raporu)
 def canli_radar_tara():
     try:
