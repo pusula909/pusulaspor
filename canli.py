@@ -1855,7 +1855,7 @@ else:
             _mac_ad = str(_m.get("Maç", ""))
             _terc = str(_m.get("📌 Tercih", ""))
             _brm_raw = str(_m.get("💎 Değer & Barem", "")).split(" · ")
-            _brm = _brm_raw.split(" | ")[-1].strip()
+            _brm = _brm_raw[0].split(" | ")[-1].strip()
             _dk_m = str(_m.get("Dakika / Ceyrek", ""))
             _sk_m = str(_m.get("Canli Skor", "vs"))
             if not _mac_ad:
