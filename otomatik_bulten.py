@@ -406,7 +406,7 @@ def canli_radar_tara():
         arsiv_alarm = json.load(open("canli_alarmlar.json", "r", encoding="utf-8")) if os.path.exists("canli_alarmlar.json") else []
         alarmlar = []
         hdr = {"User-Agent": "Mozilla/5.0"}
-        u_kok = "https://espn.com"
+        u_kok = url_basi
         for lig_ad, yol in TUM_LIGLER.get("Futbol", {}).items():
             r = requests.get(f"{u_kok}{yol}/scoreboard?dates={tarih_bugun}", headers=hdr, timeout=5)
             if r.status_code != 200:
