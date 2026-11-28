@@ -1878,7 +1878,9 @@ else:
                             _tuttu = ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or ("Kazanir" in _t_up and "MS 1" not in _t_up and "MS 2" not in _t_up and _es != _ds)
                         else:
                             _lim = float(next((x for x in _t_up.replace("(", " ").split() if "." in x), 2.5))
-                            _tuttu = ((_es + _ds) > _lim) if "UST" in _t_up else ((_es + _ds) < _lim)
+                            _ev_ad_k, _dep_ad_k = [p.strip() for p in _mac_ad.split(" vs ")] if " vs " in _mac_ad else ("", "")
+                            _kontrol_sk = _es if (_ev_ad_k and _ev_ad_k in _t_up) else (_ds if (_dep_ad_k and _dep_ad_k in _t_up) else (_es + _ds))
+                            _tuttu = (_kontrol_sk > _lim) if "UST" in _t_up else (_kontrol_sk < _lim)
                         _eski["skor"] = _sk_m
                         _eski["durum"] = "✅ TUTTU" if _tuttu else "❌ YATTI"
                         _deg = True
