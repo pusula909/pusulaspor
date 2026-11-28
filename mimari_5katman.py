@@ -264,7 +264,17 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         _ev_eks = int((_sb or dict()).get("ev_eksik", 0))
         _dep_eks = int((_sb or dict()).get("dep_eksik", 0))
         _denk_mac = (state == "pre" and abs(lam_ev - lam_dep) < 0.45)
-
+        _dinamik_esik = 62
+        try:
+            import os as _os_v, json as _js_v
+            if _os_v.path.exists("sistem_versiyon.json"):
+                _dinamik_esik = int(_js_v.load(open("sistem_versiyon.json", "r", encoding="utf-8")).get("esik", 62))
+        except Exception:
+            pass
+        if yz1 >= _dinamik_esik and _ev_eks < 2 and not _denk_mac:
+            ana_tercih, guven, b_oran = f"{ev_ad} Kazanir (MS 1)", yz1, piyasa.get("ms1", 0.0)
+        elif yz2 >= _dinamik_esik and _dep_eks < 2 and not _denk_mac:
+            ana_tercih, guven, b_oran = f"{dep_ad} Kazanir (MS 2)", yz2, piyasa.get("ms2", 0.0)
         if yz1 >= 62 and _ev_eks < 2 and not _denk_mac:
             ana_tercih, guven, b_oran = f"{ev_ad} Kazanir (MS 1)", yz1, piyasa.get("ms1", 0.0)
         elif yz2 >= 62 and _dep_eks < 2 and not _denk_mac:
