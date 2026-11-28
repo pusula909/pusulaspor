@@ -368,14 +368,17 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             else:
                 barem_tercih, barem_guven = f"Canli Pas Gec ({canli_hat} | Proj: {bek_top})", max(_yz_cu, 100 - _yz_cu)
         elif aktif_hat > 0:
-            p_ust = 1.0 - _normal_cdf(aktif_hat, bek_top, sigma_top)
+            _b_hedef = ev_ad if abs(aktif_hat - bek_ev) < 15.0 else (dep_ad if abs(aktif_hat - bek_dep) < 15.0 else "Maç Toplamı")
+            _b_proj = bek_ev if _b_hedef == ev_ad else (bek_dep if _b_hedef == dep_ad else bek_top)
+            _b_sigma = max(4.0, round(sigma_top * 0.65, 1)) if _b_hedef != "Maç Toplamı" else sigma_top
+            p_ust = 1.0 - _normal_cdf(aktif_hat, _b_proj, _b_sigma)
             yz_u = int(round(p_ust * 100))
             if yz_u >= 56:
-                barem_tercih, barem_guven = f"{aktif_hat} UST (Proj: {bek_top})", yz_u
+                barem_tercih, barem_guven = f"{_b_hedef} {aktif_hat} UST (Proj: {_b_proj})", yz_u
             elif (100 - yz_u) >= 56:
-                barem_tercih, barem_guven = f"{aktif_hat} ALT (Proj: {bek_top})", (100 - yz_u)
+                barem_tercih, barem_guven = f"{_b_hedef} {aktif_hat} ALT (Proj: {_b_proj})", (100 - yz_u)
             else:
-                barem_tercih, barem_guven = f"Barem Pas Gec ({aktif_hat} | Proj: {bek_top})", max(yz_u, 100 - yz_u)
+                barem_tercih, barem_guven = f"Barem Pas Gec ({_b_hedef} {aktif_hat} | Proj: {_b_proj})", max(yz_u, 100 - yz_u)
         else:
             barem_tercih = f"Barem Pas Gec (Projeksiyon: {bek_top} sayi)"
             barem_guven = 50
