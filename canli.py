@@ -1843,52 +1843,71 @@ else:
         _kart_html.append("</div>")
         st.markdown("".join(_kart_html), unsafe_allow_html=True)
         import os as _os_k, json as _js_k
-        _karne_yol = "gunluk_performans_karne.json"
-        _kr_veri = _js_k.load(open(_karne_yol, "r", encoding="utf-8")) if _os_k.path.exists(_karne_yol) else {}
+        _karne_yol = "gunluk_performans_karne_v2.json"
+        _kr_veri = _js_k.load(open(_karne_yol, "r", encoding="utf-8")) if _os_k.path.exists(_karne_yol) else {"taraf": {}, "barem": {}}
+        _kr_veri.setdefault("taraf", {})
+        _kr_veri.setdefault("barem", {})
         _t_str = str(tarih)
-        if _t_str not in _kr_veri:
-            _kr_veri[_t_str] = {}
+        _kr_veri["taraf"].setdefault(_t_str, {})
+        _kr_veri["barem"].setdefault(_t_str, {})
         _deg = False
         for _m in maclar:
             _mac_ad = str(_m.get("Maç", ""))
             _terc = str(_m.get("📌 Tercih", ""))
+            _brm_raw = str(_m.get("💎 Değer & Barem", "")).split(" · ")
+            _brm = _brm_raw.split(" | ")[-1].strip()
             _dk_m = str(_m.get("Dakika / Ceyrek", ""))
             _sk_m = str(_m.get("Canli Skor", "vs"))
-            if not _mac_ad or "PAS GEC" in _terc:
+            if not _mac_ad:
                 continue
-            if _mac_ad not in _kr_veri[_t_str] and "CANLI" not in _dk_m and "Bitti" not in _dk_m:
-                _kr_veri[_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
-                _deg = True
-            elif _mac_ad in _kr_veri[_t_str]:
-                _eski = _kr_veri[_t_str][_mac_ad]
-                if "Bitti" in _dk_m and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
-                    _p_sk = [int(float(x.strip())) for x in _sk_m.split("-")]
-                    _es, _ds = _p_sk, _p_sk
-                    _t_up = _eski.get("tercih", "")
-                    _tuttu = ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or ("Kazanir" in _t_up and "MS 1" not in _t_up and "MS 2" not in _t_up and _es != _ds)
-                    _eski["skor"] = _sk_m
-                    _eski["durum"] = "✅ TUTTU" if _tuttu else "❌ YATTI"
+            if "CANLI" not in _dk_m and "Bitti" not in _dk_m:
+                if "PAS GEC" not in _terc and _mac_ad not in _kr_veri["taraf"][_t_str]:
+                    _kr_veri["taraf"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
                     _deg = True
-                elif "CANLI" in _dk_m and _eski.get("durum") == "⏳ Bekliyor":
-                    _eski["skor"] = _sk_m
-                    _eski["durum"] = f"📡 Canlı ({_sk_m})"
+                if ("UST" in _brm or "ALT" in _brm) and "Pas" not in _brm and _mac_ad not in _kr_veri["barem"][_t_str]:
+                    _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
                     _deg = True
+            for _kat in ("taraf", "barem"):
+                if _mac_ad in _kr_veri[_kat][_t_str]:
+                    _eski = _kr_veri[_kat][_t_str][_mac_ad]
+                    if "Bitti" in _dk_m and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
+                        _p_sk = [int(float(x.strip())) for x in _sk_m.split("-")]
+                        _es, _ds = _p_sk, _p_sk
+                        _t_up = _eski.get("tercih", "")
+                        if _kat == "taraf":
+                            _tuttu = ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or ("Kazanir" in _t_up and "MS 1" not in _t_up and "MS 2" not in _t_up and _es != _ds)
+                        else:
+                            _lim = float(next((x for x in _t_up.replace("(", " ").split() if "." in x), 2.5))
+                            _tuttu = ((_es + _ds) > _lim) if "UST" in _t_up else ((_es + _ds) < _lim)
+                        _eski["skor"] = _sk_m
+                        _eski["durum"] = "✅ TUTTU" if _tuttu else "❌ YATTI"
+                        _deg = True
+                    elif "CANLI" in _dk_m and _eski.get("durum") == "⏳ Bekliyor":
+                        _eski["skor"] = _sk_m
+                        _eski["durum"] = f"📡 Canlı ({_sk_m})"
+                        _deg = True
         if _deg:
-            _js_k.dump(dict(list(_kr_veri.items())[-14:]), open(_karne_yol, "w", encoding="utf-8"), ensure_ascii=False)
+            for _kat in ("taraf", "barem"):
+                _kr_veri[_kat] = dict(list(_kr_veri[_kat].items())[-14:])
+            _js_k.dump(_kr_veri, open(_karne_yol, "w", encoding="utf-8"), ensure_ascii=False)
         st.markdown("### 📊 Günlük Performans & AI Tahmin Karnesi (Futbol & Basketbol)")
-        _dolu_gunler = [g for g in sorted(_kr_veri.keys(), reverse=True) if _kr_veri[g]]
-        if not _dolu_gunler:
-            st.info("Henüz kaydedilmiş maç önü tahmini yok; oynanacak maçlar görüntülendiğinde buraya otomatik eklenir.")
-        for _g_tarih in _dolu_gunler:
-            _g_maclar = list(_kr_veri[_g_tarih].values())
-            _tutan = sum(1 for x in _g_maclar if x.get("durum") == "✅ TUTTU")
-            _yatan = sum(1 for x in _g_maclar if x.get("durum") == "❌ YATTI")
-            _biten = _tutan + _yatan
-            _basari = f"%{round((_tutan / _biten) * 100, 1)}" if _biten > 0 else "Maçlar Bekleniyor"
-            with st.expander(f"📅 {_g_tarih} Karnesi · {len(_g_maclar)} Tahmin | ✅ {_tutan} Tuttu · ❌ {_yatan} Yattı | 🎯 Başarı: {_basari}", expanded=(_g_tarih == _t_str)):
-                for _km in _g_maclar:
-                    _renk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F1F5F9")
-                    st.markdown(f"<div style='background:{_renk};padding:8px 12px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px;color:#0F172A;'><span><b>[{_km.get('spor','Spor')}]</b> {_km.get('mac','')} — <i>{_km.get('tercih','')}</i></span><span><b>Skor:</b> {_km.get('skor','vs')} | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
+        _tab_taraf, _tab_barem = st.tabs(["🏆 Taraf Karnesi (MS & Çifte Şans)", "⚽ Gol / Sayı Karnesi (Alt & Üst)"])
+        for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
+            with _tab_obj:
+                _dolu = [g for g in sorted(_kr_veri[_kat_ad].keys(), reverse=True) if _kr_veri[_kat_ad][g]]
+                if not _dolu:
+                    st.info("Bu kategoride henüz kaydedilmiş maç önü tahmini yok.")
+                for _g_t in _dolu:
+                    _g_m = list(_kr_veri[_kat_ad][_g_t].values())
+                    _tut = sum(1 for x in _g_m if x.get("durum") == "✅ TUTTU")
+                    _yat = sum(1 for x in _g_m if x.get("durum") == "❌ YATTI")
+                    _bit = _tut + _yat
+                    _bsr = f"%{round((_tut / _bit) * 100, 1)}" if _bit > 0 else "Maçlar Bekleniyor"
+                    with st.expander(f"📅 {_g_t} Karnesi · {len(_g_m)} Tahmin | ✅ {_tut} Tuttu · ❌ {_yat} Yattı | 🎯 Başarı: {_bsr}", expanded=(_g_t == _t_str)):
+                        for _km in _g_m:
+                            _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F1F5F9")
+                            st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px;color:#0F172A;'><span><b>[{_km.get('spor','Spor')}]</b> {_km.get('mac','')} — <i>{_km.get('tercih','')}</i></span><span><b>Skor:</b> {_km.get('skor','vs')} | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
+            
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
             import time as _t_auto
             st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
