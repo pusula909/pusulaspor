@@ -1825,6 +1825,9 @@ else:
         .p-detay {font-size:12px; font-weight:600; color:#475569; line-height:1.35;}
         </style>
         """, unsafe_allow_html=True)
+        import json as _js_s
+        _sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if os.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": 62}
+        _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum', 1.0)} · Eşik %{_sv_bilgi.get('esik', 62)}</div></div>"]
         _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · Pro Görünüm</div></div>"]
         for _m in maclar:
             _dk = str(_m.get("Dakika / Ceyrek", ""))
