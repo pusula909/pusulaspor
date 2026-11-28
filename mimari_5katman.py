@@ -65,6 +65,8 @@ def _canli_piyasa_oranlari_cek(odds_api_key):
                                 tot_ust = float(out.get("price") or 0)
                             elif str(out.get("name") or "").lower() == "under":
                                 tot_alt = float(out.get("price") or 0)
+                if "basketball" in sk and tot_hat < 160.0:
+                    tot_hat, tot_ust, tot_alt = 0.0, 0.0, 0.0
                 if ev and dep:
                     sozluk[(ev, dep)] = {"ms1": h2h_oran.get(ev, 0.0), "msx": h2h_oran.get("DRAW", 0.0), "ms2": h2h_oran.get(dep, 0.0), "barem": tot_hat, "ust": tot_ust, "alt": tot_alt}
         except Exception:
