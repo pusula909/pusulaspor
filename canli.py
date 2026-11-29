@@ -1833,7 +1833,7 @@ else:
                     deger_rapor = beyin.mac_deger_analizi(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state=state)
                 try:
                     import mimari_5katman as _m5
-                    _m5_sonuc = _m5.bes_katmanli_analiz(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state, ev_s_int, dep_s_int, durum_detay, ev_id, dep_id, aktif_yol)
+                    _m5_sonuc = _m5.bes_katman_analiz(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state, ev_s_int, dep_s_int, durum_detay)
                     deger_rapor.update(_m5_sonuc)
                     if _etki_p != 0.0 or _tempo_p != 0.0:
                         _m5.saha_ve_kadro_etkisi_uygula(deger_rapor, spor, ev_ad, dep_ad, _etki_p, _tempo_p, _saha_ozet)
