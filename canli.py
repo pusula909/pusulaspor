@@ -2028,26 +2028,30 @@ else:
             
         if tg_token and tg_chat_id:
             try:
-                _u_r = requests.get("https://" + "api." + "telegram.org" + "/bot" + tg_token.strip() + "/getUpdates", timeout=5).json()
                 _son_id = st.session_state.get("_tg_son_u", 0)
-                for _u in _u_r.get("result", []):
-                    _uid = int(_u.get("update_id", 0))
-                    if _uid <= _son_id:
-                        continue
-                    st.session_state["_tg_son_u"] = _uid
-                    _m_t = _u.get("message") or {}
-                    if str((_m_t.get("chat") or {}).get("id", "")) != str(tg_chat_id).strip():
-                        continue
-                    _kmt = str(_m_t.get("text") or "").strip().upper().replace("/", "")
-                    if _kmt in ("MS", "TARAF", "ALT ÜST", "ALTUST", "ALT", "ÜST", "KARNE", "DURUM"):
-                        _hedef_kat = "barem" if _kmt in ("ALT ÜST", "ALTUST", "ALT", "ÜST") else "taraf"
-                        _baslik = "🎯 GÜNÜN ALT / ÜST KARNESİ" if _hedef_kat == "barem" else "⚖️ GÜNÜN TARAF (MS) KARNESİ"
-                        _lst = list((_kr_veri.get(_hedef_kat) or {}).get(_t_str, {}).values())
-                        _sat = [f"{_baslik} ({_t_str})\n"]
-                        for _x in _lst:
-                            _st_s = f"⏰ {_x.get('saat')} | " if _x.get('saat') else ""
-                            _sat.append(f"• {_st_s}[{_x.get('spor','')}] {_x.get('mac','')} -> {_x.get('tercih','')} ({_x.get('skor','vs')} · {_x.get('durum','')})")
-                        telegram_mesaj_gonder(tg_token, tg_chat_id, ("\n".join(_sat) if len(_sat) > 1 else "Kayıtlı tahmin yok.")[:4000])
+                _tg_url = "https://" + "api." + "telegram.org" + "/bot" + tg_token.strip() + "/getUpdates"
+                _u_r = requests.get(_tg_url, params={"offset": _son_id + 1} if _son_id else {}, timeout=5).json()
+                _res_u = _u_r.get("result", [])
+                if _res_u:
+                    _max_id = max(int(x.get("update_id", 0)) for x in _res_u)
+                    st.session_state["_tg_son_u"] = _max_id
+                    requests.get(_tg_url, params={"offset": _max_id + 1}, timeout=3)
+                    for _u in _res_u:
+                        if int(_u.get("update_id", 0)) <= _son_id:
+                            continue
+                        _m_t = _u.get("message") or {}
+                        if str((_m_t.get("chat") or {}).get("id", "")) != str(tg_chat_id).strip():
+                            continue
+                        _kmt = str(_m_t.get("text") or "").strip().upper().replace("/", "")
+                        if _kmt in ("MS", "TARAF", "ALT ÜST", "ALTUST", "ALT", "ÜST", "KARNE", "DURUM"):
+                            _hedef_kat = "barem" if _kmt in ("ALT ÜST", "ALTUST", "ALT", "ÜST") else "taraf"
+                            _baslik = "🎯 GÜNÜN ALT / ÜST KARNESİ" if _hedef_kat == "barem" else "⚖️ GÜNÜN TARAF (MS) KARNESİ"
+                            _lst = list((_kr_veri.get(_hedef_kat) or {}).get(_t_str, {}).values())
+                            _sat = [f"{_baslik} ({_t_str})\n"]
+                            for _x in _lst:
+                                _st_s = f"⏰ {_x.get('saat')} | " if _x.get('saat') else ""
+                                _sat.append(f"• {_st_s}[{_x.get('spor','')}] {_x.get('mac','')} -> {_x.get('tercih','')} ({_x.get('skor','vs')} · {_x.get('durum','')})")
+                            telegram_mesaj_gonder(tg_token, tg_chat_id, ("\n".join(_sat) if len(_sat) > 1 else "Kayıtlı tahmin yok.")[:4000])
             except Exception:
                 pass
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
