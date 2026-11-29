@@ -1916,6 +1916,7 @@ else:
             _d_parca = str(next((v for k, v in _m.items() if "Barem" in k), "")).replace("⚡ Canlı Akış | ", "").split(" · ")
             _ust_d = _d_parca[0]
             _alt_d = " · ".join(_d_parca[1:]) if len(_d_parca) > 1 else ""
+            _sag_html = f"<div style='font-weight:700;color:#0F172A;font-size:12.5px'>{_ust_d}</div>" + (f"<div style='font-size:11px;color:#64748B;margin-top:2px'>{_alt_d}</div>" if _alt_d else "")
 
             _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_trc_s}</div><div class='p-oran'>{_orn_s}</div><div class='p-detay'>{_sag_html}</div></div>")
             _kart_html.append("</div>")
