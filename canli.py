@@ -408,15 +408,8 @@ def h2h_ve_form_getir(lig_yolu, mac_id, ev_ad, dep_ad):
     return h2h_listesi[:5]
 
 
-@st.cache_resource
-def _get_saha_cache():
-    return {}
-_SAHA_ONBELLEK = _get_saha_cache()
+@st.cache_data(ttl=25)
 def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_ad, dep_ad):
-    import time as _tm_s
-    _anahtar = f"{lig_yolu}_{mac_id}"
-    if _anahtar in _SAHA_ONBELLEK and (_tm_s.time() - _SAHA_ONBELLEK[_anahtar][0]) < 60:
-        return _SAHA_ONBELLEK[_anahtar][1]
     ozetler = list()
     etki_puani = 0.0
     tempo_etkisi = 0.0
@@ -424,7 +417,7 @@ def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_
     if lig_yolu == "euroleague_resmi" or not mac_id:
         return "Canli Veri Akisi Aktif", 0.0, 0.0, ""
     try:
-        s_veri = requests.get(f"{url_basi}{lig_yolu}/summary?event={mac_id}", headers=basliklar, timeout=0.9).json()
+        s_veri = requests.get(f"{url_basi}{lig_yolu}/summary?event={mac_id}", headers=basliklar, timeout=4).json()
         # 1. Mac Oncesi & Canli Sakat / Cezali / Eksik Analizi
         sakat_list = s_veri.get("injuries", list())
         ev_eksik_say, dep_eksik_say = 0, 0
@@ -535,7 +528,6 @@ def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_
     except Exception:
         pass
     durum_metni = " | ".join(ozetler) if ozetler else "Saha & Kadro Dengeli"
-    _SAHA_ONBELLEK[_anahtar] = (_tm_s.time(), (durum_metni, round(etki_puani, 3), round(tempo_etkisi, 3), kritik_alarm))
     return durum_metni, round(etki_puani, 3), round(tempo_etkisi, 3), kritik_alarm
 
 
@@ -1801,7 +1793,6 @@ else:
             r = _el_get(tarih) if aktif_yol == "euroleague_resmi" else requests.get(f"{url_basi}{aktif_yol}/scoreboard?dates={tarih}&limit=100", headers=basliklar, timeout=8).json()
         except Exception:
             r = {}
-            
         for ev in r.get("events", list()):
             try:
                 mac_id = ev.get("id", "")
@@ -1836,9 +1827,8 @@ else:
                     st.session_state.eski_skorlar[mac_id] = skor_gosterim
                 iy_ceyrek_str = periyot_ve_iy_cikar(ev_t, dep_t, spor, state)
                 ozet_tahmin = ""  
-                _saha_ozet, _etki_p, _tempo_p, _kritik_al = "Saha & Kadro Dengeli", 0.0, 0.0, ""
                 if state in ("pre", "in"):
-                    
+                    _saha_ozet, _etki_p, _tempo_p, _kritik_al = koc_ve_rotasyon_etkisi_getir(aktif_yol, mac_id, ev_id, dep_id, spor, ev_ad, dep_ad)
                     deger_rapor = beyin.mac_deger_analizi(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state=state)
                 try:
                     import mimari_5katman as _m5
