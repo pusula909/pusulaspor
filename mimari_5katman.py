@@ -342,10 +342,14 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             _toplam_sure = _per_sure * 4.0
             _p_no = 4 if ("4P" in _dm_b or "4TH" in _dm_b or "Q4" in _dm_b) else (3 if ("3P" in _dm_b or "3RD" in _dm_b or "Q3" in _dm_b) else (2 if ("2P" in _dm_b or "2ND" in _dm_b or "Q2" in _dm_b or "HALF" in _dm_b or "DEVRE" in _dm_b) else 1))
             _m_saat = _re_dk.search(r"(\d{1,2}):(\d{2})", _dm_b)
+            _m_sn = _re_dk.search(r"(?:^|\s)(\d{1,2}\.\d+)\s*-", _dm_b)
             if "HALF" in _dm_b or "DEVRE" in _dm_b:
                 _gecen_dk = _per_sure * 2.0
             elif _m_saat:
                 _kalan_per_dk = int(_m_saat.group(1)) + (int(_m_saat.group(2)) / 60.0)
+                _gecen_dk = ((_p_no - 1) * _per_sure) + max(0.5, _per_sure - _kalan_per_dk)
+            elif _m_sn:
+                _kalan_per_dk = float(_m_sn.group(1)) / 60.0
                 _gecen_dk = ((_p_no - 1) * _per_sure) + max(0.5, _per_sure - _kalan_per_dk)
             else:
                 _gecen_dk = (_p_no - 0.5) * _per_sure
@@ -386,7 +390,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             else:
                 barem_tercih, barem_guven = f"Canli Pas Gec ({canli_hat} | Proj: {bek_top})", max(_yz_cu, 100 - _yz_cu)
             
-        if aktif_hat > 0:
+        if aktif_hat > 0 and not (state == "in" and (ev_skor + dep_skor) > 0):
             _b_hedef = (ev_ad if abs(aktif_hat - bek_ev) <= abs(aktif_hat - bek_dep) else dep_ad) if (is_nba and aktif_hat < 160.0) else "Maç Toplamı"
             _b_proj = bek_ev if _b_hedef == ev_ad else (bek_dep if _b_hedef == dep_ad else bek_top)
             _b_sigma = max(4.0, round(sigma_top * 0.65, 1)) if _b_hedef != "Maç Toplamı" else sigma_top
