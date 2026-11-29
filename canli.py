@@ -421,7 +421,7 @@ def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_
     if lig_yolu == "euroleague_resmi" or not mac_id:
         return "Canli Veri Akisi Aktif", 0.0, 0.0, ""
     try:
-        s_veri = requests.get(f"{url_basi}{lig_yolu}/summary?event={mac_id}", headers=basliklar, timeout=1,5).json()
+        s_veri = requests.get(f"{url_basi}{lig_yolu}/summary?event={mac_id}", headers=basliklar, timeout=1.5).json()
         # 1. Mac Oncesi & Canli Sakat / Cezali / Eksik Analizi
         sakat_list = s_veri.get("injuries", list())
         ev_eksik_say, dep_eksik_say = 0, 0
