@@ -1973,23 +1973,35 @@ else:
                 _kr_veri[_kat] = dict(list(_kr_veri[_kat].items())[-14:])
             _js_k.dump(_kr_veri, open(_karne_yol, "w", encoding="utf-8"), ensure_ascii=False)
         st.markdown("### 📊 Günlük Performans & AI Tahmin Karnesi (Futbol & Basketbol)")
-        _tab_taraf, _tab_barem = st.tabs(["🏆 Taraf Karnesi (MS & Çifte Şans)", "⚽ Gol / Sayı Karnesi (Alt & Üst)"])
+        _tab_taraf, _tab_barem = st.tabs(["⚖️ Taraf Karnesi (MS & Çifte Şans)", "🎯 Gol / Sayı Karnesi (Alt & Üst)"])
+        def _saat_sirasi(x_item):
+            _s_txt = "".join(ch for ch in str(x_item.get("saat", "99:99")) if ch.isdigit() or ch == ":")
+            if ":" in _s_txt and len(_s_txt) >= 4:
+                _p = _s_txt.split(":")
+                _h = int(_p) if _p.isdigit() else 99
+                _m_v = int(_p[1][:2]) if len(_p) > 1 and _p[1][:2].isdigit() else 99
+                return (1 if _h < 12 else 0, _h, _m_v)
+            return (2, 99, 99)
         for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
             with _tab_obj:
                 _dolu = [g for g in sorted(_kr_veri[_kat_ad].keys(), reverse=True) if _kr_veri[_kat_ad][g]]
                 if not _dolu:
                     st.info("Bu kategoride henüz kaydedilmiş maç önü tahmini yok.")
                 for _g_t in _dolu:
-                    _g_m = list(_kr_veri[_kat_ad][_g_t].values())
-                    _tut = sum(1 for x in _g_m if x.get("durum") == "✅ TUTTU")
-                    _yat = sum(1 for x in _g_m if x.get("durum") == "❌ YATTI")
-                    _bit = _tut + _yat
-                    _bsr = f"%{round((_tut / _bit) * 100, 1)}" if _bit > 0 else "Maçlar Bekleniyor"
-                    st.markdown(f"<div style='background:#EFF6FF;border:1px solid #BFDBFE;padding:10px 14px;border-radius:10px;margin:8px 0;font-weight:700;color:#1E3A8A;font-size:13.5px;'>📅 {_g_t} Karnesi · {len(_g_m)} Tahmin &nbsp;|&nbsp; ✅ {_tut} Tuttu · ❌ {_yat} Yattı &nbsp;|&nbsp; 🎯 Başarı: {_bsr}</div>", unsafe_allow_html=True)
-                for _km in _g_m:
-                    _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F1F5F9")
-                    _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
-                    st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px;color:#0F172A;'><span><b>{_saat_ek}[{_km.get('spor','Spor')}]</b> {_km.get('mac','')} — <i>{_km.get('tercih','')}</i></span><span><b>Skor:</b> {_km.get('skor','vs')} | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
+                    _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
+                    for _sp_ad, _sp_ikon in (("Futbol", "⚽"), ("Basketbol", "🏀")):
+                        _g_m = sorted([x for x in _g_tum if x.get("spor") == _sp_ad or (_sp_ad == "Futbol" and x.get("spor") not in ("Futbol", "Basketbol"))], key=_saat_sirasi)
+                        if not _g_m:
+                            continue
+                        _tut = sum(1 for x in _g_m if x.get("durum") == "✅ TUTTU")
+                        _yat = sum(1 for x in _g_m if x.get("durum") == "❌ YATTI")
+                        _bit = _tut + _yat
+                        _bsr = f"%{round((_tut / _bit) * 100, 1)}" if _bit > 0 else "Maçlar Bekleniyor"
+                        st.markdown(f"<div style='background:#EFF6FF;border:1px solid #BFDBFE;padding:10px 14px;border-radius:10px;margin:10px 0 6px 0;font-weight:700;color:#1E3A8A;font-size:13.5px;'>{_sp_ikon} {_sp_ad} · 📅 {_g_t} Karnesi ({len(_g_m)} Tahmin) &nbsp;|&nbsp; ✅ {_tut} Tuttu · ❌ {_yat} Yattı &nbsp;|&nbsp; 🎯 Başarı: {_bsr}</div>", unsafe_allow_html=True)
+                        for _km in _g_m:
+                            _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F1F5F9")
+                            _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
+                            st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px;color:#0F172A;'><span><b>{_saat_ek}</b>{_km.get('mac','')} — <i>{_km.get('tercih','')}</i></span><span><b>Skor:</b> {_km.get('skor','vs')} | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
             
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
             import time as _t_auto
