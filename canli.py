@@ -421,7 +421,7 @@ def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_
     if lig_yolu == "euroleague_resmi" or not mac_id:
         return "Canli Veri Akisi Aktif", 0.0, 0.0, ""
     try:
-        s_veri = requests.get(f"{url_basi}{lig_yolu}/summary?event={mac_id}", headers=basliklar, timeout=4).json()
+        s_veri = requests.get(f"{url_basi}{lig_yolu}/summary?event={mac_id}", headers=basliklar, timeout=1,5).json()
         # 1. Mac Oncesi & Canli Sakat / Cezali / Eksik Analizi
         sakat_list = s_veri.get("injuries", list())
         ev_eksik_say, dep_eksik_say = 0, 0
@@ -1799,7 +1799,7 @@ else:
         except Exception:
             r = {}
             from concurrent.futures import ThreadPoolExecutor as _TPE
-            _ev_list = r.get("events", list())
+            _ev_list = [e_x for e_x in r.get("events", list()) if e_x.get("status", {}).get("type", {}).get("state") in ("pre", "in")]
             def _on_yukle(ev_x):
                 try:
                     _c = ev_x.get("competitions", list()).get("competitors", list())
@@ -1807,10 +1807,10 @@ else:
                         _e1 = _c if _c.get("homeAway") == "home" else _c
                         _d1 = _c if _c.get("homeAway") == "home" else _c
                         koc_ve_rotasyon_etkisi_getir(aktif_yol, ev_x.get("id", ""), _e1.get("team", {}).get("id", ""), _d1.get("team", {}).get("id", ""), spor, _e1.get("team", {}).get("displayName", ""), _d1.get("team", {}).get("displayName", ""))
-                except Exception:
-                    pass
-            with _TPE(max_workers=10) as _ex:
-                list(_ex.map(_on_yukle, _ev_list))
+                  except Exception:
+                      pass
+              with _TPE(max_workers=12) as _ex:
+                  list(_ex.map(_on_yukle, _ev_list))
                 list(_ex.map(_ham_sum, _ev_list[:15]))
         for ev in r.get("events", list()):
             try:
