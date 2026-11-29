@@ -2028,18 +2028,20 @@ else:
             
         if tg_token and tg_chat_id:
             try:
-                _son_id = st.session_state.get("_tg_son_u", 0)
+                import os as _os_t2
+                _off_f = "tg_offset.txt"
+                _son_id = int(open(_off_f).read().strip()) if _os_t2.path.exists(_off_f) else 0
                 _tg_url = "https://" + "api." + "telegram.org" + "/bot" + tg_token.strip() + "/getUpdates"
                 _u_r = requests.get(_tg_url, params={"offset": _son_id + 1} if _son_id else {}, timeout=5).json()
                 _res_u = _u_r.get("result", [])
                 if _res_u:
                     _max_id = max(int(x.get("update_id", 0)) for x in _res_u)
-                    st.session_state["_tg_son_u"] = _max_id
+                    open(_off_f, "w").write(str(_max_id))
                     requests.get(_tg_url, params={"offset": _max_id + 1}, timeout=3)
                     for _u in _res_u:
-                        if int(_u.get("update_id", 0)) <= _son_id:
-                            continue
                         _m_t = _u.get("message") or {}
+                        if (time.time() - int(_m_t.get("date", 0))) > 60:
+                            continue
                         if str((_m_t.get("chat") or {}).get("id", "")) != str(tg_chat_id).strip():
                             continue
                         _kmt = str(_m_t.get("text") or "").strip().upper().replace("/", "")
