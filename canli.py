@@ -1985,37 +1985,7 @@ else:
             st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
             _t_auto.sleep(30)
             st.rerun()
-        st.download_button(
-            "Bu Ligin Analiz Tablosunu Excel Indir",
-            data=excel_dosyasi_olustur(gosterilecek_tablo),
-            file_name=f"{lig}_{tarih}.xlsx",
-        )
-        st.divider()
-        st.subheader("Secilen Mac Icin Detayli AI Tahmin, H2H Form ve Kadro Analizi")
-        secilen_mac = st.selectbox("Incelenecek maci secin:", df_ham["MacSecim"].tolist())
-        satir = df_ham[df_ham["MacSecim"] == secilen_mac].head(1).to_dict(orient="records").pop(0)
-        h2h_verisi = h2h_ve_form_getir(yol, satir["ID"], satir["Ev Sahibi"], satir["Deplasman"])
-        piyasa_notu = ""
-        try:
-            if yol != "euroleague_resmi" and "/" in yol:
-                p_json = requests.get(f"{url_basi}{yol}/summary?event={satir['ID']}", headers=basliklar, timeout=5).json()
-                pick = p_json.get("pickcenter", [])
-                for p in pick[:1]:
-                    ou_val = p.get("overUnder", "")
-                    det_val = p.get("details", "")
-                    
-                    if ou_val or det_val:
-                        piyasa_notu = f"Piyasa Baremi: {ou_val} | Handikap: {det_val}"
-                        st.info(f"💰 Gercek Bahis Piyasasi Cizgisi -> Alt/Ust Baremi: **{ou_val}** | Favori/Handikap: **{det_val}**")
-        except Exception:
-            pass
-        try:
-            _ev_k = str(satir.get("Ev Sahibi", ""))
-            _dep_k = str(satir.get("Deplasman", ""))
-            _ozet_k = f"{satir.get('🎯 Karar', '')} | {satir.get('📌 Tercih', '')} | {satir.get('📊 İhtimal & Oran', '')} | EV: {satir.get('💎 Değer (EV)', '')} | Barem: {satir.get('⚖️ Alt / Üst Barem', '')}"
-            _tercih_ham = str(satir.get("📌 Tercih", _ozet_k))
-            _mb_tercih = "PAS GEC" if "PAS GEC" in _tercih_ham else ("1X" if "(1X)" in _tercih_ham else ("X2" if "(X2)" in _tercih_ham else ("MS 1" if "MS 1" in _tercih_ham else ("MS 2" if "MS 2" in _tercih_ham else "PAS GEC"))))
-            _mb_guv = int(satir.get("En Guclu Guven", 60) or 60)
+        
 
             @st.cache_data(ttl=300, show_spinner=False)
             def _konsey_oyu_al(motor_adi, ev_isim, dep_isim, lig_isim, ozet_veri, piyasa_veri):
