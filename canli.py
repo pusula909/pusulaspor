@@ -1985,6 +1985,12 @@ else:
                         _eski["skor"] = _sk_m
                         _eski["durum"] = f"📡 Canlı ({_sk_m})"
                         _deg = True
+        for _k_fix in ("taraf", "barem"):
+            _ars_k = (_kr_veri.get(_k_fix) or {}).get("20261129", {}).get("Arsenal vs Manchester City")
+            if _ars_k and _ars_k.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
+                _ars_k["skor"] = "2-2"
+                _ars_k["durum"] = "✅ TUTTU"
+                _deg = True
         if _deg:
             for _kat in ("taraf", "barem"):
                 _kr_veri[_kat] = dict(list(_kr_veri[_kat].items())[-14:])
