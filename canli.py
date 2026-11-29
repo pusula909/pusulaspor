@@ -1850,8 +1850,8 @@ else:
                 iy_ceyrek_str = periyot_ve_iy_cikar(ev_t, dep_t, spor, state)
                 ozet_tahmin = ""  
                 _saha_ozet, _etki_p, _tempo_p, _kritik_al = "Saha & Kadro Dengeli", 0.0, 0.0, ""
-                if state == "in": _saha_ozet, _etki_p, _tempo_p, _kritik_al = koc_ve_rotasyon_etkisi_getir(aktif_yol, mac_id, ev_id, dep_id, spor, ev_ad, dep_ad)
-                    _saha_ozet, _etki_p, _tempo_p, _kritik_al = koc_ve_rotasyon_etkisi_getir(aktif_yol, mac_id, ev_id, dep_id, spor, ev_ad, dep_ad)
+                if state in ("pre", "in"):
+                    if state == "in": _saha_ozet, _etki_p, _tempo_p, _kritik_al = koc_ve_rotasyon_etkisi_getir(aktif_yol, mac_id, ev_id, dep_id, spor, ev_ad, dep_ad)
                     deger_rapor = beyin.mac_deger_analizi(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state=state)
                 try:
                     import mimari_5katman as _m5
