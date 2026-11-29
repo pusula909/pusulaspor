@@ -408,32 +408,82 @@ def h2h_ve_form_getir(lig_yolu, mac_id, ev_ad, dep_ad):
     return h2h_listesi[:5]
 
 
-@st.cache_data(ttl=15)
+@st.cache_data(ttl=25)
 def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_ad, dep_ad):
     ozetler = list()
     etki_puani = 0.0
+    tempo_etkisi = 0.0
     kritik_alarm = ""
-    if lig_yolu == "euroleague_resmi":
-        return "EuroLeague Canli Veri Akisi Aktif", 0.0, ""
+    if lig_yolu == "euroleague_resmi" or not mac_id:
+        return "Canli Veri Akisi Aktif", 0.0, 0.0, ""
     try:
-        s_veri = requests.get(f"{url_basi}{lig_yolu}/summary?event={mac_id}", headers=basliklar, timeout=6).json()
+        s_veri = requests.get(f"{url_basi}{lig_yolu}/summary?event={mac_id}", headers=basliklar, timeout=4).json()
+        # 1. Mac Oncesi & Canli Sakat / Cezali / Eksik Analizi
+        sakat_list = s_veri.get("injuries", list())
+        ev_eksik_say, dep_eksik_say = 0, 0
+        for sk_grp in sakat_list:
+            t_id_s = str(sk_grp.get("team", {}).get("id", ""))
+            eksikler = [inj for inj in sk_grp.get("injuries", list()) if str(inj.get("status", "")).lower() in ("out", "doubtful", "suspended", "injured")]
+            if t_id_s == str(ev_id):
+                ev_eksik_say = len(eksikler)
+            elif t_id_s == str(dep_id):
+                dep_eksik_say = len(eksikler)
+        if ev_eksik_say > 0 or dep_eksik_say > 0:
+            ozetler.append(f"Eksik/Sakat: {ev_ad[:10]}({ev_eksik_say})-{dep_ad[:10]}({dep_eksik_say})")
+            etki_puani += max(-0.10, min(0.10, (dep_eksik_say - ev_eksik_say) * 0.025))
+            tempo_etkisi -= (ev_eksik_say + dep_eksik_say) * 0.015
+
+        # 2. Takim Boxscore Istatistikleri (Sut, Korner, Topa Sahip Olma / FG%, Ribaund, Top Kaybi, Faul)
+        takim_stats = s_veri.get("boxscore", {}).get("teams", list())
+        ev_st, dep_st = {}, {}
+        for ts in takim_stats:
+            t_id_b = str(ts.get("team", {}).get("id", ""))
+            st_map = {str(x.get("name", "")).lower(): str(x.get("displayValue", "0")) for x in ts.get("statistics", list())}
+            if t_id_b == str(ev_id):
+                ev_st = st_map
+            elif t_id_b == str(dep_id):
+                dep_st = st_map
+
+        def _f_val(d, k, default=0.0):
+            try:
+                v = str(d.get(k, default)).replace("%", "").split("-")[0].strip()
+                return float(v)
+            except Exception:
+                return default
+
         if spor_turu == "Basketbol":
+            if ev_st and dep_st:
+                ev_fg = _f_val(ev_st, "fieldgoalpct", 45.0)
+                dep_fg = _f_val(dep_st, "fieldgoalpct", 45.0)
+                ev_3p = _f_val(ev_st, "threepointfieldgoalpct", 35.0)
+                dep_3p = _f_val(dep_st, "threepointfieldgoalpct", 35.0)
+                ev_reb = _f_val(ev_st, "totalrebounds", 0.0)
+                dep_reb = _f_val(dep_st, "totalrebounds", 0.0)
+                ev_to = _f_val(ev_st, "turnovers", 0.0)
+                dep_to = _f_val(dep_st, "turnovers", 0.0)
+                ev_foul = _f_val(ev_st, "fouls", 0.0)
+                dep_foul = _f_val(dep_st, "fouls", 0.0)
+                if ev_reb + dep_reb > 0:
+                    ozetler.append(f"FG:%{int(ev_fg)}-%{int(dep_fg)} | Rib:{int(ev_reb)}-{int(dep_reb)} | TK:{int(ev_to)}-{int(dep_to)}")
+                    etki_puani += max(-0.12, min(0.12, ((ev_fg - dep_fg) * 0.005) + ((ev_reb - dep_reb) * 0.004) + ((dep_to - ev_to) * 0.006)))
+                    tempo_etkisi += max(-0.12, min(0.12, (((ev_fg + dep_fg) / 2.0) - 45.5) * 0.012 + (((ev_3p + dep_3p) / 2.0) - 35.0) * 0.008))
+                if ev_foul >= 18 or dep_foul >= 18:
+                    ozetler.append(f"Faul Baskisi:{int(ev_foul)}-{int(dep_foul)}")
+                    tempo_etkisi += 0.04
             plays = s_veri.get("plays", list())
             if plays:
                 son_olaylar = plays[-25:]
-                ev_son_sayi = 0
-                dep_son_sayi = 0
-                son_hamle = ""
+                ev_son_sayi, dep_son_sayi, son_hamle = 0, 0, ""
                 for p in son_olaylar:
                     tip = p.get("type", {}).get("text", "")
                     metin = p.get("text", "")
                     skor_degeri = p.get("scoreValue", 0)
                     takim_id = str(p.get("team", {}).get("id", ""))
                     if "Timeout" in tip or "timeout" in metin.lower():
-                        son_hamle = f"Mola ({metin})"
+                        son_hamle = f"Mola ({metin[:25]})"
                         ev_son_sayi, dep_son_sayi = 0, 0
                     elif "Substitution" in tip or "enters the game" in metin.lower():
-                        son_hamle = f"Oyuncu Degisikligi ({metin})"
+                        son_hamle = "Rotasyon Degisimi"
                         ev_son_sayi, dep_son_sayi = 0, 0
                     if skor_degeri > 0:
                         if takim_id == str(ev_id):
@@ -441,27 +491,44 @@ def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_
                         elif takim_id == str(dep_id):
                             dep_son_sayi += skor_degeri
                 seri_farki = ev_son_sayi - dep_son_sayi
-                if son_hamle:
-                    ozetler.append(f"Son Hamle: {son_hamle}")
                 if abs(seri_farki) >= 6:
-                    onde_olan = ev_ad if seri_farki > 0 else dep_ad
-                    ozetler.append(f"Hamle Sonrasi Seri: {onde_olan} ({ev_son_sayi}-{dep_son_sayi})")
-                    etki_puani = max(-0.08, min(0.08, seri_farki * 0.01))
-                    kritik_alarm = f"BASKETBOL KRITIK SERI: {ev_ad} vs {dep_ad} macinda {son_hamle} sonrasi {onde_olan} {ev_son_sayi}-{dep_son_sayi} seri yakaladi!"
+                    onde_olan = ev_ad[:12] if seri_farki > 0 else dep_ad[:12]
+                    ozetler.append(f"Seri:{onde_olan}({ev_son_sayi}-{dep_son_sayi})")
+                    etki_puani += max(-0.08, min(0.08, seri_farki * 0.008))
+                    kritik_alarm = f"BASKETBOL SERI: {ev_ad} vs {dep_ad} ({ev_son_sayi}-{dep_son_sayi})"
+
         elif spor_turu == "Futbol":
+            if ev_st and dep_st:
+                ev_sut = _f_val(ev_st, "totalshots", 0.0)
+                dep_sut = _f_val(dep_st, "totalshots", 0.0)
+                ev_isb = _f_val(ev_st, "shotsontarget", 0.0)
+                dep_isb = _f_val(dep_st, "shotsontarget", 0.0)
+                ev_kor = _f_val(ev_st, "woncorners", 0.0)
+                dep_kor = _f_val(dep_st, "woncorners", 0.0)
+                ev_pos = _f_val(ev_st, "possessionpct", 50.0)
+                dep_pos = _f_val(dep_st, "possessionpct", 50.0)
+                ev_kk = _f_val(ev_st, "redcards", 0.0)
+                dep_kk = _f_val(dep_st, "redcards", 0.0)
+                if ev_sut + dep_sut > 0:
+                    ozetler.append(f"Sut:{int(ev_sut)}({int(ev_isb)})-{int(dep_sut)}({int(dep_isb)}) | Kor:{int(ev_kor)}-{int(dep_kor)} | Top:%{int(ev_pos)}")
+                    baski_fark = ((ev_isb - dep_isb) * 0.025) + ((ev_sut - dep_sut) * 0.008) + ((ev_kor - dep_kor) * 0.01) + ((dep_kk - ev_kk) * 0.14)
+                    etki_puani += max(-0.18, min(0.18, baski_fark))
+                    tempo_etkisi += max(-0.25, min(0.45, ((ev_isb + dep_isb) * 0.03) + ((ev_kor + dep_kor) * 0.015) + ((ev_kk + dep_kk) * 0.15) - 0.12))
+                if ev_kk > 0 or dep_kk > 0:
+                    ozetler.append(f"KIRMIZI KART:{int(ev_kk)}-{int(dep_kk)}")
             olaylar = s_veri.get("keyEvents", list())
             if olaylar:
-                son_olay = olaylar.pop()
+                son_olay = olaylar[-1]
                 tip = son_olay.get("type", {}).get("text", "")
                 dk = son_olay.get("clock", {}).get("displayValue", "")
                 metin = son_olay.get("text", "")
-                ozetler.append(f"Son Olay ({dk}): {tip} - {metin}")
+                ozetler.append(f"{dk} {tip}")
                 if any(k in tip for k in ("Goal", "Penalty", "Red Card", "Substitution")):
-                    kritik_alarm = f"FUTBOL KRITIK AN ({dk}): {ev_ad} vs {dep_ad} -> {tip}: {metin}"
+                    kritik_alarm = f"FUTBOL HAMLE ({dk}): {ev_ad} vs {dep_ad} -> {tip}: {metin}"
     except Exception:
         pass
-    durum_metni = " | ".join(ozetler) if ozetler else "Kritik bir hamle veya seri yok"
-    return durum_metni, etki_puani, kritik_alarm
+    durum_metni = " | ".join(ozetler) if ozetler else "Saha & Kadro Dengeli"
+    return durum_metni, round(etki_puani, 3), round(tempo_etkisi, 3), kritik_alarm
 
 
 def coklu_tahmin_motoru(ev_ad, dep_ad, ev_rec, dep_rec, spor_turu, lig_adi, ev_eksik=0, dep_eksik=0, state="pre", ev_skor=0, dep_skor=0):
