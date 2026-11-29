@@ -1969,7 +1969,7 @@ else:
                         _deg = True
                     if "CANLI" not in _dk_m and ":" not in _dk_m and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
                         _p_sk = [int(float(x.strip())) for x in _sk_m.split("-")]
-                        _es, _ds = _p_sk, _p_sk
+                        _es, _ds = _p_sk[0], _p_sk[1]
                         _t_up = _eski.get("tercih", "")
                         if _kat == "taraf":
                             _tuttu = (("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("MS X" in _t_up and _es == _ds))
