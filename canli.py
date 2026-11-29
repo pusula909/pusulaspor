@@ -1937,7 +1937,7 @@ else:
             _brm_raw = str(next((v for k, v in _m.items() if "Barem" in k), "")).split(" · ")
             _brm = _brm_raw[0].split(" | ")[-1].strip()
             _dk_m = str(_m.get("Dakika / Ceyrek", ""))
-            _sk_m = str(_m.get("Canli Skor", "vs"))
+            _sk_m = str(next((v for k, v in _m.items() if "Skor" in str(k)), "vs"))
             if not _mac_ad:
                 continue
             if "CANLI" not in _dk_m and "Bitti" not in _dk_m and "MS (" not in _dk_m:
@@ -1972,7 +1972,7 @@ else:
                         _es, _ds = _p_sk, _p_sk
                         _t_up = _eski.get("tercih", "")
                         if _kat == "taraf":
-                            _tuttu = ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or ("Kazanir" in _t_up and "MS 1" not in _t_up and "MS 2" not in _t_up and _es != _ds)
+                            _tuttu = (("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("MS X" in _t_up and _es == _ds))
                         else:
                             _lim = float(next((x for x in _t_up.replace("(", " ").split() if "." in x), 2.5))
                             _ev_ad_k, _dep_ad_k = [p.strip() for p in _mac_ad.split(" vs ")] if " vs " in _mac_ad else ("", "")
