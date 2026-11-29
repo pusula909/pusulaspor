@@ -1851,6 +1851,9 @@ else:
                 _brm_v = "-" if _bitti_mi else deger_rapor.get("barem_tercih", "-")
                 _db_birlesik = "-" if _bitti_mi else (f"{_ev_v} | {_brm_v}" if _ev_v != "-" else _brm_v)
                 maclar[-1]["Mac"] = _mac_tek
+                maclar[-1]["Maç"] = _mac_tek
+                maclar[-1]["Dakika / Ceyrek"] = durum_gosterim
+                maclar[-1]["Canli Skor"] = skor_gosterim
                 maclar[-1]["📊 Karar"] = "🏁 Maç Bitti" if _bitti_mi else (_saha_ozet if (state in ("pre", "in") and _saha_ozet != "Saha & Kadro Dengeli") else deger_rapor.get("karar_etiket", ozet_tahmin))
                 maclar[-1]["🎯 Tercih"] = "-" if _bitti_mi else deger_rapor.get("ana_tercih", "-")
                 maclar[-1]["📈 İhtimal & Oran"] = "-" if _bitti_mi else deger_rapor.get("oran_sutun", "-")
