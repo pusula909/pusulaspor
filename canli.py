@@ -1903,7 +1903,7 @@ else:
         _sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": 62}
         
         _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum', 1.0)} · Eşik %{_sv_bilgi.get('esik', 62)}</div></div>"]
-        def _ana_liste_sirasi(m_item):
+    def _ana_liste_sirasi(m_item):
         _dk_x = str(m_item.get("Dakika / Ceyrek", ""))
         if "CANLI" in _dk_x:
             return (0, 0, 0)
