@@ -26,71 +26,7 @@ st.markdown(
 )
 st.title("AI Pro Spor Veri Merkezi | Canli Analiz, Radar & Taktik Yorum")
 
-    _tk = str(st.secrets.get("TG_TOKEN", _os_tg.environ.get("TG_TOKEN", ""))).strip()
-    _cid = str(st.secrets.get("TG_CHAT_ID", _os_tg.environ.get("TG_CHAT_ID", ""))).strip()
-    if not _tk or not _cid:
-        return False
-    def _dongu():
-        _offset = 0
-        _base = f"https://telegram.org{_tk}"
-        while True:
-            try:
-                _r = requests.get(f"{_base}/getUpdates", params={"offset": _offset, "timeout": 20}, timeout=25).json()
-                for _u in _r.get("result", []):
-                    _offset = _u["update_id"] + 1
-                    _msg = _u.get("message") or {}
-                    if str((_msg.get("chat") or {}).get("id", "")) != _cid:
-                        continue
-                    _txt = str(_msg.get("text") or "").strip().upper().replace("/", "")
-                    if _txt in ("MS", "TARAF", "ALT ÜST", "ALTUST", "ALT", "ÜST", "KARNE", "DURUM", "YARDIM", "START"):
-                        import json as _js_tg
-                        _bugun = datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d")
-                        _kv = {"taraf": {}, "barem": {}}
-                        if _os_tg.path.exists("performans_karnesi.json"):
-                            with open("performans_karnesi.json", "r", encoding="utf-8") as _f:
-                                _kv = _js_tg.load(_f)
-                        def _sirala(lst):
-                            return sorted(lst, key=lambda x: (("1" + str(x.get("saat","99:99"))) if str(x.get("saat","")).strip()[:2] in ("00","01","02","03","04","05","06","07","08","09","10","11") else ("0" + str(x.get("saat","99:99")))))
-                        if _txt in ("MS", "TARAF"):
-                            _lst = _sirala(list((_kv.get("taraf") or {}).get(_bugun, {}).values()))
-                            _satirlar = [f"⚖️ *GÜNÜN TARAF KARNESİ ({_bugun})*\n"]
-                            for _sp, _ik in (("Futbol", "⚽"), ("Basketbol", "🏀")):
-                                _alt = [x for x in _lst if x.get("spor") == _sp or (_sp == "Futbol" and x.get("spor") not in ("Futbol", "Basketbol"))]
-                                if _alt:
-                                    _satirlar.append(f"*{_ik} {_sp} ({len(_alt)} Maç)*")
-                                    for _x in _alt:
-                                        _st_s = f"⏰ {_x.get('saat')} | " if _x.get('saat') else ""
-                                        _satirlar.append(f"• {_st_s}{_x.get('mac','')} → *{_x.get('tercih','')}* ({_x.get('skor','vs')} · {_x.get('durum','')})")
-                                    _satirlar.append("")
-                            _yanit = "\n".join(_satirlar) if len(_satirlar) > 1 else "Henüz kayıtlı MS / Taraf tahmini bulunmuyor."
-                        elif _txt in ("ALT ÜST", "ALTUST", "ALT", "ÜST"):
-                            _lst = _sirala(list((_kv.get("barem") or {}).get(_bugun, {}).values()))
-                            _satirlar = [f"🎯 *GÜNÜN ALT / ÜST KARNESİ ({_bugun})*\n"]
-                            for _sp, _ik in (("Futbol", "⚽"), ("Basketbol", "🏀")):
-                                _alt = [x for x in _lst if x.get("spor") == _sp or (_sp == "Futbol" and x.get("spor") not in ("Futbol", "Basketbol"))]
-                                if _alt:
-                                    _satirlar.append(f"*{_ik} {_sp} ({len(_alt)} Maç)*")
-                                    for _x in _alt:
-                                        _st_s = f"⏰ {_x.get('saat')} | " if _x.get('saat') else ""
-                                        _satirlar.append(f"• {_st_s}{_x.get('mac','')} → *{_x.get('tercih','')}* ({_x.get('skor','vs')} · {_x.get('durum','')})")
-                                    _satirlar.append("")
-                            _yanit = "\n".join(_satirlar) if len(_satirlar) > 1 else "Henüz kayıtlı Alt / Üst tahmini bulunmuyor."
-                        elif _txt in ("KARNE", "DURUM"):
-                            _t_all = list((_kv.get("taraf") or {}).get(_bugun, {}).values())
-                            _b_all = list((_kv.get("barem") or {}).get(_bugun, {}).values())
-                            _tt, _ty = sum(1 for x in _t_all if x.get("durum") == "✅ TUTTU"), sum(1 for x in _t_all if x.get("durum") == "❌ YATTI")
-                            _bt, _by = sum(1 for x in _b_all if x.get("durum") == "✅ TUTTU"), sum(1 for x in _b_all if x.get("durum") == "❌ YATTI")
-                            _yanit = f"📊 *GÜNLÜK KARNE ÖZETİ ({_bugun})*\n\n⚖️ *Taraf (MS):* {len(_t_all)} Tahmin | ✅ {_tt} Tuttu · ❌ {_ty} Yattı\n🎯 *Alt / Üst:* {len(_b_all)} Tahmin | ✅ {_bt} Tuttu · ❌ {_by} Yattı"
-                        else:
-                            _yanit = "🤖 *PusulaSpor Komutları:*\n• `MS` → Günün Taraf (MS / 1X / X2) tahminleri\n• `ALT ÜST` → Günün Gol / Sayı Alt-Üst tahminleri\n• `KARNE` → Günlük Tuttu / Yattı özeti"
-                        requests.post(f"{_base}/sendMessage", data={"chat_id": _cid, "text": _yanit[:4000], "parse_mode": "Markdown"}, timeout=10)
-            except Exception:
-                time.sleep(3)
-    _th_tg.Thread(target=_dongu, daemon=True).start()
-    return True
-
-_tg_komut_dinleyici_baslat()
-
+    
 @st.cache_data(ttl=30, show_spinner=False)
 def _el_get(t):
     ev = list()
