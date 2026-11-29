@@ -1936,7 +1936,7 @@ else:
             _terc = str(next((v for k, v in _m.items() if "Tercih" in k), ""))
             _brm_raw = str(next((v for k, v in _m.items() if "Barem" in k), "")).split(" · ")
             _brm = _brm_raw[0].split(" | ")[-1].strip()
-            _dk_m = str(_m.get("Dakika / Ceyrek", ""))
+            _dk_m = str(next((v for k, v in _m.items() if "Dakika" in str(k)), ""))
             _sk_m = str(next((v for k, v in _m.items() if "Skor" in str(k)), "vs"))
             if not _mac_ad:
                 continue
@@ -1967,7 +1967,7 @@ else:
                     if _kat == "taraf" and not _eski.get("tercih") and _terc and "PAS" not in _terc.upper():
                         _eski["tercih"] = _terc
                         _deg = True
-                    if ("Bitti" in _dk_m or "MS (" in _dk_m) and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
+                    if "CANLI" not in _dk_m and ":" not in _dk_m and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
                         _p_sk = [int(float(x.strip())) for x in _sk_m.split("-")]
                         _es, _ds = _p_sk, _p_sk
                         _t_up = _eski.get("tercih", "")
