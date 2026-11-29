@@ -1904,7 +1904,7 @@ else:
         
         _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum', 1.0)} · Eşik %{_sv_bilgi.get('esik', 62)}</div></div>"]
     
-        for _m in maclar:
+        for _m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Ceyrek","")) else (2 if ("Bitti" in str(x.get("Dakika / Ceyrek","")) or "MS (" in str(x.get("Dakika / Ceyrek",""))) else 1), ("1" + str(x.get("Dakika / Ceyrek",""))) if str(x.get("Dakika / Ceyrek","")).strip()[:2] in ("00","01","02","03","04","05","06","07","08","09","10","11") else ("0" + str(x.get("Dakika / Ceyrek",""))))):
             _dk = str(_m.get("Dakika / Ceyrek", ""))
             _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
             _kr = str(next((v for k, v in _m.items() if "Karar" in k), ""))
