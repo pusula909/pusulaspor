@@ -484,3 +484,37 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         "oran_sutun": oran_sutun,
         "ev_sutun": ev_sutun,
     }
+def saha_ve_kadro_etkisi_uygula(rapor, spor, ev_ad, dep_ad, etki_p, tempo_p, saha_ozet):
+    try:
+        ana = str(rapor.get("ana_tercih", ""))
+        brm = str(rapor.get("barem_tercih", ""))
+        oran_s = str(rapor.get("oran_sutun", ""))
+        import re as _re_sk
+        m_yz = _re_sk.search(r"%(\d+)", oran_s)
+        yz = int(m_yz.group(1)) if m_yz else 60
+        fark_puan = int(round(etki_p * 100))
+        if fark_puan != 0:
+            if "(MS 1)" in ana or "(1X)" in ana:
+                yz = max(45, min(96, yz + fark_puan))
+            elif "(MS 2)" in ana or "(X2)" in ana:
+                yz = max(45, min(96, yz - fark_puan))
+            elif "PAS GEC" in ana and abs(fark_puan) >= 8:
+                if fark_puan > 0:
+                    rapor["ana_tercih"] = f"{ev_ad} Yenilmez (1X)" if spor == "Futbol" else f"{ev_ad} Kazanir (MS 1)"
+                    yz = 62 + min(15, fark_puan)
+                else:
+                    rapor["ana_tercih"] = f"{dep_ad} Yenilmez (X2)" if spor == "Futbol" else f"{dep_ad} Kazanir (MS 2)"
+                    yz = 62 + min(15, abs(fark_puan))
+            if yz < 56 and "PAS GEC" not in rapor.get("ana_tercih", ""):
+                rapor["ana_tercih"] = f"PAS GEC (Saha/Kadro Baskisi)"
+            rapor["oran_sutun"] = _re_sk.sub(r"%\d+", f"%{yz}", oran_s, count=1)
+        if tempo_p != 0.0 and "Proj" in brm:
+            m_pr = _re_sk.search(r"Proj:\s*([\d\.]+)", brm)
+            if m_pr:
+                eski_pr = float(m_pr.group(1))
+                yeni_pr = round(eski_pr * (1.0 + (tempo_p * 0.25)), 1)
+                rapor["barem_tercih"] = brm.replace(f"Proj: {m_pr.group(1)}", f"Proj: {yeni_pr}")
+        if saha_ozet and saha_ozet != "Saha & Kadro Dengeli":
+            rapor["karar_etiket"] = saha_ozet
+    except Exception:
+        pass
