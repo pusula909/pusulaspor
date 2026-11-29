@@ -2054,7 +2054,7 @@ if False:
                     with _k_cols[_idx_k]:
                         st.metric(label=_oy_item.get("motor", "AI"), value=_oy_item.get("tercih", "-"), delta=f"%{ _oy_item.get('guven', 65)} Guven")
                         st.caption(_oy_item.get("neden", ""))
-        except Exception as _konsey_err:
+            except Exception as _konsey_err:
             st.warning(f"Konsey Uyarisi: {_konsey_err}")
         ev_kadro, dep_kadro, ev_eksikler, dep_eksikler, kaynak = ai_kadro_ve_eksik_getir(
             yol, satir["ID"], satir["EvID"], satir["DepID"], spor
