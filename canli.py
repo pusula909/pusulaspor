@@ -1937,10 +1937,20 @@ else:
             if not _mac_ad:
                 continue
             if "CANLI" not in _dk_m and "Bitti" not in _dk_m:
-                if "PAS GEC" not in _terc and _mac_ad not in _kr_veri["taraf"][_t_str]:
-                    _kr_veri["taraf"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
+                _pas_taraf = ("PAS GEÇ" in _terc.upper() or "PAS GEC" in _terc.upper() or not _terc.strip() or _terc.strip() == "-")
+                if _pas_taraf and _mac_ad in _kr_veri["taraf"][_t_str]:
+                    del _kr_veri["taraf"][_t_str][_mac_ad]
                     _deg = True
-                if ("UST" in _brm or "ALT" in _brm) and "Pas" not in _brm:
+                elif not _pas_taraf and _mac_ad not in _kr_veri["taraf"][_t_str]:
+                    _kr_veri["taraf"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "saat": _dk_m, "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
+                    _deg = True
+                _pas_barem = ("PAS" in _brm.upper() or ("UST" not in _brm.upper() and "ÜST" not in _brm.upper() and "ALT" not in _brm.upper()))
+                if _pas_barem and _mac_ad in _kr_veri["barem"][_t_str]:
+                    del _kr_veri["barem"][_t_str][_mac_ad]
+                    _deg = True
+                elif not _pas_barem and _mac_ad not in _kr_veri["barem"][_t_str]:
+                    _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "saat": _dk_m, "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
+                    _deg = True
                     _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
                     _deg = True
             for _kat in ("taraf", "barem"):
