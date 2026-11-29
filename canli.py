@@ -2071,6 +2071,30 @@ else:
                             _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
                             st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px;color:#0F172A;'><span><b>{_saat_ek}</b>{_km.get('mac','')} — <i>{_km.get('tercih','')}</i></span><span><b>Skor:</b> {_km.get('skor','vs')} | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
             
+        if tg_token and tg_chat_id:
+            try:
+                _u_r = requests.get(f"https://telegram.org{tg_token.strip()}/getUpdates", timeout=5).json()
+                _son_id = st.session_state.get("_tg_son_u", 0)
+                for _u in _u_r.get("result", []):
+                    _uid = int(_u.get("update_id", 0))
+                    if _uid <= _son_id:
+                        continue
+                    st.session_state["_tg_son_u"] = _uid
+                    _m_t = _u.get("message") or {}
+                    if str((_m_t.get("chat") or {}).get("id", "")) != str(tg_chat_id).strip():
+                        continue
+                    _kmt = str(_m_t.get("text") or "").strip().upper().replace("/", "")
+                    if _kmt in ("MS", "TARAF", "ALT ÜST", "ALTUST", "ALT", "ÜST", "KARNE", "DURUM"):
+                        _hedef_kat = "barem" if _kmt in ("ALT ÜST", "ALTUST", "ALT", "ÜST") else "taraf"
+                        _baslik = "🎯 GÜNÜN ALT / ÜST KARNESİ" if _hedef_kat == "barem" else "⚖️ GÜNÜN TARAF (MS) KARNESİ"
+                        _lst = list((_kr_veri.get(_hedef_kat) or {}).get(_t_str, {}).values())
+                        _sat = [f"{_baslik} ({_t_str})\n"]
+                        for _x in _lst:
+                            _st_s = f"⏰ {_x.get('saat')} | " if _x.get('saat') else ""
+                            _sat.append(f"• {_st_s}[{_x.get('spor','')}] {_x.get('mac','')} -> {_x.get('tercih','')} ({_x.get('skor','vs')} · {_x.get('durum','')})")
+                        telegram_mesaj_gonder(tg_token, tg_chat_id, ("\n".join(_sat) if len(_sat) > 1 else "Kayıtlı tahmin yok.")[:4000])
+            except Exception:
+                pass
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
             import time as _t_auto
             st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
