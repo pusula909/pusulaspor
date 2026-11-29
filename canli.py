@@ -1940,7 +1940,7 @@ else:
             _sk_m = str(_m.get("Canli Skor", "vs"))
             if not _mac_ad:
                 continue
-            if "CANLI" not in _dk_m and "Bitti" not in _dk_m:
+            if "CANLI" not in _dk_m and "Bitti" not in _dk_m and "MS (" not in _dk_m:
                 _pas_taraf = ("PAS GEÇ" in _terc.upper() or "PAS GEC" in _terc.upper() or not _terc.strip() or _terc.strip() == "-")
                 if _pas_taraf and _mac_ad in _kr_veri["taraf"][_t_str]:
                     del _kr_veri["taraf"][_t_str][_mac_ad]
@@ -1960,14 +1960,14 @@ else:
             for _kat in ("taraf", "barem"):
                 if _mac_ad in _kr_veri[_kat][_t_str]:
                     _eski = _kr_veri[_kat][_t_str][_mac_ad]
-                    if _dk_m and "CANLI" not in _dk_m and "Bitti" not in _dk_m and not _eski.get("saat"):
+                    if _dk_m and "CANLI" not in _dk_m and "Bitti" not in _dk_m and "MS (" not in _dk_m and not _eski.get("saat"):
                         _eski["saat"] = _dk_m
                         _eski["spor"] = str(_m.get("Spor", _eski.get("spor", "Spor")))
                         _deg = True
                     if _kat == "taraf" and not _eski.get("tercih") and _terc and "PAS" not in _terc.upper():
                         _eski["tercih"] = _terc
                         _deg = True
-                    if "Bitti" in _dk_m and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
+                    if ("Bitti" in _dk_m or "MS (" in _dk_m) and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
                         _p_sk = [int(float(x.strip())) for x in _sk_m.split("-")]
                         _es, _ds = _p_sk, _p_sk
                         _t_up = _eski.get("tercih", "")
