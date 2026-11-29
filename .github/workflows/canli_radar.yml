@@ -2,8 +2,7 @@ name: 7/24 Canli Mac Radari
 
 on:
   schedule:
-    - cron: '*/15 15-23 * * *'
-    - cron: '*/15 0 * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -34,7 +33,7 @@ jobs:
           python otomatik_bulten.py canli
           git config user.name "PusulaSpor Bot"
           git config user.email "bot@pusulaspor.local"
-          git add canli_uyarilar.json canli_alarmlar.json kayitli_kuponlar.json || true
+          git add canli_uyarilar.json canli_alarmlar.json kayitli_kuponlar.json performans_karnesi.json || true
           git commit -m "Canli uyari hafizasi guncellendi" || exit 0
           git pull --rebase origin main || exit 0
           git push
