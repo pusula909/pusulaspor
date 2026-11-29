@@ -1828,8 +1828,8 @@ else:
                 iy_ceyrek_str = periyot_ve_iy_cikar(ev_t, dep_t, spor, state)
                 ozet_tahmin = ""  
                 if state in ("pre", "in"):
-                _saha_ozet, _etki_p, _tempo_p, _kritik_al = koc_ve_rotasyon_etkisi_getir(aktif_yol, mac_id, ev_id, dep_id, spor, ev_ad, dep_ad)
-                deger_rapor = beyin.mac_deger_analizi(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state=state)
+                    _saha_ozet, _etki_p, _tempo_p, _kritik_al = koc_ve_rotasyon_etkisi_getir(aktif_yol, mac_id, ev_id, dep_id, spor, ev_ad, dep_ad)
+                    deger_rapor = beyin.mac_deger_analizi(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state=state)
                 try:
                     import mimari_5katman as _m5
                     _m5_sonuc = _m5.bes_katmanli_analiz(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state, ev_s_int, dep_s_int, durum_detay, ev_id, dep_id, aktif_yol)
@@ -1843,17 +1843,17 @@ else:
                 if not deger_rapor["tuzak_notu"]:
                     banko_havuzu.append({"mac": f"{ev_ad} vs {dep_ad}", "lig": aktif_lig_ad, "ev": ev_ad, "dep": dep_ad, "ozet": ozet_tahmin, "guven": deger_rapor["oran_sutun"]})
 
-            maclar.append({"ID": mac_id, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
-            _mac_tek = f"{ev_ad} vs {dep_ad}"
-            _bitti_mi = state not in ("pre", "in") or not isinstance(deger_rapor, dict)
-            _ev_v = "-" if _bitti_mi else deger_rapor.get("ev_sutun", "-")
-            _brm_v = "-" if _bitti_mi else deger_rapor.get("barem_tercih", "-")
-            _db_birlesik = "-" if _bitti_mi else (f"{_ev_v} | {_brm_v}" if _ev_v != "-" else _brm_v)
-            maclar[-1]["Mac"] = _mac_tek
-            maclar[-1]["📊 Karar"] = "🏁 Maç Bitti" if _bitti_mi else (_saha_ozet if (state in ("pre", "in") and _saha_ozet != "Saha & Kadro Dengeli") else deger_rapor.get("karar_etiket", ozet_tahmin))
-            maclar[-1]["🎯 Tercih"] = "-" if _bitti_mi else deger_rapor.get("ana_tercih", "-")
-            maclar[-1]["📈 İhtimal & Oran"] = "-" if _bitti_mi else deger_rapor.get("oran_sutun", "-")
-            maclar[-1]["🎯 Değer & Barem"] = _db_birlesik
+                maclar.append({"ID": mac_id, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
+                _mac_tek = f"{ev_ad} vs {dep_ad}"
+                _bitti_mi = state not in ("pre", "in") or not isinstance(deger_rapor, dict)
+                _ev_v = "-" if _bitti_mi else deger_rapor.get("ev_sutun", "-")
+                _brm_v = "-" if _bitti_mi else deger_rapor.get("barem_tercih", "-")
+                _db_birlesik = "-" if _bitti_mi else (f"{_ev_v} | {_brm_v}" if _ev_v != "-" else _brm_v)
+                maclar[-1]["Mac"] = _mac_tek
+                maclar[-1]["📊 Karar"] = "🏁 Maç Bitti" if _bitti_mi else (_saha_ozet if (state in ("pre", "in") and _saha_ozet != "Saha & Kadro Dengeli") else deger_rapor.get("karar_etiket", ozet_tahmin))
+                maclar[-1]["🎯 Tercih"] = "-" if _bitti_mi else deger_rapor.get("ana_tercih", "-")
+                maclar[-1]["📈 İhtimal & Oran"] = "-" if _bitti_mi else deger_rapor.get("oran_sutun", "-")
+                maclar[-1]["🎯 Değer & Barem"] = _db_birlesik
             except Exception:
                 continue
 
