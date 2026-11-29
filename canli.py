@@ -1843,19 +1843,19 @@ else:
                 if not deger_rapor["tuzak_notu"]:
                     banko_havuzu.append({"mac": f"{ev_ad} vs {dep_ad}", "lig": aktif_lig_ad, "ev": ev_ad, "dep": dep_ad, "ozet": ozet_tahmin, "guven": deger_rapor["oran_sutun"]})
 
-            maclar.append({"ID": mac_id, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
-            _mac_tek = f"{ev_ad} vs {dep_ad}"
-            _bitti_mi = state not in ("pre", "in") or not isinstance(deger_rapor, dict)
-            _ev_v = "-" if _bitti_mi else deger_rapor.get("ev_sutun", "-")
-            _brm_v = "-" if _bitti_mi else deger_rapor.get("barem_tercih", "-")
-            _db_birlesik = "-" if _bitti_mi else (f"{_ev_v} | {_brm_v}" if _ev_v != "-" else _brm_v)
-            maclar[-1]["Mac"] = _mac_tek
-            maclar[-1]["📊 Karar"] = "🏁 Maç Bitti" if _bitti_mi else (_saha_ozet if (state in ("pre", "in") and _saha_ozet != "Saha & Kadro Dengeli") else deger_rapor.get("karar_etiket", ozet_tahmin))
-            maclar[-1]["🎯 Tercih"] = "-" if _bitti_mi else deger_rapor.get("ana_tercih", "-")
-            maclar[-1]["📈 İhtimal & Oran"] = "-" if _bitti_mi else deger_rapor.get("oran_sutun", "-")
-            maclar[-1]["🎯 Değer & Barem"] = _db_birlesik
-    except Exception:
-        continue
+                maclar.append({"ID": mac_id, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
+                _mac_tek = f"{ev_ad} vs {dep_ad}"
+                _bitti_mi = state not in ("pre", "in") or not isinstance(deger_rapor, dict)
+                _ev_v = "-" if _bitti_mi else deger_rapor.get("ev_sutun", "-")
+                _brm_v = "-" if _bitti_mi else deger_rapor.get("barem_tercih", "-")
+                _db_birlesik = "-" if _bitti_mi else (f"{_ev_v} | {_brm_v}" if _ev_v != "-" else _brm_v)
+                maclar[-1]["Mac"] = _mac_tek
+                maclar[-1]["📊 Karar"] = "🏁 Maç Bitti" if _bitti_mi else (_saha_ozet if (state in ("pre", "in") and _saha_ozet != "Saha & Kadro Dengeli") else deger_rapor.get("karar_etiket", ozet_tahmin))
+                maclar[-1]["🎯 Tercih"] = "-" if _bitti_mi else deger_rapor.get("ana_tercih", "-")
+                maclar[-1]["📈 İhtimal & Oran"] = "-" if _bitti_mi else deger_rapor.get("oran_sutun", "-")
+                maclar[-1]["🎯 Değer & Barem"] = _db_birlesik
+            except Exception:
+                continue
 
     if maclar:
         _firsats = [x for x in banko_havuzu if "PAS GEC" not in str(x.get("ozet", "")) and "ASKIDA" not in str(x.get("ozet", "")) and int(x.get("guven_int", 0)) >= 62]
