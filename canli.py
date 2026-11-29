@@ -408,8 +408,12 @@ def h2h_ve_form_getir(lig_yolu, mac_id, ev_ad, dep_ad):
     return h2h_listesi[:5]
 
 
-@st.cache_data(ttl=25)
+_SAHA_ONBELLEK = {}
 def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_ad, dep_ad):
+    import time as _tm_s
+    _anahtar = f"{lig_yolu}_{mac_id}"
+    if _anahtar in _SAHA_ONBELLEK and (_tm_s.time() - _SAHA_ONBELLEK[_anahtar][0]) < 60:
+        return _SAHA_ONBELLEK[_anahtar][1]
     ozetler = list()
     etki_puani = 0.0
     tempo_etkisi = 0.0
@@ -528,6 +532,7 @@ def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_
     except Exception:
         pass
     durum_metni = " | ".join(ozetler) if ozetler else "Saha & Kadro Dengeli"
+    _SAHA_ONBELLEK[_anahtar] = (_tm_s.time(), (durum_metni, round(etki_puani, 3), round(tempo_etkisi, 3), kritik_alarm))
     return durum_metni, round(etki_puani, 3), round(tempo_etkisi, 3), kritik_alarm
 
 
@@ -1797,15 +1802,16 @@ else:
             _ev_list = r.get("events", list())
             def _on_yukle(ev_x):
                 try:
-                    _c = ev_x.get("competitions", [{}])[0].get("competitors", [])
+                    _c = ev_x.get("competitions", list()).get("competitors", list())
                     if len(_c) >= 2:
-                        _e1 = _c[0] if _c[0].get("homeAway") == "home" else _c[1]
-                        _d1 = _c[1] if _c[0].get("homeAway") == "home" else _c[0]
+                        _e1 = _c if _c.get("homeAway") == "home" else _c
+                        _d1 = _c if _c.get("homeAway") == "home" else _c
                         koc_ve_rotasyon_etkisi_getir(aktif_yol, ev_x.get("id", ""), _e1.get("team", {}).get("id", ""), _d1.get("team", {}).get("id", ""), spor, _e1.get("team", {}).get("displayName", ""), _d1.get("team", {}).get("displayName", ""))
                 except Exception:
                     pass
             with _TPE(max_workers=10) as _ex:
                 list(_ex.map(_on_yukle, _ev_list))
+                list(_ex.map(_ham_sum, _ev_list[:15]))
         for ev in r.get("events", list()):
             try:
                 mac_id = ev.get("id", "")
