@@ -1801,20 +1801,7 @@ else:
             r = _el_get(tarih) if aktif_yol == "euroleague_resmi" else requests.get(f"{url_basi}{aktif_yol}/scoreboard?dates={tarih}&limit=100", headers=basliklar, timeout=8).json()
         except Exception:
             r = {}
-            from concurrent.futures import ThreadPoolExecutor as _TPE
-            _ev_list = [e_x for e_x in r.get("events", list()) if e_x.get("status", {}).get("type", {}).get("state") in ( "in")][:8]
-            def _on_yukle(ev_x):
-                try:
-                    _comp_l = ev_x.get("competitions", list())
-                    _c = _comp_l[0].get("competitors", list()) if _comp_l else list()
-                    if len(_c) >= 2:
-                        _e1 = _c[0] if _c[0].get("homeAway") == "home" else _c[1]
-                        _d1 = _c[1] if _c[0].get("homeAway") == "home" else _c[0]
-                        koc_ve_rotasyon_etkisi_getir(aktif_yol, ev_x.get("id", ""), _e1.get("team", {}).get("id", ""), _d1.get("team", {}).get("id", ""), spor, _e1.get("team", {}).get("displayName", ""), _d1.get("team", {}).get("displayName", ""))
-                except Exception:
-                    pass
-            with _TPE(max_workers=12) as _ex:
-                list(_ex.map(_on_yukle, _ev_list))
+            
         for ev in r.get("events", list()):
             try:
                 mac_id = ev.get("id", "")
@@ -1851,7 +1838,7 @@ else:
                 ozet_tahmin = ""  
                 _saha_ozet, _etki_p, _tempo_p, _kritik_al = "Saha & Kadro Dengeli", 0.0, 0.0, ""
                 if state in ("pre", "in"):
-                    if state == "in": _saha_ozet, _etki_p, _tempo_p, _kritik_al = koc_ve_rotasyon_etkisi_getir(aktif_yol, mac_id, ev_id, dep_id, spor, ev_ad, dep_ad)
+                    
                     deger_rapor = beyin.mac_deger_analizi(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state=state)
                 try:
                     import mimari_5katman as _m5
