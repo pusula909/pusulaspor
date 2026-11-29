@@ -1903,20 +1903,7 @@ else:
         _sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": 62}
         
         _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum', 1.0)} · Eşik %{_sv_bilgi.get('esik', 62)}</div></div>"]
-    def _ana_liste_sirasi(m_item):
-        _dk_x = str(m_item.get("Dakika / Ceyrek", ""))
-        if "CANLI" in _dk_x:
-            return (0, 0, 0)
-        if "Bitti" in _dk_x or "MS (" in _dk_x:
-            return (3, 99, 99)
-        _s_x = "".join(ch for ch in _dk_x if ch.isdigit() or ch == ":")
-        if ":" in _s_x and len(_s_x) >= 4:
-         _px = _s_x.split(":")
-         _hx = int(_px[0]) if _px[0].isdigit() else 99
-         _mx = int(_px[1][:2]) if len(_px) > 1 and _px[1][:2].isdigit() else 99
-         return (2 if _hx < 12 else 1, _hx, _mx)
-        return (2, 99, 99)
-        maclar = sorted(maclar, key=_ana_liste_sirasi)
+    
         for _m in maclar:
             _dk = str(_m.get("Dakika / Ceyrek", ""))
             _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
