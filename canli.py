@@ -1981,7 +1981,7 @@ else:
                         _eski["skor"] = _sk_m
                         _eski["durum"] = "✅ TUTTU" if _tuttu else "❌ YATTI"
                         _deg = True
-                    elif "CANLI" in _dk_m and _eski.get("durum") == "⏳ Bekliyor":
+                    elif "CANLI" in _dk_m and "-" in _sk_m:
                         _eski["skor"] = _sk_m
                         _eski["durum"] = f"📡 Canlı ({_sk_m})"
                         _deg = True
