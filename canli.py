@@ -1978,7 +1978,7 @@ else:
             _s_txt = "".join(ch for ch in str(x_item.get("saat", "99:99")) if ch.isdigit() or ch == ":")
             if ":" in _s_txt and len(_s_txt) >= 4:
                 _p = _s_txt.split(":")
-                _h = int(_p) if _p.isdigit() else 99
+                _h = int(_p[0]) if _p[0].isdigit() else 99
                 _m_v = int(_p[1][:2]) if len(_p) > 1 and _p[1][:2].isdigit() else 99
                 return (1 if _h < 12 else 0, _h, _m_v)
             return (2, 99, 99)
