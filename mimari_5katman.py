@@ -336,10 +336,21 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         bek_top = round(bek_ev + bek_dep, 1)
         _b_kalan = 1.0
         if state == "in" and (ev_skor + dep_skor) > 0:
+            import re as _re_dk
             _dm_b = str(durum_detay or "").upper()
-            _gecen_dk = 42.0 if ("4P" in _dm_b or "4TH" in _dm_b or "Q4" in _dm_b) else (30.0 if ("3P" in _dm_b or "3RD" in _dm_b or "Q3" in _dm_b) else (24.0 if ("HT" in _dm_b or "HALF" in _dm_b) else (18.0 if ("2P" in _dm_b or "2ND" in _dm_b or "Q2" in _dm_b) else 8.0)))
-            _toplam_sure = 48.0 if is_nba else 40.0
-            _kalan_dk = max(2.0, _toplam_sure - _gecen_dk)
+            _per_sure = 12.0 if is_nba else 10.0
+            _toplam_sure = _per_sure * 4.0
+            _p_no = 4 if ("4P" in _dm_b or "4TH" in _dm_b or "Q4" in _dm_b) else (3 if ("3P" in _dm_b or "3RD" in _dm_b or "Q3" in _dm_b) else (2 if ("2P" in _dm_b or "2ND" in _dm_b or "Q2" in _dm_b or "HALF" in _dm_b or "DEVRE" in _dm_b) else 1))
+            _m_saat = _re_dk.search(r"(\d{1,2}):(\d{2})", _dm_b)
+            if "HALF" in _dm_b or "DEVRE" in _dm_b:
+                _gecen_dk = _per_sure * 2.0
+            elif _m_saat:
+                _kalan_per_dk = int(_m_saat.group(1)) + (int(_m_saat.group(2)) / 60.0)
+                _gecen_dk = ((_p_no - 1) * _per_sure) + max(0.5, _per_sure - _kalan_per_dk)
+            else:
+                _gecen_dk = (_p_no - 0.5) * _per_sure
+            _gecen_dk = max(1.0, min(_toplam_sure - 1.0, _gecen_dk))
+            _kalan_dk = max(1.0, _toplam_sure - _gecen_dk)
             _canli_hiz = (ev_skor + dep_skor) / _gecen_dk
             _sezon_hiz = (bek_ev + bek_dep) / _toplam_sure
             _karma_hiz = (_canli_hiz * 0.65) + (_sezon_hiz * 0.35)
@@ -359,15 +370,21 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             ana_tercih, guven, b_oran = f"{dep_ad} Kazanir (MS 2)", yz2, piyasa.get("ms2", 0.0)
         else:
             ana_tercih, guven, b_oran = f"PAS GEC (MS1:%{yz1} MS2:%{yz2})", max(yz1, yz2), 0.0
-        
+
         piyasa_hat = float(piyasa.get("barem") or 0.0)
-        aktif_hat = piyasa_hat if piyasa_hat > 0 else (round(bek_top - 3.5) + 0.5 if bek_top >= (231.0 if is_nba else 168.0) else (round(bek_top + 3.5) + 0.5 if bek_top <= (221.0 if is_nba else 158.0) else 0.0))
+        aktif_hat = piyasa_hat if piyasa_hat > 0 else (round(bek_top - 3.5) + 0.5 if bek_top >= (231.0 if is_nba else 163.0) else round(bek_top + 3.5) - 0.5)
         if state == "in" and (ev_skor + dep_skor) > 0:
-            canli_hat = piyasa_hat if piyasa_hat > 0 else (round(bek_ev + bek_dep) - 0.5)
+            _sezon_top = round(bek_ev + bek_dep, 1)
+            _canli_piyasa_gecerli = piyasa_hat > 0 and abs(piyasa_hat - bek_top) <= 18.0 and abs(piyasa_hat - _sezon_top) > 1.5
+            canli_hat = piyasa_hat if _canli_piyasa_gecerli else (round(bek_top - 2.5) + 0.5 if _canli_hiz > _sezon_hiz else round(bek_top + 2.5) - 0.5)
             _p_cu = 1.0 - _normal_cdf(canli_hat, bek_top, sigma_top)
             _yz_cu = int(round(_p_cu * 100))
             if _yz_cu >= 56:
                 barem_tercih, barem_guven = f"Canli {canli_hat} UST (Proj: {bek_top})", _yz_cu
+            elif (100 - _yz_cu) >= 56:
+                barem_tercih, barem_guven = f"Canli {canli_hat} ALT (Proj: {bek_top})", (100 - _yz_cu)
+            else:
+                barem_tercih, barem_guven = f"Canli Pas Gec ({canli_hat} | Proj: {bek_top})", max(_yz_cu, 100 - _yz_cu)
             elif (100 - _yz_cu) >= 56:
                 barem_tercih, barem_guven = f"Canli {canli_hat} ALT (Proj: {bek_top})", (100 - _yz_cu)
             else:
