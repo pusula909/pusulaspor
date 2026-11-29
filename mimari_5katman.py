@@ -192,7 +192,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             piyasa["barem"] = _sb["gercek_barem"]
     ev_guc = _kayit_orani(ev_rec)
     dep_guc = _kayit_orani(dep_rec)
-
+    barem_tercih = "Barem Pas Gec"
     if spor == "Futbol":
         lig_ort_gol = 1.35
         if ev_st and dep_st:
