@@ -510,13 +510,61 @@ def kuponlari_kontrol_et():
             json.dump(kuponlar[-20:], open("kayitli_kuponlar.json", "w", encoding="utf-8"))
     except Exception:
         pass
-
+def karne_otomatik_guncelle():
+    try:
+        if not os.path.exists("performans_karnesi.json"):
+            return
+        kv = json.load(open("performans_karnesi.json", "r", encoding="utf-8"))
+        tr_now = datetime.now(timezone(timedelta(hours=3)))
+        tarihler = [(tr_now - timedelta(days=1)).strftime("%Y%m%d"), tr_now.strftime("%Y%m%d")]
+        if not any(v.get("durum") not in ("✅ TUTTU", "❌ YATTI") for k in ("taraf", "barem") for dt in tarihler for v in (kv.get(k) or {}).get(dt, {}).values()):
+            return
+        sonuc_harita = {}
+        for sp, lgs in [("soccer", ["eng.1","esp.1","ita.1","ger.1","fra.1","tur.1","ned.1","por.1","bel.1","uefa.champions","uefa.europa"]), ("basketball", ["nba","euroleague","tur.1"])]:
+            for lg in lgs:
+                for dt in tarihler:
+                    try:
+                        r = requests.get(f"https://espn.com{sp}/{lg}/scoreboard", params={"dates": dt}, timeout=5).json()
+                        for ev in r.get("events", []):
+                            cmp = (ev.get("competitions") or [{}])
+                            st = ((cmp.get("status") or {}).get("type") or {}).get("state", "")
+                            tks = cmp.get("competitors") or []
+                            if len(tks) >= 2:
+                                ev_t = next((t for t in tks if t.get("homeAway") == "home"), tks)
+                                dp_t = next((t for t in tks if t.get("homeAway") == "away"), tks)
+                                nm = f"{(ev_t.get('team') or {}).get('displayName','')} vs {(dp_t.get('team') or {}).get('displayName','')}"
+                                sonuc_harita[nm] = (st, int(float(ev_t.get("score") or 0)), int(float(dp_t.get("score") or 0)))
+                    except Exception:
+                        pass
+        deg = False
+        for k in ("taraf", "barem"):
+            for dt in tarihler:
+                for m_ad, kayit in ((kv.get(k) or {}).get(dt) or {}).items():
+                    if kayit.get("durum") in ("✅ TUTTU", "❌ YATTI") or m_ad not in sonuc_harita:
+                        continue
+                    st_b, es_b, ds_b = sonuc_harita[m_ad]
+                    sk_b = f"{es_b}-{ds_b}"
+                    if st_b == "post":
+                        tp_b = kayit.get("tercih", "")
+                        if k == "taraf":
+                            ok_b = (("1X" in tp_b and es_b >= ds_b) or ("X2" in tp_b and ds_b >= es_b) or ("MS 1" in tp_b and es_b > ds_b) or ("MS 2" in tp_b and ds_b > es_b) or ("MS X" in tp_b and es_b == ds_b))
+                        else:
+                            lm_b = float(next((x for x in tp_b.replace("(", " ").split() if "." in x and x.replace(".","").isdigit()), 2.5))
+                            ok_b = ((es_b + ds_b) > lm_b) if "UST" in tp_b else ((es_b + ds_b) < lm_b)
+                        kayit["skor"], kayit["durum"], deg = sk_b, ("✅ TUTTU" if ok_b else "❌ YATTI"), True
+                    elif st_b == "in" and kayit.get("skor") != sk_b:
+                        kayit["skor"], kayit["durum"], deg = sk_b, f"⚡ Canlı ({sk_b})", True
+        if deg:
+            json.dump(kv, open("performans_karnesi.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    except Exception:
+        pass
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "rapor":
         sonuc_raporu_kontrol_et()
     elif len(sys.argv) > 1 and sys.argv[1] == "canli":
         canli_radar_tara()
         kuponlari_kontrol_et()
+        karne_otomatik_guncelle()
     else:
         bulten_olustur_ve_gonder()
         canli_radar_tara()
