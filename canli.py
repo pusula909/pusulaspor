@@ -1985,13 +1985,7 @@ else:
             st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
             _t_auto.sleep(30)
             st.rerun()
-if False:
-    st.divider()
-    secilen_mac = ""
-    satir = {}
-    piyasa_notu = ""
-    _ev_k, _dep_k, _ozet_k, _tercih_ham, _mb_tercih, _mb_guv = "", "", "", "", "PAS GEC", 60
-    try:
+
         
 
             @st.cache_data(ttl=300, show_spinner=False)
@@ -2054,8 +2048,7 @@ if False:
                     with _k_cols[_idx_k]:
                         st.metric(label=_oy_item.get("motor", "AI"), value=_oy_item.get("tercih", "-"), delta=f"%{ _oy_item.get('guven', 65)} Guven")
                         st.caption(_oy_item.get("neden", ""))
-            except Exception as _konsey_err:
-            st.warning(f"Konsey Uyarisi: {_konsey_err}")
+            
         ev_kadro, dep_kadro, ev_eksikler, dep_eksikler, kaynak = ai_kadro_ve_eksik_getir(
             yol, satir["ID"], satir["EvID"], satir["DepID"], spor
         )
