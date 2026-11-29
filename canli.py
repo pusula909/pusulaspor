@@ -1916,13 +1916,7 @@ else:
             _d_parca = str(next((v for k, v in _m.items() if "Barem" in k), "")).replace("⚡ Canlı Akış | ", "").split(" · ")
             _ust_d = _d_parca[0]
             _alt_d = " · ".join(_d_parca[1:]) if len(_d_parca) > 1 else ""
-            _g_rakam = "".join(ch for ch in _orn_s.split(" ")[0] if ch.isdigit())
-            _g_val = int(_g_rakam) if _g_rakam.isdigit() else 0
-            _birim_h = ""
-            if _g_val >= 62 and "PAS" not in _trc_s.upper() and "Bitti" not in _kr and _trc_s.strip() != "-":
-                _b_txt, _b_bg, _b_fg = ("💎 5U · Kasa %5", "#DCFCE7", "#166534") if _g_val >= 82 else (("🔥 3U · Kasa %3", "#FEF3C7", "#92400E") if _g_val >= 74 else (("✅ 2U · Kasa %2", "#E0F2FE", "#075985") if _g_val >= 65 else ("⚖️ 1U · Kasa %1", "#F1F5F9", "#334155")))
-                _birim_h = f"<span style='display:inline-block;margin-top:4px;padding:2px 7px;border-radius:6px;background:{_b_bg};color:{_b_fg};font-size:10.5px;font-weight:700;'>{_b_txt}</span>"
-            _sag_html = f"<div style='font-weight:700;color:#0F172A;font-size:12.5px'>{_ust_d}</div>" + (f"<div style='font-size:11px;color:#64748B;margin-top:2px'>{_alt_d}</div>" if _alt_d else "") + _birim_h
+
             _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_trc_s}</div><div class='p-oran'>{_orn_s}</div><div class='p-detay'>{_sag_html}</div></div>")
             _kart_html.append("</div>")
         st.markdown("".join(_kart_html), unsafe_allow_html=True)
