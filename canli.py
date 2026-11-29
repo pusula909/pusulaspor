@@ -1802,16 +1802,16 @@ else:
             _ev_list = [e_x for e_x in r.get("events", list()) if e_x.get("status", {}).get("type", {}).get("state") in ("pre", "in")]
             def _on_yukle(ev_x):
                 try:
-                    _c = ev_x.get("competitions", list()).get("competitors", list())
+                    _comp_l = ev_x.get("competitions", list())
+                    _c = _comp_l[0].get("competitors", list()) if _comp_l else list()
                     if len(_c) >= 2:
-                        _e1 = _c if _c.get("homeAway") == "home" else _c
-                        _d1 = _c if _c.get("homeAway") == "home" else _c
+                        _e1 = _c[0] if _c[0].get("homeAway") == "home" else _c[1]
+                        _d1 = _c[1] if _c[0].get("homeAway") == "home" else _c[0]
                         koc_ve_rotasyon_etkisi_getir(aktif_yol, ev_x.get("id", ""), _e1.get("team", {}).get("id", ""), _d1.get("team", {}).get("id", ""), spor, _e1.get("team", {}).get("displayName", ""), _d1.get("team", {}).get("displayName", ""))
-                  except Exception:
-                      pass
-              with _TPE(max_workers=12) as _ex:
-                  list(_ex.map(_on_yukle, _ev_list))
-                list(_ex.map(_ham_sum, _ev_list[:15]))
+                except Exception:
+                    pass
+            with _TPE(max_workers=12) as _ex:
+                list(_ex.map(_on_yukle, _ev_list))
         for ev in r.get("events", list()):
             try:
                 mac_id = ev.get("id", "")
