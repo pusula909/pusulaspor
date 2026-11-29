@@ -1985,10 +1985,10 @@ else:
                     _yat = sum(1 for x in _g_m if x.get("durum") == "❌ YATTI")
                     _bit = _tut + _yat
                     _bsr = f"%{round((_tut / _bit) * 100, 1)}" if _bit > 0 else "Maçlar Bekleniyor"
-                    with st.expander(f"📅 {_g_t} Karnesi · {len(_g_m)} Tahmin | ✅ {_tut} Tuttu · ❌ {_yat} Yattı | 🎯 Başarı: {_bsr}", expanded=(_g_t == _t_str)):
-                        for _km in _g_m:
-                            _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F1F5F9")
-                            _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
+                    st.markdown(f"<div style='background:#EFF6FF;border:1px solid #BFDBFE;padding:10px 14px;border-radius:10px;margin:8px 0;font-weight:700;color:#1E3A8A;font-size:13.5px;'>📅 {_g_t} Karnesi · {len(_g_m)} Tahmin &nbsp;|&nbsp; ✅ {_tut} Tuttu · ❌ {_yat} Yattı &nbsp;|&nbsp; 🎯 Başarı: {_bsr}</div>", unsafe_allow_html=True)
+                for _km in _g_m:
+                    _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F1F5F9")
+                    _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
                     st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px;color:#0F172A;'><span><b>{_saat_ek}[{_km.get('spor','Spor')}]</b> {_km.get('mac','')} — <i>{_km.get('tercih','')}</i></span><span><b>Skor:</b> {_km.get('skor','vs')} | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
             
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
