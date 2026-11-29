@@ -1976,7 +1976,7 @@ else:
                         else:
                             _lim = float(next((x for x in _t_up.replace("(", " ").split() if "." in x), 2.5))
                             _ev_ad_k, _dep_ad_k = [p.strip() for p in _mac_ad.split(" vs ")] if " vs " in _mac_ad else ("", "")
-                            _kontrol_sk = _es if (_ev_ad_k and _ev_ad_k in _t_up) else (_ds if (_dep_ad_k and _dep_ad_k in _t_up) else (_es + _ds))
+                            _kontrol_sk = float(_es + _ds)
                             _tuttu = (_kontrol_sk > _lim) if "UST" in _t_up else (_kontrol_sk < _lim)
                         _eski["skor"] = _sk_m
                         _eski["durum"] = "✅ TUTTU" if _tuttu else "❌ YATTI"
