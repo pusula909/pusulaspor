@@ -1992,7 +1992,7 @@ if False:
     piyasa_notu = ""
     _ev_k, _dep_k, _ozet_k, _tercih_ham, _mb_tercih, _mb_guv = "", "", "", "", "PAS GEC", 60
     try:
-        pass
+        
 
             @st.cache_data(ttl=300, show_spinner=False)
             def _konsey_oyu_al(motor_adi, ev_isim, dep_isim, lig_isim, ozet_veri, piyasa_veri):
