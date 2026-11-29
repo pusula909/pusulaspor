@@ -1960,7 +1960,7 @@ else:
                         _eski["saat"] = _dk_m
                         _eski["spor"] = str(_m.get("Spor", _eski.get("spor", "Spor")))
                         _deg = True
-                    if _kat == "taraf" and not _eski.get("tercih") and _terc and "PAS GEC" not in _terc:
+                    if _kat == "taraf" and not _eski.get("tercih") and _terc and "PAS" not in _terc.upper():
                         _eski["tercih"] = _terc
                         _deg = True
                     if "Bitti" in _dk_m and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
