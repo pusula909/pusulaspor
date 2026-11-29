@@ -1844,7 +1844,7 @@ else:
                 if not deger_rapor["tuzak_notu"]:
                     banko_havuzu.append({"mac": f"{ev_ad} vs {dep_ad}", "lig": aktif_lig_ad, "ev": ev_ad, "dep": dep_ad, "ozet": ozet_tahmin, "guven": deger_rapor["oran_sutun"]})
 
-                maclar.append({"ID": mac_id, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
+                maclar.append({"ID": mac_id, "Spor": spor, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
                 _mac_tek = f"{ev_ad} vs {dep_ad}"
                 _bitti_mi = state not in ("pre", "in") or not isinstance(deger_rapor, dict)
                 _ev_v = "-" if _bitti_mi else deger_rapor.get("ev_sutun", "-")
@@ -1984,7 +1984,8 @@ else:
                     with st.expander(f"📅 {_g_t} Karnesi · {len(_g_m)} Tahmin | ✅ {_tut} Tuttu · ❌ {_yat} Yattı | 🎯 Başarı: {_bsr}", expanded=(_g_t == _t_str)):
                         for _km in _g_m:
                             _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F1F5F9")
-                            st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px;color:#0F172A;'><span><b>[{_km.get('spor','Spor')}]</b> {_km.get('mac','')} — <i>{_km.get('tercih','')}</i></span><span><b>Skor:</b> {_km.get('skor','vs')} | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
+                            _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
+                    st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:13px;color:#0F172A;'><span><b>{_saat_ek}[{_km.get('spor','Spor')}]</b> {_km.get('mac','')} — <i>{_km.get('tercih','')}</i></span><span><b>Skor:</b> {_km.get('skor','vs')} | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
             
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
             import time as _t_auto
