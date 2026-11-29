@@ -432,7 +432,9 @@ def canli_radar_tara():
                 dk_str = str(((comp.get("status") or {}).get("type") or {}).get("shortDetail") or "")
                 dk_num = int("".join(c for c in dk_str.split("+")[0] if c.isdigit()) or 0)
                 mac_id = str(ev.get("id") or "")
-                if st_ad != "in" or not (55 <= dk_num <= 82) or mac_id in arsiv_alarm:
+                iy_pencere = (35 <= dk_num <= 45)
+                sy_pencere = (55 <= dk_num <= 82)
+                if st_ad != "in" or (not iy_pencere and not sy_pencere) or mac_id in arxiv_alarm:
                     continue
                 taks = comp.get("competitors") or []
                 if len(taks) < 2:
@@ -445,11 +447,14 @@ def canli_radar_tara():
                 sb = _canli_saha_baski_getir(lig_ad, ev_ad, dep_ad, tarih_bugun)
                 if not sb:
                     continue
-                top_isabet = int(sb.get("ev_isabet", 0) + sb.get("dep_isabet", 0))
-                top_korner = int(sb.get("ev_korner", 0) + sb.get("dep_korner", 0))
-                if (top_isabet >= 6 or top_korner >= 8) and abs(ev_sk - dep_sk) <= 1:
-                    arsiv_alarm.append(mac_id)
-                    alarmlar.append(f"⚡ [{lig_ad}] {ev_ad} {ev_sk}-{dep_sk} {dep_ad} ({dk_str})\n   📊 İsabetli Şut: {int(sb.get('ev_isabet',0))}-{int(sb.get('dep_isabet',0))} | Korner: {int(sb.get('ev_korner',0))}-{int(sb.get('dep_korner',0))} -> GOL / BASKI RADARI!")
+                top_isabet = int(sb.get("ev_isabet", 0)) + int(sb.get("dep_isabet", 0))
+                top_korner = int(sb.get("ev_korner", 0)) + int(sb.get("dep_korner", 0))
+                iy_sinyal = iy_pencere and (ev_sk == 0 and dep_sk == 0) and (top_isabet >= 4 or top_korner >= 5)
+                sy_sinyal = sy_pencere and abs(ev_sk - dep_sk) <= 1 and (top_isabet >= 7 or top_korner >= 9)
+                if iy_sinyal or sy_sinyal:
+                    etiket = "🔥 [İY BASKI · 0-0]" if iy_sinyal else "⚡ [2Y ABLUKA · GOL YAKIN]"
+                    arxiv_alarm.append(mac_id)
+                    alarmlar.append(f"{etiket} [{lig_ad}] {ev_ad} {ev_sk}-{dep_sk} {dep_ad} ({dk_str}) | 🎯 Şut: {top_isabet} · 🚩 Korner: {top_korner}")
         if alarmlar:
             with open("canli_alarmlar.json", "w", encoding="utf-8") as f:
                 json.dump(arsiv_alarm[-150:], f)
