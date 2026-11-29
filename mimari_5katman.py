@@ -376,7 +376,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             ana_tercih, guven, b_oran = f"{dep_ad} Kazanir (MS 2)", yz2, piyasa.get("ms2", 0.0)
         else:
             ana_tercih, guven, b_oran = f"PAS GEC (MS1:%{yz1} MS2:%{yz2})", max(yz1, yz2), 0.0
-
+        barem_tercih, barem_guven = "", 50
         piyasa_hat = float(piyasa.get("barem") or 0.0)
         aktif_hat = piyasa_hat if piyasa_hat > 0 else (round(bek_top - 3.5) + 0.5 if bek_top >= (231.0 if is_nba else 163.0) else round(bek_top + 3.5) - 0.5)
         if state == "in" and (ev_skor + dep_skor) > 0:
