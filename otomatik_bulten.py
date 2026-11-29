@@ -432,27 +432,36 @@ def canli_radar_tara():
                 dk_str = str(((comp.get("status") or {}).get("type") or {}).get("shortDetail") or "")
                 dk_num = int("".join(c for c in dk_str.split("+")[0] if c.isdigit()) or 0)
                 mac_id = str(ev.get("id") or "")
+                mac_id = str(ev.get("id") or "")
                 iy_pencere = (35 <= dk_num <= 45)
                 sy_pencere = (55 <= dk_num <= 82)
-                if st_ad != "in" or (not iy_pencere and not sy_pencere) or mac_id in arxiv_alarm:
+                if st_ad != "in" or dk_num > 88:
                     continue
                 taks = comp.get("competitors") or []
                 if len(taks) < 2:
                     continue
-                ev_t = next((t for t in taks if t.get("homeAway") == "home"), taks[0])
-                dep_t = next((t for t in taks if t.get("homeAway") == "away"), taks[1])
+                ev_t = next((t for t in taks if t.get("homeAway") == "home"), taks)
+                dep_t = next((t for t in taks if t.get("homeAway") == "away"), taks)
                 ev_ad = (ev_t.get("team") or {}).get("displayName", "Ev")
                 dep_ad = (dep_t.get("team") or {}).get("displayName", "Dep")
                 ev_sk, dep_sk = int(ev_t.get("score") or 0), int(dep_t.get("score") or 0)
                 sb = _canli_saha_baski_getir(lig_ad, ev_ad, dep_ad, tarih_bugun)
                 if not sb:
                     continue
+                ev_kk = int(sb.get("ev_kirmizi", 0))
+                dep_kk = int(sb.get("dep_kirmizi", 0))
+                if (ev_kk > 0 or dep_kk > 0) and f"{mac_id}_kk" not in arxiv_alarm:
+                    kk_taraf = f"{ev_ad} ({ev_kk} KK)" if ev_kk > 0 else f"{dep_ad} ({dep_kk} KK)"
+                    arxiv_alarm.append(f"{mac_id}_kk")
+                    alarmlar.append(f"🟥 [KIRMIZI KART ALARMI] [{lig_ad}] {ev_ad} {ev_sk}-{dep_sk} {dep_ad} ({dk_str}) | Eksilen: {kk_taraf}")
+                if mac_id in arxiv_alarm or (not iy_pencere and not sy_pencere):
+                    continue
                 top_isabet = int(sb.get("ev_isabet", 0)) + int(sb.get("dep_isabet", 0))
                 top_korner = int(sb.get("ev_korner", 0)) + int(sb.get("dep_korner", 0))
                 iy_sinyal = iy_pencere and (ev_sk == 0 and dep_sk == 0) and (top_isabet >= 4 or top_korner >= 5)
                 sy_sinyal = sy_pencere and abs(ev_sk - dep_sk) <= 1 and (top_isabet >= 7 or top_korner >= 9)
                 if iy_sinyal or sy_sinyal:
-                    etiket = "🔥 [İY BASKI · 0-0]" if iy_sinyal else "⚡ [2Y ABLUKA · GOL YAKIN]"
+                    etiket = "🔥 [İY BASKI · 0-0]" if iy_pencere else "⚡ [2Y ABLUKA · GOL YAKIN]"
                     arxiv_alarm.append(mac_id)
                     alarmlar.append(f"{etiket} [{lig_ad}] {ev_ad} {ev_sk}-{dep_sk} {dep_ad} ({dk_str}) | 🎯 Şut: {top_isabet} · 🚩 Korner: {top_korner}")
         if alarmlar:
