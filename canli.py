@@ -408,7 +408,10 @@ def h2h_ve_form_getir(lig_yolu, mac_id, ev_ad, dep_ad):
     return h2h_listesi[:5]
 
 
-_SAHA_ONBELLEK = {}
+@st.cache_resource
+def _get_saha_cache():
+    return {}
+_SAHA_ONBELLEK = _get_saha_cache()
 def koc_ve_rotasyon_etkisi_getir(lig_yolu, mac_id, ev_id, dep_id, spor_turu, ev_ad, dep_ad):
     import time as _tm_s
     _anahtar = f"{lig_yolu}_{mac_id}"
@@ -1799,7 +1802,7 @@ else:
         except Exception:
             r = {}
             from concurrent.futures import ThreadPoolExecutor as _TPE
-            _ev_list = [e_x for e_x in r.get("events", list()) if e_x.get("status", {}).get("type", {}).get("state") in ("pre", "in")][:8]
+            _ev_list = [e_x for e_x in r.get("events", list()) if e_x.get("status", {}).get("type", {}).get("state") in ( "in")][:8]
             def _on_yukle(ev_x):
                 try:
                     _comp_l = ev_x.get("competitions", list())
