@@ -1929,8 +1929,8 @@ else:
         _deg = False
         for _m in maclar:
             _mac_ad = str(_m.get("Maç", ""))
-            _terc = str(_m.get("📌 Tercih", ""))
-            _brm_raw = str(_m.get("💎 Değer & Barem", "")).split(" · ")
+            _terc = str(next((v for k, v in _m.items() if "Tercih" in k), ""))
+            _brm_raw = str(next((v for k, v in _m.items() if "Barem" in k), "")).split(" · ")
             _brm = _brm_raw[0].split(" | ")[-1].strip()
             _dk_m = str(_m.get("Dakika / Ceyrek", ""))
             _sk_m = str(_m.get("Canli Skor", "vs"))
