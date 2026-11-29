@@ -1912,9 +1912,9 @@ else:
         _s_x = "".join(ch for ch in _dk_x if ch.isdigit() or ch == ":")
         if ":" in _s_x and len(_s_x) >= 4:
             _px = _s_x.split(":")
-            _hx = int(_px) if _px.isdigit() else 99
-            _mx = int(_px[:2]) if len(_px) > 1 and _px[:2].isdigit() else 99
-            return (2 if _hx < 12 else 1, _hx, _mx)
+         _hx = int(_px[0]) if _px[0].isdigit() else 99
+         _mx = int(_px[1][:2]) if len(_px) > 1 and _px[1][:2].isdigit() else 99
+         return (2 if _hx < 12 else 1, _hx, _mx)
         return (2, 99, 99)
         maclar = sorted(maclar, key=_ana_liste_sirasi)
         for _m in maclar:
