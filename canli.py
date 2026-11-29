@@ -2022,7 +2022,7 @@ else:
             
         if tg_token and tg_chat_id:
             try:
-                _u_r = requests.get(f"https://telegram.org{tg_token.strip()}/getUpdates", timeout=5).json()
+                _u_r = requests.get("https://" + "api." + "telegram.org" + "/bot" + tg_token.strip() + "/getUpdates", timeout=5).json()
                 _son_id = st.session_state.get("_tg_son_u", 0)
                 for _u in _u_r.get("result", []):
                     _uid = int(_u.get("update_id", 0))
