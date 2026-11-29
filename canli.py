@@ -25,10 +25,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.title("AI Pro Spor Veri Merkezi | Canli Analiz, Radar & Taktik Yorum")
-import os as _os_tg, threading as _th_tg
 
-@st.cache_resource
-def _tg_komut_dinleyici_baslat():
     _tk = str(st.secrets.get("TG_TOKEN", _os_tg.environ.get("TG_TOKEN", ""))).strip()
     _cid = str(st.secrets.get("TG_CHAT_ID", _os_tg.environ.get("TG_CHAT_ID", ""))).strip()
     if not _tk or not _cid:
@@ -358,6 +355,58 @@ if st.sidebar.button("Telegram Test Mesaji Gonder"):
         st.sidebar.error("Gonderilemedi. Bota Telegram'dan BASLAT dediginden emin ol.")
 
 st.sidebar.divider()
+if tg_token and tg_chat_id:
+    try:
+        import json as _js_kmt, os as _os_kmt
+        _off_dosya = "tg_son_offset.txt"
+        _son_off = int(open(_off_dosya).read().strip()) if _os_kmt.path.exists(_off_dosya) else 0
+        _u_res = requests.get(f"https://telegram.org{tg_token.strip()}/getUpdates", params={"offset": _son_off, "timeout": 1}, timeout=4).json()
+        for _u in _u_res.get("result", []):
+            _son_off = _u["update_id"] + 1
+            with open(_off_dosya, "w") as _fo:
+                _fo.write(str(_son_off))
+            _m_tg = _u.get("message") or {}
+            if str((_m_tg.get("chat") or {}).get("id", "")) != str(tg_chat_id).strip():
+                continue
+            _komut = str(_m_tg.get("text") or "").strip().upper().replace("/", "")
+            if _komut in ("MS", "TARAF", "ALT ÜST", "ALTUST", "ALT", "ÜST", "KARNE", "DURUM"):
+                _bg_str = datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d")
+                _kv_tg = _js_kmt.load(open("performans_karnesi.json", encoding="utf-8")) if _os_kmt.path.exists("performans_karnesi.json") else {"taraf": {}, "barem": {}}
+                def _srl_tg(lst):
+                    return sorted(lst, key=lambda x: (("1" + str(x.get("saat","99:99"))) if str(x.get("saat","")).strip()[:2] in ("00","01","02","03","04","05","06","07","08","09","10","11") else ("0" + str(x.get("saat","99:99")))))
+                if _komut in ("MS", "TARAF"):
+                    _lst = _srl_tg(list((_kv_tg.get("taraf") or {}).get(_bg_str, {}).values()))
+                    _s_arr = [f"⚖️ GÜNÜN TARAF KARNESİ ({_bg_str})\n"]
+                    for _sp, _ik in (("Futbol", "⚽"), ("Basketbol", "🏀")):
+                        _alt = [x for x in _lst if x.get("spor") == _sp or (_sp == "Futbol" and x.get("spor") not in ("Futbol", "Basketbol"))]
+                        if _alt:
+                            _s_arr.append(f"{_ik} {_sp} ({len(_alt)} Maç)")
+                            for _x in _alt:
+                                _st_s = f"⏰ {_x.get('saat')} | " if _x.get('saat') else ""
+                                _s_arr.append(f"• {_st_s}{_x.get('mac','')} -> {_x.get('tercih','')} ({_x.get('skor','vs')} · {_x.get('durum','')})")
+                            _s_arr.append("")
+                    _cevap = "\n".join(_s_arr) if len(_s_arr) > 1 else "Henüz kayıtlı MS / Taraf tahmini bulunmuyor."
+                elif _komut in ("ALT ÜST", "ALTUST", "ALT", "ÜST"):
+                    _lst = _srl_tg(list((_kv_tg.get("barem") or {}).get(_bg_str, {}).values()))
+                    _s_arr = [f"🎯 GÜNÜN ALT / ÜST KARNESİ ({_bg_str})\n"]
+                    for _sp, _ik in (("Futbol", "⚽"), ("Basketbol", "🏀")):
+                        _alt = [x for x in _lst if x.get("spor") == _sp or (_sp == "Futbol" and x.get("spor") not in ("Futbol", "Basketbol"))]
+                        if _alt:
+                            _s_arr.append(f"{_ik} {_sp} ({len(_alt)} Maç)")
+                            for _x in _alt:
+                                _st_s = f"⏰ {_x.get('saat')} | " if _x.get('saat') else ""
+                                _s_arr.append(f"• {_st_s}{_x.get('mac','')} -> {_x.get('tercih','')} ({_x.get('skor','vs')} · {_x.get('durum','')})")
+                            _s_arr.append("")
+                    _cevap = "\n".join(_s_arr) if len(_s_arr) > 1 else "Henüz kayıtlı Alt / Üst tahmini bulunmuyor."
+                else:
+                    _t_all = list((_kv_tg.get("taraf") or {}).get(_bg_str, {}).values())
+                    _b_all = list((_kv_tg.get("barem") or {}).get(_bg_str, {}).values())
+                    _tt, _ty = sum(1 for x in _t_all if x.get("durum") == "✅ TUTTU"), sum(1 for x in _t_all if x.get("durum") == "❌ YATTI")
+                    _bt, _by = sum(1 for x in _b_all if x.get("durum") == "✅ TUTTU"), sum(1 for x in _b_all if x.get("durum") == "❌ YATTI")
+                    _cevap = f"📊 GÜNLÜK KARNE ÖZETİ ({_bg_str})\n\n⚖️ Taraf (MS): {len(_t_all)} Tahmin | ✅ {_tt} Tuttu · ❌ {_ty} Yattı\n🎯 Alt / Üst: {len(_b_all)} Tahmin | ✅ {_bt} Tuttu · ❌ {_by} Yattı"
+                telegram_mesaj_gonder(tg_token, tg_chat_id, _cevap[:4000])
+    except Exception:
+        pass
 st.sidebar.subheader("Gercek Yapay Zeka (Gemini)")
 st.sidebar.divider()
 spor = st.sidebar.selectbox("Spor Dali", ["Basketbol", "Futbol"])
