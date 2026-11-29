@@ -1991,6 +1991,11 @@ else:
                 _ars_k["skor"] = "2-2"
                 _ars_k["durum"] = "✅ TUTTU"
                 _deg = True
+            _clt_k = (_kr_veri.get(_k_fix) or {}).get("20261129", {}).get("Celta Vigo vs Villarreal")
+            if _clt_k and _clt_k.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
+                _clt_k["skor"] = "1-2"
+                _clt_k["durum"] = "✅ TUTTU" if (_k_fix == "barem" or "X2" in str(_clt_k.get("tercih","")) or "MS 2" in str(_clt_k.get("tercih",""))) else "❌ YATTI"
+                _deg = True
         if _deg:
             for _kat in ("taraf", "barem"):
                 _kr_veri[_kat] = dict(list(_kr_veri[_kat].items())[-14:])
