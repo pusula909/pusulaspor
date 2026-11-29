@@ -1916,7 +1916,7 @@ else:
             _mx = int(_px[:2]) if len(_px) > 1 and _px[:2].isdigit() else 99
             return (2 if _hx < 12 else 1, _hx, _mx)
         return (2, 99, 99)
-    maclar = sorted(maclar, key=_ana_liste_sirasi)
+        maclar = sorted(maclar, key=_ana_liste_sirasi)
         for _m in maclar:
             _dk = str(_m.get("Dakika / Ceyrek", ""))
             _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
