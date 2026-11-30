@@ -95,15 +95,23 @@
         "spor": "Futbol",
         "saat": "00:00",
         "mac": "Ingiltere Premier League",
-        "tercih": "name '_kalibre_et' is not defined",
+        "tercih": "'20261201'",
         "skor": "-",
         "durum": "⚠️"
+      },
+      "Cleveland Cavaliers vs Indiana Pacers": {
+        "spor": "Basketbol",
+        "saat": "03:00",
+        "mac": "Cleveland Cavaliers vs Indiana Pacers",
+        "tercih": "Cleveland Cavaliers Kazanir (MS 1) [Eksik:2-2]",
+        "skor": "vs",
+        "durum": "⏳ Bekliyor"
       },
       "HATA_NBA": {
         "spor": "Basketbol",
         "saat": "00:00",
         "mac": "NBA",
-        "tercih": "name '_kalibre_et' is not defined",
+        "tercih": "'20261201'",
         "skor": "-",
         "durum": "⚠️"
       }
