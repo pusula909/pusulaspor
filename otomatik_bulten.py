@@ -546,8 +546,8 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                         mac_ad = f"{ev_ad} vs {dp_ad}"
                         ev_recs = ev_t.get("records") or []
                         dp_recs = dp_t.get("records") or []
-                        ev_rec = ev_recs.get("summary", "0-0") if ev_recs else "0-0"
-                        dp_rec = dp_recs.get("summary", "0-0") if dp_recs else "0-0"
+                        ev_rec = (next(iter(ev_recs), {})).get("summary", "0-0")
+                        dp_rec = (next(iter(dp_recs), {})).get("summary", "0-0")
                         saat_tr = (datetime.fromisoformat(ev.get("date", "").replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%H:%M")
                         rapor = beyin.mac_deger_analizi(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0")
                         try:
@@ -564,8 +564,9 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                 except Exception:
                     pass
 
-        except Exception as _err:
-            kv.setdefault("taraf", {}).setdefault(bugun_s, {})["HATA"] = {"spor": "Sistem", "saat": "00:00", "mac": "Kod Hatası", "tercih": str(_err)[:180], "skor": "-", "durum": "⚠️"}
+        json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    except Exception as _err:
+        kv.setdefault("taraf", {}).setdefault(bugun_s, {})["HATA"] = {"spor": "Sistem", "saat": "00:00", "mac": "Kod Hatası", "tercih": str(_err)[:180], "skor": "-", "durum": "⚠️"}
         json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 def karne_otomatik_guncelle():
     try:
