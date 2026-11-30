@@ -1670,8 +1670,8 @@ elif gorunum == "AI Dogruluk Karnesi":
                     t_str = str(m.get("tercih") or "")
                     if not t_str or t_str == "-" or t_str.upper().startswith("PAS"):
                         continue
-                    tum_metin = str(m).upper()
-                    sonuc = "Tuttu" if ("TUTTU" in tum_metin or "KAZAND" in tum_metin) else ("Yattı" if ("YATTI" in tum_metin or "KAYBET" in tum_metin) else "Bekliyor")
+                    dur = str(m.get("durum") or "")
+                    sonuc = "Tuttu" if "Kazand" in dur else ("Yattı" if "Kaybet" in dur else "Bekliyor")
                     kayitlar.append({
                         "Tarih": f"{tarih_k[6:8]}.{tarih_k[4:6]}.{tarih_k[0:4]}",
                         "Saat": m.get("saat", "--:--"),
