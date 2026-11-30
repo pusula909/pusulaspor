@@ -1684,7 +1684,7 @@ elif gorunum == "AI Dogruluk Karnesi":
                     })
         if kayitlar:
             df_tum = pd.DataFrame(kayitlar)
-            df_tum["_sira_s"] = df_tum["Saat"].apply(lambda s: (int(s.replace(":", "")) + 2400) if (":" in str(s) and int(str(s).split(":")[0]) < 12) else (int(str(s).replace(":", "")) if ":" in str(s) else 9999))
+            df_tum["_sira_s"] = df_tum["Saat"].apply(lambda s: (int(str(s).replace(":", "")) + 2400) if (":" in str(s) and str(s).replace(":", "").isdigit() and int(str(s).split(":")[0]) < 12) else (int(str(s).replace(":", "")) if (":" in str(s) and str(s).replace(":", "").isdigit()) else 9999))
             df_tum = df_tum.sort_values(by=["Tarih", "_sira_s"], ascending=[False, True]).drop(columns=["_sira_s"])
             f1, f2, f3 = st.columns(3)
             tarihler = ["Tüm Günler (Genel Arşiv)"] + sorted(df_tum["Tarih"].unique().tolist(), reverse=True)
