@@ -1,1 +1,17 @@
-{"taraf": {}, "barem": {}}
+{
+  "taraf": {
+    "20261130": {
+      "HATA": {
+        "spor": "Sistem",
+        "saat": "00:00",
+        "mac": "NBA",
+        "tercih": "Invalid URL 'https://://espn.combasketball/basketball/nba/scoreboard': No host supplied",
+        "skor": "-",
+        "durum": "⚠️"
+      }
+    }
+  },
+  "barem": {
+    "20261130": {}
+  }
+}
