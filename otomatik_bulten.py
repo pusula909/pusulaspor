@@ -510,6 +510,81 @@ def kuponlari_kontrol_et():
             json.dump(kuponlar[-20:], open("kayitli_kuponlar.json", "w", encoding="utf-8"))
     except Exception:
         pass
+def otonom_gunluk_tahmin_ve_komut_motoru():
+    try:
+        kv = json.load(open("gunluk_performans_karne_v2.json", "r", encoding="utf-8")) if os.path.exists("gunluk_performans_karne_v2.json") else {}
+        kv.setdefault("taraf", {})
+        kv.setdefault("barem", {})
+        tr_now = datetime.now(timezone(timedelta(hours=3)))
+        bugun_s = tr_now.strftime("%Y%m%d")
+        kv["taraf"].setdefault(bugun_s, {})
+        kv["barem"].setdefault(bugun_s, {})
+        deg = False
+
+        for sp_ad, lgs in TUM_LIGLER.items():
+            for l_ad, yol in lgs.items():
+                try:
+                    r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(f"{url_basi}{yol}/scoreboard", params={"dates": bugun_s}, headers=basliklar, timeout=8).json()
+                    for ev in r.get("events", []):
+                        cmp = (ev.get("competitions") or [{}])[0]
+                        st = ((cmp.get("status") or {}).get("type") or {}).get("state", "pre")
+                        if st != "pre":
+                            continue
+                        tks = cmp.get("competitors") or []
+                        if len(tks) < 2:
+                            continue
+                        ev_t = next((t for t in tks if t.get("homeAway") == "home"), tks[0])
+                        dp_t = next((t for t in tks if t.get("homeAway") == "away"), tks[1])
+                        ev_ad = (ev_t.get("team") or {}).get("displayName", "")
+                        dp_ad = (dp_t.get("team") or {}).get("displayName", "")
+                        if not ev_ad or not dp_ad:
+                            continue
+                        mac_ad = f"{ev_ad} vs {dp_ad}"
+                        ev_rec = (ev_t.get("records") or [{}])[0].get("summary", "0-0")
+                        dp_rec = (dp_t.get("records") or [{}])[0].get("summary", "0-0")
+                        saat_tr = (datetime.fromisoformat(ev.get("date", "").replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%H:%M")
+                        rapor = beyin.mac_deger_analizi(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0")
+                        guven = float(rapor.get("GuvenInt", 0) or 0)
+                        tercih = str(rapor.get("AI Tahmin Secenegi") or rapor.get("En Guclu Tahmin") or "")
+                        barem = str(rapor.get("Gol Barem Tahmini") or rapor.get("Barem Tahmini") or "")
+                        if guven >= 65 and tercih and "PAS" not in tercih.upper() and mac_ad not in kv["taraf"][bugun_s]:
+                            kv["taraf"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": tercih, "skor": "vs", "durum": "⏳ Bekliyor"}
+                            deg = True
+                        if guven >= 65 and barem and "PAS" not in barem.upper() and mac_ad not in kv["barem"][bugun_s]:
+                            kv["barem"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": barem, "skor": "vs", "durum": "⏳ Bekliyor"}
+                            deg = True
+                except Exception:
+                    pass
+
+        if deg:
+            json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+        if TG_TOKEN and TG_CHAT_ID:
+            tg_url = "https://" + "api." + "telegram.org" + "/bot" + TG_TOKEN + "/getUpdates"
+            off_f = "tg_offset.txt"
+            son_id = int(open(off_f).read().strip()) if os.path.exists(off_f) else 0
+            ur = requests.get(tg_url, params={"offset": son_id + 1} if son_id else {}, timeout=6).json()
+            res_u = ur.get("result", [])
+            if res_u:
+                max_id = max(int(x.get("update_id", 0)) for x in res_u)
+                open(off_f, "w").write(str(max_id))
+                requests.get(tg_url, params={"offset": max_id + 1}, timeout=4)
+                for u in res_u:
+                    mt = u.get("message") or {}
+                    if str((mt.get("chat") or {}).get("id", "")) != str(TG_CHAT_ID):
+                        continue
+                    kmt = str(mt.get("text") or "").strip().upper().replace("/", "")
+                    if kmt in ("MS", "TARAF", "ALT ÜST", "ALTUST", "ALT", "ÜST", "KARNE", "DURUM"):
+                        kat = "barem" if kmt in ("ALT ÜST", "ALTUST", "ALT", "ÜST") else "taraf"
+                        baslik = "🎯 GÜNÜN ALT / ÜST KARNESİ" if kat == "barem" else "⚖️ GÜNÜN TARAF (MS) KARNESİ"
+                        lst = list((kv.get(kat) or {}).get(bugun_s, {}).values())
+                        sat = [f"{baslik} ({bugun_s})\n"]
+                        for x in lst:
+                            st_s = f"⏰ {x.get('saat')} | " if x.get('saat') else ""
+                            sat.append(f"• {st_s}[{x.get('spor','')}] {x.get('mac','')} -> {x.get('tercih','')} ({x.get('skor','vs')} · {x.get('durum','')})")
+                        telegram_gonder(("\n".join(sat) if len(sat) > 1 else "Kayıtlı tahmin yok.")[:4000])
+    except Exception:
+        pass
 def karne_otomatik_guncelle():
     try:
         if not os.path.exists("gunluk_performans_karne_v2.json"):
@@ -564,6 +639,7 @@ if __name__ == "__main__":
     elif len(sys.argv) > 1 and sys.argv[1] == "canli":
         canli_radar_tara()
         kuponlari_kontrol_et()
+        otonom_gunluk_tahmin_ve_komut_motoru()
         karne_otomatik_guncelle()
     else:
         bulten_olustur_ve_gonder()
