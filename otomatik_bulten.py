@@ -557,7 +557,7 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                                 rapor.update(_ek)
                         except Exception:
                             pass
-                        def _sakatlik_korumasi(ev_id, dp_id, ham_tahmin):
+                        def _sakatlik_korumasi(ham_tahmin):
                             try:
                                 if not ham_tahmin or "Kazan" not in ham_tahmin:
                                     return ham_tahmin
@@ -574,16 +574,18 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                                     elif _t_ad == dp_ad:
                                         dp_eksik = _say
                                 if ev_ad in ham_tahmin and ev_eksik >= 3 and ev_eksik > dp_eksik:
-                                    return f"PAS GEÇ (Ev Eksik Kadro: {ev_eksik} Oyuncu)"
+                                    return f"PAS GEÇ (Ev Eksik Kadro: {ev_eksik})"
                                 if dp_ad in ham_tahmin and dp_eksik >= 3 and dp_eksik > ev_eksik:
-                                    return f"PAS GEÇ (Dep Eksik Kadro: {dp_eksik} Oyuncu)"
+                                    return f"PAS GEÇ (Dep Eksik Kadro: {dp_eksik})"
                                 if (ev_eksik > 0 or dp_eksik > 0):
-                                    return f"{ham_tahmin} [Eksik: {ev_eksik}-{dp_eksik}]"
+                                    return f"{ham_tahmin} [Eksik:{ev_eksik}-{dp_eksik}]"
                                 if (_sum.get("injuries") is not None):
-                                    return f"{ham_tahmin} [Kadro: Tam]"
+                                    return f"{ham_tahmin} [Kadro:Tam]"
                             except Exception:
                                 pass
-                            return f"{ham_tahmin} [Kadro: Veri Yok]"
+                            return ham_tahmin
+
+                        def _kalibre_et(kat_adi, spor_adi, ham_tahmin):
                             if not ham_tahmin or ham_tahmin in ("-", "None") or "PAS" in ham_tahmin.upper():
                                 return ham_tahmin
                             tut, yat = 0, 0
@@ -604,10 +606,10 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                                 if oran_yuzde < 52.0 and guven_val < 72.0:
                                     return f"PAS GEÇ (Oto-Kalibrasyon %{int(round(oran_yuzde))})"
                                 if oran_yuzde >= 70.0:
-                                    return f"{ham_tahmin} 🔥[Seri %{int(round(oran_yuzde))}]"
+                                    return f"{ham_tahmin} [Seri:%{int(round(oran_yuzde))}]"
                             return ham_tahmin
 
-                        tercih = _kalibre_et("taraf", sp_ad, _sakatlik_korumasi(ev_ad, dp_ad, str(rapor.get("ana_tercih") or rapor.get("En Guclu Tahmin") or "-")))
+                        tercih = _kalibre_et("taraf", sp_ad, _sakatlik_korumasi(str(rapor.get("ana_tercih") or rapor.get("En Guclu Tahmin") or "-")))
                         barem = _kalibre_et("barem", sp_ad, str(rapor.get("barem_tercih") or rapor.get("Barem Tahmini") or "-"))
                         if tercih not in ("-", "", "None") and "PAS" not in tercih.upper() and mac_ad not in kv["taraf"][bugun_s]:
                             kv["taraf"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": tercih, "skor": "vs", "durum": "⏳ Bekliyor"}
