@@ -522,14 +522,15 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
         kv["taraf"][bugun_s].pop("HATA", None)
         kv["barem"][bugun_s].pop("HATA", None)
 
-        espn_kok = "https:" + "//" + "site.api." + "espn.com" + "/apis/site/v2/sports/"
         for sp_ad, lgs in TUM_LIGLER.items():
-            sp_yol = "soccer" if sp_ad == "Futbol" else "basketball"
             for l_ad, yol in lgs.items():
                 try:
-                    r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(f"{espn_kok}{sp_yol}/{yol}/scoreboard", params={"dates": bugun_s}, timeout=8).json()
+                    r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(f"{url_basi}{yol}/scoreboard", params={"dates": bugun_s}, headers=basliklar, timeout=8).json()
                     for ev in r.get("events", []):
-                        cmp = (ev.get("competitions") or [{}])
+                        cmp_list = ev.get("competitions") or []
+                        if not cmp_list:
+                            continue
+                        cmp = cmp_list
                         st = ((cmp.get("status") or {}).get("type") or {}).get("state", "pre")
                         if st != "pre":
                             continue
@@ -543,8 +544,10 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                         if not ev_ad or not dp_ad:
                             continue
                         mac_ad = f"{ev_ad} vs {dp_ad}"
-                        ev_rec = (ev_t.get("records") or [{}]).get("summary", "0-0")
-                        dp_rec = (dp_t.get("records") or [{}]).get("summary", "0-0")
+                        ev_recs = ev_t.get("records") or []
+                        dp_recs = dp_t.get("records") or []
+                        ev_rec = ev_recs.get("summary", "0-0") if ev_recs else "0-0"
+                        dp_rec = dp_recs.get("summary", "0-0") if dp_recs else "0-0"
                         saat_tr = (datetime.fromisoformat(ev.get("date", "").replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%H:%M")
                         rapor = beyin.mac_deger_analizi(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0")
                         try:
