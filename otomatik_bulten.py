@@ -544,13 +544,17 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                         dp_rec = (dp_t.get("records") or [{}])[0].get("summary", "0-0")
                         saat_tr = (datetime.fromisoformat(ev.get("date", "").replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%H:%M")
                         rapor = beyin.mac_deger_analizi(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0")
-                        guven = float(rapor.get("GuvenInt", 0) or 0)
-                        tercih = str(rapor.get("AI Tahmin Secenegi") or rapor.get("En Guclu Tahmin") or "")
-                        barem = str(rapor.get("Gol Barem Tahmini") or rapor.get("Barem Tahmini") or "")
-                        if guven >= 65 and tercih and "PAS" not in tercih.upper() and mac_ad not in kv["taraf"][bugun_s]:
+                        try:
+                            import mimari_5katman as _m5
+                            rapor.update(_m5.bes_katman_analiz(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0"))
+                        except Exception:
+                            pass
+                        tercih = str(rapor.get("ana_tercih") or "-")
+                        barem = str(rapor.get("barem_tercih") or "-")
+                        if tercih not in ("-", "", "None") and "PAS" not in tercih.upper() and mac_ad not in kv["taraf"][bugun_s]:
                             kv["taraf"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": tercih, "skor": "vs", "durum": "⏳ Bekliyor"}
                             deg = True
-                        if guven >= 65 and barem and "PAS" not in barem.upper() and mac_ad not in kv["barem"][bugun_s]:
+                        if barem not in ("-", "", "None") and "PAS" not in barem.upper() and mac_ad not in kv["barem"][bugun_s]:
                             kv["barem"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": barem, "skor": "vs", "durum": "⏳ Bekliyor"}
                             deg = True
                 except Exception:
