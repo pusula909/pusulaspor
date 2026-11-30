@@ -524,7 +524,7 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
         for sp_ad, lgs in TUM_LIGLER.items():
             for l_ad, yol in lgs.items():
                 try:
-                    r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(f"{url_basi}{yol}/scoreboard", params={"dates": bugun_s}, headers=basliklar, timeout=8).json()
+                    r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(f"https://espn.com{'soccer' if sp_ad=='Futbol' else 'basketball'}/{yol}/scoreboard", params={"dates": bugun_s}, timeout=8).json()
                     for ev in r.get("events", []):
                         cmp = (ev.get("competitions") or [{}])[0]
                         st = ((cmp.get("status") or {}).get("type") or {}).get("state", "pre")
@@ -561,30 +561,7 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                     kv["_hata"] = str(e)
 
         json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-        if TG_TOKEN and TG_CHAT_ID:
-            tg_url = "https://" + "api." + "telegram.org" + "/bot" + TG_TOKEN + "/getUpdates"
-            off_f = "tg_offset.txt"
-            son_id = int(open(off_f).read().strip()) if os.path.exists(off_f) else 0
-            ur = requests.get(tg_url, params={"offset": son_id + 1} if son_id else {}, timeout=6).json()
-            res_u = ur.get("result", [])
-            if res_u:
-                max_id = max(int(x.get("update_id", 0)) for x in res_u)
-                open(off_f, "w").write(str(max_id))
-                requests.get(tg_url, params={"offset": max_id + 1}, timeout=4)
-                for u in res_u:
-                    mt = u.get("message") or {}
-                    if str((mt.get("chat") or {}).get("id", "")) != str(TG_CHAT_ID):
-                        continue
-                    kmt = str(mt.get("text") or "").strip().upper().replace("/", "")
-                    if kmt in ("MS", "TARAF", "ALT ÜST", "ALTUST", "ALT", "ÜST", "KARNE", "DURUM"):
-                        kat = "barem" if kmt in ("ALT ÜST", "ALTUST", "ALT", "ÜST") else "taraf"
-                        baslik = "🎯 GÜNÜN ALT / ÜST KARNESİ" if kat == "barem" else "⚖️ GÜNÜN TARAF (MS) KARNESİ"
-                        lst = list((kv.get(kat) or {}).get(bugun_s, {}).values())
-                        sat = [f"{baslik} ({bugun_s})\n"]
-                        for x in lst:
-                            st_s = f"⏰ {x.get('saat')} | " if x.get('saat') else ""
-                            sat.append(f"• {st_s}[{x.get('spor','')}] {x.get('mac','')} -> {x.get('tercih','')} ({x.get('skor','vs')} · {x.get('durum','')})")
-                        telegram_gonder(("\n".join(sat) if len(sat) > 1 else "Kayıtlı tahmin yok.")[:4000])
+        
     except Exception:
         pass
 def karne_otomatik_guncelle():
