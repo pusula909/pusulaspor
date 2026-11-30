@@ -2027,7 +2027,7 @@ else:
                         if _kat == "taraf":
                             _tuttu = (("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("MS X" in _t_up and _es == _ds))
                         else:
-                            _lim = float(next((x for x in _t_up.replace("(", " ").split() if "." in x), 2.5))
+                            _lim = float(next((x for x in _t_up.replace("(", " ").replace(")", " ").split() if "." in x and x.replace(".", "", 1).isdigit()), 2.5))
                             _ev_ad_k, _dep_ad_k = [p.strip() for p in _mac_ad.split(" vs ")] if " vs " in _mac_ad else ("", "")
                             _kontrol_sk = float(_es + _ds)
                             _tuttu = (_kontrol_sk > _lim) if "UST" in _t_up else (_kontrol_sk < _lim)
