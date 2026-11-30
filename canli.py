@@ -2052,7 +2052,7 @@ else:
             return (2, 99, 99)
         for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
             with _tab_obj:
-                _dolu = [g for g in sorted(_kr_veri[_kat_ad].keys(), key=lambda x: (0 if str(x) == str(tarih) else 1, x), reverse=False) if _kr_veri[_kat_ad][g]]
+                _dolu = [str(tarih)] if _kr_veri[_kat_ad].get(str(tarih)) else []
                 if not _dolu:
                     st.info("Bu kategoride henüz kaydedilmiş maç önü tahmini yok.")
                 for _g_t in _dolu:
