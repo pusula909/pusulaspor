@@ -547,12 +547,12 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                         ev_rec = next((x.get("summary", "0-0") for x in (ev_t.get("records") or []) if isinstance(x, dict)), "0-0")
                         dp_rec = next((x.get("summary", "0-0") for x in (dp_t.get("records") or []) if isinstance(x, dict)), "0-0")
                         saat_tr = (datetime.fromisoformat(ev.get("date", "").replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%H:%M")
-                        rapor = beyin.mac_deger_analizi(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0")
+                        rapor = beyin.mac_deger_analizi(spor_turu=sp_ad, lig_adi=l_ad, ev_ad=ev_ad, dep_ad=dp_ad, ev_rec=ev_rec, dep_rec=dp_rec, state="pre")
                         if not isinstance(rapor, dict):
                             rapor = {}
                         try:
                             import mimari_5katman as _m5
-                            _ek = _m5.bes_katman_analiz(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0")
+                            _ek = _m5.bes_katman_analiz(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, state="pre", odds_api_key=os.environ.get("ODDS_API_KEY", "").strip())
                             if isinstance(_ek, dict):
                                 rapor.update(_ek)
                         except Exception:
