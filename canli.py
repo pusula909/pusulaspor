@@ -1862,10 +1862,10 @@ else:
             except Exception:
                 continue
 
-    if maclar:
+    if True:
         _firsats = [x for x in banko_havuzu if "PAS GEC" not in str(x.get("ozet", "")) and "ASKIDA" not in str(x.get("ozet", "")) and int(x.get("guven_int", 0)) >= 62]
         en_iyi_kartlar = sorted(_firsats, key=lambda x: (1 if "DEĞERLİ FIRSAT" in str(x.get("ozet", "")) else 0, int(x.get("guven_int", 0))), reverse=True)[:3]
-        if en_iyi_kartlar:
+        if maclar and en_iyi_kartlar:
             st.subheader(f"🎯 Günün En Keskin {len(en_iyi_kartlar)} Seçimi (Sniper Vitrini)")
             cols = st.columns(len(en_iyi_kartlar))
             for i, k in enumerate(en_iyi_kartlar):
@@ -1902,6 +1902,8 @@ else:
         """, unsafe_allow_html=True)
         import os as _os_s, json as _js_s
         _sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": 62}
+        if not maclar:
+            st.info(f"📅 Seçili tarihte ({tarih}) aktif/başlamamış yeni maç kalmadı; aşağıda o güne ait Performans Karnesi sonuçları listelenmektedir.")
         _ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...").strip().lower()
         if _ara_q:
             maclar = [m for m in maclar if _ara_q in f"{m.get('Maç','')} {m.get('Lig','')} {m.get('🎯 Tercih','')} {m.get('🎯 Değer & Barem','')}".lower()]   
