@@ -579,9 +579,11 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                                     return f"PAS GEÇ (Dep Eksik Kadro: {dp_eksik} Oyuncu)"
                                 if (ev_eksik > 0 or dp_eksik > 0):
                                     return f"{ham_tahmin} [Eksik: {ev_eksik}-{dp_eksik}]"
-                            except Exception:
-                                pass
-                            return ham_tahmin
+                                if (_sum.get("injuries") is not None):
+                                    return f"{ham_tahmin} [Kadro: Tam]"
+                             except Exception:
+                                 pass
+                             return f"{ham_tahmin} [Kadro: Veri Yok]"
                             if not ham_tahmin or ham_tahmin in ("-", "None") or "PAS" in ham_tahmin.upper():
                                 return ham_tahmin
                             tut, yat = 0, 0
