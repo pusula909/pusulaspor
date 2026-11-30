@@ -1654,37 +1654,65 @@ if gorunum == "Canli Kupon Takip":
             import havuz_ekstra as _hx2
         _hx2.kasa_panosu_ciz(_anlik_toplam, _hedef_b, _sec_t, _hv_dep.get("oran", 1.5), _tamam_mi)    
 elif gorunum == "AI Dogruluk Karnesi":
-    st.subheader("📊 AI Dogruluk Karnesi & Lig Bazli Basari Analizi")
+    st.subheader("📊 AI Doğruluk Karnesi & Spor Bazlı Başarı Analizi")
     import json, os
-    if os.path.exists("haftalik_arsiv.json"):
-        with open("haftalik_arsiv.json", "r", encoding="utf-8") as f:
-            arsiv_veri = json.load(f)
-        if arsiv_veri:
-            df_arsiv = pd.DataFrame(arsiv_veri)
-            toplam_mac = len(df_arsiv)
-            toplam_isabet = int(df_arsiv["tuttu"].sum())
-            genel_oran = int((toplam_isabet / toplam_mac) * 100)
+    if os.path.exists("gunluk_performans_karne_v2.json"):
+        with open("gunluk_performans_karne_v2.json", "r", encoding="utf-8") as f:
+            kv = json.load(f)
+        kayitlar = []
+        for kat_key, kat_ad in [("taraf", "Taraf (MS)"), ("barem", "Alt / Üst")]:
+            for tarih_k, maclar in (kv.get(kat_key) or {}).items():
+                if not isinstance(maclar, dict):
+                    continue
+                for m_ad, m in maclar.items():
+                    if not isinstance(m, dict):
+                        continue
+                    t_str = str(m.get("tercih") or "")
+                    if not t_str or t_str == "-" or t_str.upper().startswith("PAS"):
+                        continue
+                    dur = str(m.get("durum") or "")
+                    sonuc = "Tuttu" if "Kazand" in dur else ("Yattı" if "Kaybet" in dur else "Bekliyor")
+                    kayitlar.append({
+                        "Tarih": f"{tarih_k[6:8]}.{tarih_k[4:6]}.{tarih_k[0:4]}",
+                        "Kategori": kat_ad,
+                        "Spor": m.get("spor", "Genel"),
+                        "Maç": m_ad,
+                        "Tahmin": t_str,
+                        "Skor": m.get("skor", "vs"),
+                        "Durum": sonuc
+                    })
+        if kayitlar:
+            df_k = pd.DataFrame(kayitlar)
+            tamamlanan = df_k[df_k["Durum"].isin(["Tuttu", "Yattı"])]
+            toplam_t = len(df_k)
+            tuttu_s = int((tamamlanan["Durum"] == "Tuttu").sum())
+            yatti_s = int((tamamlanan["Durum"] == "Yattı").sum())
+            bekleyen_s = int((df_k["Durum"] == "Bekliyor").sum())
+            oran = int(round((tuttu_s / max(1, tuttu_s + yatti_s)) * 100)) if (tuttu_s + yatti_s) > 0 else 0
 
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Toplam Analiz Edilen Mac", f"{toplam_mac} Mac")
-            m2.metric("Basarili AI Tahmini", f"{toplam_isabet} Isabet")
-            m3.metric("Genel AI Isabet Orani", f"%{genel_oran}")
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Toplam AI Tahmini", f"{toplam_t} Maç")
+            c2.metric("Tuttu (✅)", f"{tuttu_s} Maç")
+            c3.metric("Yattı (❌)", f"{yatti_s} Maç")
+            c4.metric("Net Başarı Oranı", f"%{oran}" if (tuttu_s + yatti_s) > 0 else f"⏳ {bekleyen_s} Bekliyor")
 
             st.divider()
-            st.subheader("🏆 Lig Bazinda AI Basari Yuzdesi (%)")
-            lig_grup = df_arsiv.groupby("lig").agg(
-                Toplam_Mac=("tuttu", "count"),
-                Tutan_Tahmin=("tuttu", "sum")
-            ).reset_index()
-            lig_grup["Basari_Orani (%)"] = ((lig_grup["Tutan_Tahmin"] / lig_grup["Toplam_Mac"]) * 100).round(1)
-            lig_grup = lig_grup.sort_values(by="Basari_Orani (%)", ascending=False)
+            if not tamamlanan.empty:
+                st.subheader("🏆 Spor & Kategori Bazlı Başarı (%)")
+                ozet = tamamlanan.groupby(["Spor", "Kategori"]).agg(
+                    Tamamlanan=("Durum", "count"),
+                    Tuttu=("Durum", lambda s: int((s == "Tuttu").sum())),
+                    Yatti=("Durum", lambda s: int((s == "Yattı").sum()))
+                ).reset_index()
+                ozet["Basari (%)"] = ((ozet["Tuttu"] / ozet["Tamamlanan"]) * 100).round(1)
+                st.dataframe(ozet, use_container_width=True, hide_index=True)
 
-            st.bar_chart(lig_grup.set_index("lig")["Basari_Orani (%)"], color="#16A34A")
-            st.dataframe(lig_grup, use_container_width=True, hide_index=True)
+            st.subheader("📋 Tüm Kayıtlı AI Tahminleri")
+            st.dataframe(df_k, use_container_width=True, hide_index=True)
         else:
-            st.info("Henuz tamamlanmis bulten kaydi bulunmuyor. Maclar bittikce grafik otomatik dolacaktir.")
+            st.info("Henüz kayıtlı tahmin bulunmuyor. Maçlar analiz edildikçe tablo otomatik dolacaktır.")
     else:
-        st.info("Henuz arsiv dosyasi olusmadi. Gunun bultenindeki maclar tamamlandikca veriler burada birikecektir.")
+        st.info("Karne dosyası henüz oluşmadı. Bülten taraması çalıştığında otomatik dolacaktır.")
 elif gorunum == "Puan Durumu":
     st.subheader(f"{lig} - Guncel Puan Durumu")
     try:
