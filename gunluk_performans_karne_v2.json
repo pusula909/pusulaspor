@@ -5,7 +5,7 @@
         "spor": "Futbol",
         "saat": "00:00",
         "mac": "Turkiye Super Lig",
-        "tercih": "'list' object has no attribute 'get'",
+        "tercih": "can't multiply sequence by non-int of type 'float'",
         "skor": "-",
         "durum": "⚠️"
       },
@@ -13,7 +13,7 @@
         "spor": "Futbol",
         "saat": "00:00",
         "mac": "Ispanya La Liga",
-        "tercih": "'list' object has no attribute 'get'",
+        "tercih": "can't multiply sequence by non-int of type 'float'",
         "skor": "-",
         "durum": "⚠️"
       },
@@ -21,7 +21,7 @@
         "spor": "Futbol",
         "saat": "00:00",
         "mac": "Italya Serie A",
-        "tercih": "'list' object has no attribute 'get'",
+        "tercih": "can't multiply sequence by non-int of type 'float'",
         "skor": "-",
         "durum": "⚠️"
       },
@@ -29,7 +29,7 @@
         "spor": "Basketbol",
         "saat": "00:00",
         "mac": "NBA",
-        "tercih": "'list' object has no attribute 'get'",
+        "tercih": "can't multiply sequence by non-int of type 'float'",
         "skor": "-",
         "durum": "⚠️"
       }
