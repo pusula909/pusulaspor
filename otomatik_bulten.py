@@ -564,9 +564,9 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                 except Exception:
                     pass
 
+        except Exception as _err:
+            kv.setdefault("taraf", {}).setdefault(bugun_s, {})["HATA"] = {"spor": "Sistem", "saat": "00:00", "mac": "Kod Hatası", "tercih": str(_err)[:180], "skor": "-", "durum": "⚠️"}
         json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    except Exception:
-        pass
 def karne_otomatik_guncelle():
     try:
         if not os.path.exists("gunluk_performans_karne_v2.json"):
