@@ -91,11 +91,19 @@
       }
     },
     "20261201": {
-      "HATA": {
-        "spor": "Sistem",
+      "HATA_Ingiltere Premier League": {
+        "spor": "Futbol",
         "saat": "00:00",
-        "mac": "Kod Hatası",
-        "tercih": "'20261201'",
+        "mac": "Ingiltere Premier League",
+        "tercih": "name '_kalibre_et' is not defined",
+        "skor": "-",
+        "durum": "⚠️"
+      },
+      "HATA_NBA": {
+        "spor": "Basketbol",
+        "saat": "00:00",
+        "mac": "NBA",
+        "tercih": "name '_kalibre_et' is not defined",
         "skor": "-",
         "durum": "⚠️"
       }
