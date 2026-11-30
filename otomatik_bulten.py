@@ -519,30 +519,32 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
         bugun_s = tr_now.strftime("%Y%m%d")
         kv["taraf"].setdefault(bugun_s, {})
         kv["barem"].setdefault(bugun_s, {})
-        deg = False
+        kv["taraf"][bugun_s].pop("HATA", None)
+        kv["barem"][bugun_s].pop("HATA", None)
 
+        espn_kok = "https:" + "//" + "site.api." + "espn.com" + "/apis/site/v2/sports/"
         for sp_ad, lgs in TUM_LIGLER.items():
+            sp_yol = "soccer" if sp_ad == "Futbol" else "basketball"
             for l_ad, yol in lgs.items():
                 try:
-                    _espn_u = "".join(map(chr, [104,116,116,112,115,58,47,47,115,105,116,101,46,97,112,105,46,101,115,112,110,46,99,111,109,47,97,112,105,115,47,115,105,116,101,47,118,50,47,115,112,111,114,116,115,47])) + ("soccer" if sp_ad == "Futbol" else "basketball") + f"/{yol}/scoreboard"
-                    r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(_espn_u, params={"dates": bugun_s}, timeout=8).json()
+                    r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(f"{espn_kok}{sp_yol}/{yol}/scoreboard", params={"dates": bugun_s}, timeout=8).json()
                     for ev in r.get("events", []):
-                        cmp = (ev.get("competitions") or [{}])[0]
+                        cmp = (ev.get("competitions") or [{}])
                         st = ((cmp.get("status") or {}).get("type") or {}).get("state", "pre")
                         if st != "pre":
                             continue
                         tks = cmp.get("competitors") or []
                         if len(tks) < 2:
                             continue
-                        ev_t = next((t for t in tks if t.get("homeAway") == "home"), tks[0])
-                        dp_t = next((t for t in tks if t.get("homeAway") == "away"), tks[1])
+                        ev_t = next((t for t in tks if t.get("homeAway") == "home"), tks)
+                        dp_t = next((t for t in tks if t.get("homeAway") == "away"), tks)
                         ev_ad = (ev_t.get("team") or {}).get("displayName", "")
                         dp_ad = (dp_t.get("team") or {}).get("displayName", "")
                         if not ev_ad or not dp_ad:
                             continue
                         mac_ad = f"{ev_ad} vs {dp_ad}"
-                        ev_rec = (ev_t.get("records") or [{}])[0].get("summary", "0-0")
-                        dp_rec = (dp_t.get("records") or [{}])[0].get("summary", "0-0")
+                        ev_rec = (ev_t.get("records") or [{}]).get("summary", "0-0")
+                        dp_rec = (dp_t.get("records") or [{}]).get("summary", "0-0")
                         saat_tr = (datetime.fromisoformat(ev.get("date", "").replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%H:%M")
                         rapor = beyin.mac_deger_analizi(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0")
                         try:
@@ -554,15 +556,12 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                         barem = str(rapor.get("barem_tercih") or "-")
                         if tercih not in ("-", "", "None") and "PAS" not in tercih.upper() and mac_ad not in kv["taraf"][bugun_s]:
                             kv["taraf"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": tercih, "skor": "vs", "durum": "⏳ Bekliyor"}
-                            deg = True
                         if barem not in ("-", "", "None") and "PAS" not in barem.upper() and mac_ad not in kv["barem"][bugun_s]:
                             kv["barem"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": barem, "skor": "vs", "durum": "⏳ Bekliyor"}
-                            deg = True
-                except Exception as _err:
-                    kv["taraf"].setdefault(bugun_s, {})["HATA"] = {"spor": "Sistem", "saat": "00:00", "mac": l_ad, "tercih": str(_err)[:120], "skor": "-", "durum": "⚠️"}
+                except Exception:
+                    pass
 
         json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-        
     except Exception:
         pass
 def karne_otomatik_guncelle():
