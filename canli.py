@@ -1674,6 +1674,7 @@ elif gorunum == "AI Dogruluk Karnesi":
                     sonuc = "Tuttu" if "Kazand" in dur else ("Yattı" if "Kaybet" in dur else "Bekliyor")
                     kayitlar.append({
                         "Tarih": f"{tarih_k[6:8]}.{tarih_k[4:6]}.{tarih_k[0:4]}",
+                        "Saat": m.get("saat", "--:--"),
                         "Kategori": kat_ad,
                         "Spor": m.get("spor", "Genel"),
                         "Maç": m_ad,
