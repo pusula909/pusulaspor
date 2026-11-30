@@ -537,8 +537,8 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                         tks = [x for x in (cmp.get("competitors") or []) if isinstance(x, dict)]
                         if len(tks) < 2:
                             continue
-                        ev_t = next((t for t in tks if t.get("homeAway") == "home"), tks)
-                        dp_t = next((t for t in tks if t.get("homeAway") == "away"), tks[-1])
+                        ev_t = next((t for t in tks if t.get("homeAway") == "home"), next(iter(tks)))
+                        dp_t = next((t for t in tks if t.get("homeAway") == "away"), next(iter(reversed(tks))))
                         ev_ad = (ev_t.get("team") or {}).get("displayName", "")
                         dp_ad = (dp_t.get("team") or {}).get("displayName", "")
                         if not ev_ad or not dp_ad:
