@@ -557,7 +557,31 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                                 rapor.update(_ek)
                         except Exception:
                             pass
-                        def _kalibre_et(kat_adi, spor_adi, ham_tahmin):
+                        def _sakatlik_korumasi(ev_id, dp_id, ham_tahmin):
+                            try:
+                                if not ham_tahmin or "Kazan" not in ham_tahmin:
+                                    return ham_tahmin
+                                ev_id_str = str(ev.get("id") or "")
+                                if not ev_id_str or yol == "euroleague_resmi":
+                                    return ham_tahmin
+                                _sum = requests.get(f"{url_basi}{yol}/summary", params={"event": ev_id_str}, headers=basliklar, timeout=4).json()
+                                ev_eksik, dp_eksik = 0, 0
+                                for _inj_grp in (_sum.get("injuries") or []):
+                                    _t_ad = ((_inj_grp.get("team") or {}).get("displayName") or "")
+                                    _say = sum(1 for _it in (_inj_grp.get("injuries") or []) if str(_it.get("status") or "").lower() in ("out", "doubtful", "suspended"))
+                                    if _t_ad == ev_ad:
+                                        ev_eksik = _say
+                                    elif _t_ad == dp_ad:
+                                        dp_eksik = _say
+                                if ev_ad in ham_tahmin and ev_eksik >= 3 and ev_eksik > dp_eksik:
+                                    return f"PAS GEÇ (Ev Eksik Kadro: {ev_eksik} Oyuncu)"
+                                if dp_ad in ham_tahmin and dp_eksik >= 3 and dp_eksik > ev_eksik:
+                                    return f"PAS GEÇ (Dep Eksik Kadro: {dp_eksik} Oyuncu)"
+                                if (ev_eksik > 0 or dp_eksik > 0):
+                                    return f"{ham_tahmin} [Eksik: {ev_eksik}-{dp_eksik}]"
+                            except Exception:
+                                pass
+                            return ham_tahmin
                             if not ham_tahmin or ham_tahmin in ("-", "None") or "PAS" in ham_tahmin.upper():
                                 return ham_tahmin
                             tut, yat = 0, 0
@@ -581,7 +605,7 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                                     return f"{ham_tahmin} 🔥[Seri %{int(round(oran_yuzde))}]"
                             return ham_tahmin
 
-                        tercih = _kalibre_et("taraf", sp_ad, str(rapor.get("ana_tercih") or rapor.get("En Guclu Tahmin") or "-"))
+                        tercih = _kalibre_et("taraf", sp_ad, _sakatlik_korumasi(ev_ad, dp_ad, str(rapor.get("ana_tercih") or rapor.get("En Guclu Tahmin") or "-")))
                         barem = _kalibre_et("barem", sp_ad, str(rapor.get("barem_tercih") or rapor.get("Barem Tahmini") or "-"))
                         if tercih not in ("-", "", "None") and "PAS" not in tercih.upper() and mac_ad not in kv["taraf"][bugun_s]:
                             kv["taraf"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": tercih, "skor": "vs", "durum": "⏳ Bekliyor"}
