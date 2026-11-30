@@ -1682,7 +1682,11 @@ elif gorunum == "AI Dogruluk Karnesi":
                         "Durum": sonuc
                     })
         if kayitlar:
-            df_k = pd.DataFrame(kayitlar)
+            df_tum = pd.DataFrame(kayitlar)
+            tarihler = ["Tüm Günler (Genel Arşiv)"] + sorted(df_tum["Tarih"].unique().tolist(), reverse=True)
+            secili_t = st.selectbox("📅 İncelenecek Tarihi Seçin:", tarihler)
+            df_k = df_tum if secili_t == "Tüm Günler (Genel Arşiv)" else df_tum[df_tum["Tarih"] == secili_t]
+
             tamamlanan = df_k[df_k["Durum"].isin(["Tuttu", "Yattı"])]
             toplam_t = len(df_k)
             tuttu_s = int((tamamlanan["Durum"] == "Tuttu").sum())
@@ -1707,7 +1711,7 @@ elif gorunum == "AI Dogruluk Karnesi":
                 ozet["Basari (%)"] = ((ozet["Tuttu"] / ozet["Tamamlanan"]) * 100).round(1)
                 st.dataframe(ozet, use_container_width=True, hide_index=True)
 
-            st.subheader("📋 Tüm Kayıtlı AI Tahminleri")
+            st.subheader(f"📋 Kayıtlı AI Tahminleri ({secili_t})")
             st.dataframe(df_k, use_container_width=True, hide_index=True)
         else:
             st.info("Henüz kayıtlı tahmin bulunmuyor. Maçlar analiz edildikçe tablo otomatik dolacaktır.")
