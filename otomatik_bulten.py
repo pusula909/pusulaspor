@@ -512,9 +512,9 @@ def kuponlari_kontrol_et():
         pass
 def karne_otomatik_guncelle():
     try:
-        if not os.path.exists("performans_karnesi.json"):
+        if not os.path.exists("gunluk_performans_karne_v2.json"):
             return
-        kv = json.load(open("performans_karnesi.json", "r", encoding="utf-8"))
+        kv = json.load(open("gunluk_performans_karne_v2.json", "r", encoding="utf-8"))
         tr_now = datetime.now(timezone(timedelta(hours=3)))
         tarihler = [(tr_now - timedelta(days=1)).strftime("%Y%m%d"), tr_now.strftime("%Y%m%d")]
         if not any(v.get("durum") not in ("✅ TUTTU", "❌ YATTI") for k in ("taraf", "barem") for dt in tarihler for v in (kv.get(k) or {}).get(dt, {}).values()):
@@ -555,7 +555,7 @@ def karne_otomatik_guncelle():
                     elif st_b == "in" and kayit.get("skor") != sk_b:
                         kayit["skor"], kayit["durum"], deg = sk_b, f"⚡ Canlı ({sk_b})", True
         if deg:
-            json.dump(kv, open("performans_karnesi.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+            json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     except Exception:
         pass
 if __name__ == "__main__":
