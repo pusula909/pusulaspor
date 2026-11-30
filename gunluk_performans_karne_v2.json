@@ -91,14 +91,6 @@
       }
     },
     "20261201": {
-      "HATA_Ingiltere Premier League": {
-        "spor": "Futbol",
-        "saat": "00:00",
-        "mac": "Ingiltere Premier League",
-        "tercih": "'20261201'",
-        "skor": "-",
-        "durum": "⚠️"
-      },
       "Cleveland Cavaliers vs Indiana Pacers": {
         "spor": "Basketbol",
         "saat": "03:00",
@@ -106,14 +98,6 @@
         "tercih": "Cleveland Cavaliers Kazanir (MS 1) [Eksik:2-2]",
         "skor": "vs",
         "durum": "⏳ Bekliyor"
-      },
-      "HATA_NBA": {
-        "spor": "Basketbol",
-        "saat": "00:00",
-        "mac": "NBA",
-        "tercih": "'20261201'",
-        "skor": "-",
-        "durum": "⚠️"
       }
     }
   },
