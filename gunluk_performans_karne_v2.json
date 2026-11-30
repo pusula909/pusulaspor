@@ -89,6 +89,16 @@
         "skor": "vs",
         "durum": "⏳ Bekliyor"
       }
+    },
+    "20261201": {
+      "HATA": {
+        "spor": "Sistem",
+        "saat": "00:00",
+        "mac": "Kod Hatası",
+        "tercih": "'20261201'",
+        "skor": "-",
+        "durum": "⚠️"
+      }
     }
   },
   "barem": {
