@@ -33,7 +33,7 @@ jobs:
           python otomatik_bulten.py canli
           git config user.name "PusulaSpor Bot"
           git config user.email "bot@pusulaspor.local"
-          git add canli_uyarilar.json canli_alarmlar.json kayitli_kuponlar.json performans_karnesi.json || true
+          git add canli_uyarilar.json canli_alarmlar.json kayitli_kuponlar.json gunluk_performans_karne_v2.json || true
           git commit -m "Canli uyari hafizasi guncellendi" || exit 0
           git pull --rebase origin main || exit 0
           git push
