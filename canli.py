@@ -1683,9 +1683,19 @@ elif gorunum == "AI Dogruluk Karnesi":
                     })
         if kayitlar:
             df_tum = pd.DataFrame(kayitlar)
+            f1, f2, f3 = st.columns(3)
             tarihler = ["Tüm Günler (Genel Arşiv)"] + sorted(df_tum["Tarih"].unique().tolist(), reverse=True)
-            secili_t = st.selectbox("📅 İncelenecek Tarihi Seçin:", tarihler)
-            df_k = df_tum if secili_t == "Tüm Günler (Genel Arşiv)" else df_tum[df_tum["Tarih"] == secili_t]
+            secili_t = f1.selectbox("📅 Tarih:", tarihler)
+            secili_s = f2.selectbox("🏅 Spor Dalı:", ["Tümü", "Futbol", "Basketbol"])
+            secili_k = f3.selectbox("🎯 Kategori:", ["Tümü", "Taraf (MS)", "Alt / Üst"])
+
+            df_k = df_tum.copy()
+            if secili_t != "Tüm Günler (Genel Arşiv)":
+                df_k = df_k[df_k["Tarih"] == secili_t]
+            if secili_s != "Tümü":
+                df_k = df_k[df_k["Spor"] == secili_s]
+            if secili_k != "Tümü":
+                df_k = df_k[df_k["Kategori"] == secili_k]
 
             tamamlanan = df_k[df_k["Durum"].isin(["Tuttu", "Yattı"])]
             toplam_t = len(df_k)
