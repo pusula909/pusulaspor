@@ -557,8 +557,32 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                                 rapor.update(_ek)
                         except Exception:
                             pass
-                        tercih = str(rapor.get("ana_tercih") or rapor.get("En Guclu Tahmin") or "-")
-                        barem = str(rapor.get("barem_tercih") or rapor.get("Barem Tahmini") or "-")
+                        def _kalibre_et(kat_adi, spor_adi, ham_tahmin):
+                            if not ham_tahmin or ham_tahmin in ("-", "None") or "PAS" in ham_tahmin.upper():
+                                return ham_tahmin
+                            tut, yat = 0, 0
+                            for _tk, _ml in (kv.get(kat_adi) or {}).items():
+                                if not isinstance(_ml, dict):
+                                    continue
+                                for _m in _ml.values():
+                                    if isinstance(_m, dict) and _m.get("spor") == spor_adi:
+                                        _d = str(_m.get("durum") or "").upper()
+                                        if "TUTTU" in _d or "KAZAND" in _d:
+                                            tut += 1
+                                        elif "YATTI" in _d or "KAYBET" in _d:
+                                            yat += 1
+                            toplam_sonuc = tut + yat
+                            if toplam_sonuc >= 5:
+                                oran_yuzde = (tut / toplam_sonuc) * 100.0
+                                guven_val = float(rapor.get("guven") or rapor.get("Guven") or 65)
+                                if oran_yuzde < 52.0 and guven_val < 72.0:
+                                    return f"PAS GEÇ (Oto-Kalibrasyon %{int(round(oran_yuzde))})"
+                                if oran_yuzde >= 70.0:
+                                    return f"{ham_tahmin} 🔥[Seri %{int(round(oran_yuzde))}]"
+                            return ham_tahmin
+
+                        tercih = _kalibre_et("taraf", sp_ad, str(rapor.get("ana_tercih") or rapor.get("En Guclu Tahmin") or "-"))
+                        barem = _kalibre_et("barem", sp_ad, str(rapor.get("barem_tercih") or rapor.get("Barem Tahmini") or "-"))
                         if tercih not in ("-", "", "None") and "PAS" not in tercih.upper() and mac_ad not in kv["taraf"][bugun_s]:
                             kv["taraf"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": tercih, "skor": "vs", "durum": "⏳ Bekliyor"}
                         if barem not in ("-", "", "None") and "PAS" not in barem.upper() and mac_ad not in kv["barem"][bugun_s]:
