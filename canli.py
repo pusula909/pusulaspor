@@ -1934,6 +1934,11 @@ else:
         _kr_veri["taraf"].setdefault(_t_str, {})
         _kr_veri["barem"].setdefault(_t_str, {})
         _deg = False
+        for _k_cln in ("taraf", "barem"):
+         _d29 = (_kr_veri.get(_k_cln) or {}).get("20261129", {})
+         for _m_cln in [k for k, v in _d29.items() if v.get("spor") == "Basketbol" and str(v.get("saat","")).startswith(("02:", "03:", "04:", "05:"))]:
+             del _d29[_m_cln]
+             _deg = True
         for _m in maclar:
             _mac_ad = str(_m.get("Maç", ""))
             _terc = str(next((v for k, v in _m.items() if "Tercih" in k), ""))
@@ -1948,14 +1953,14 @@ else:
                 if _pas_taraf and _mac_ad in _kr_veri["taraf"][_t_str]:
                     del _kr_veri["taraf"][_t_str][_mac_ad]
                     _deg = True
-                elif not _pas_taraf and _mac_ad not in _kr_veri["taraf"][_t_str]:
+                elif not _pas_taraf and _mac_ad not in _kr_veri["taraf"][_t_str] and ":" in _dk_m and str(tarih) >= datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d"):
                     _kr_veri["taraf"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "saat": _dk_m, "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
                     _deg = True
                 _pas_barem = ("PAS" in _brm.upper() or ("UST" not in _brm.upper() and "ÜST" not in _brm.upper() and "ALT" not in _brm.upper()))
                 if _pas_barem and _mac_ad in _kr_veri["barem"][_t_str]:
                     del _kr_veri["barem"][_t_str][_mac_ad]
                     _deg = True
-                elif not _pas_barem and _mac_ad not in _kr_veri["barem"][_t_str]:
+                elif not _pas_barem and _mac_ad not in _kr_veri["barem"][_t_str] and ":" in _dk_m and str(tarih) >= datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d"):
                     _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "saat": _dk_m, "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
                     _deg = True
                     _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
