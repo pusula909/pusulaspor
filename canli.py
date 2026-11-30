@@ -2054,12 +2054,12 @@ else:
             with _tab_obj:
                 _dolu = [str(tarih)] if _kr_veri[_kat_ad].get(str(tarih)) else []
                 for _g_t in _dolu:
-                _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
-                _g_tut = sum(1 for x in _g_tum if x.get("durum") == "✅ TUTTU")
-                _g_yat = sum(1 for x in _g_tum if x.get("durum") == "❌ YATTI")
-                _g_fmt = f"{_g_t[6:8]}.{_g_t[4:6]}.{_g_t[:4]}" if len(str(_g_t)) == 8 else str(_g_t)
-                with st.expander(f"📅 {_g_fmt} Karnesi ({len(_g_tum)} Maç)  |  ✅ {_g_tut} Tuttu · ❌ {_g_yat} Yattı", expanded=True):
-                    for _sp_ad, _sp_ikon in (("Futbol", "⚽"), ("Basketbol", "🏀")):
+                    _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
+                    _g_tut = sum(1 for x in _g_tum if x.get("durum") == "✅ TUTTU")
+                    _g_yat = sum(1 for x in _g_tum if x.get("durum") == "❌ YATTI")
+                    _g_fmt = f"{_g_t[6:8]}.{_g_t[4:6]}.{_g_t[:4]}" if len(str(_g_t)) == 8 else str(_g_t)
+                    with st.expander(f"📅 {_g_fmt} Karnesi ({len(_g_tum)} Maç)  |  ✅ {_g_tut} Tuttu · ❌ {_g_yat} Yattı", expanded=True):
+                        for _sp_ad, _sp_ikon in (("Futbol", "⚽"), ("Basketbol", "🏀")):
                         _g_m = sorted([x for x in _g_tum if x.get("spor") == _sp_ad or (_sp_ad == "Futbol" and x.get("spor") not in ("Futbol", "Basketbol"))], key=_saat_sirasi)
                         if not _g_m:
                             continue
