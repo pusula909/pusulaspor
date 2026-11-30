@@ -517,42 +517,44 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
         kv.setdefault("barem", {})
         tr_now = datetime.now(timezone(timedelta(hours=3)))
         bugun_s = tr_now.strftime("%Y%m%d")
-        kv["taraf"].setdefault(bugun_s, {})
-        kv["barem"].setdefault(bugun_s, {})
-        kv["taraf"][bugun_s].pop("HATA", None)
-        kv["barem"][bugun_s].pop("HATA", None)
+        for _k in list(kv["taraf"][bugun_s].keys()):
+            if _k.startswith("HATA"):
+                kv["taraf"][bugun_s].pop(_k, None)
 
         for sp_ad, lgs in TUM_LIGLER.items():
             for l_ad, yol in lgs.items():
                 try:
                     r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(f"{url_basi}{yol}/scoreboard", params={"dates": bugun_s}, headers=basliklar, timeout=8).json()
-                    for ev in r.get("events", []):
-                        cmp_list = ev.get("competitions") or []
-                        if not cmp_list:
+                    for ev in (r.get("events") if isinstance(r, dict) else []):
+                        if not isinstance(ev, dict):
                             continue
-                        cmp = cmp_list
+                        cmp = next((x for x in (ev.get("competitions") or []) if isinstance(x, dict)), None)
+                        if not cmp:
+                            continue
                         st = ((cmp.get("status") or {}).get("type") or {}).get("state", "pre")
                         if st != "pre":
                             continue
-                        tks = cmp.get("competitors") or []
+                        tks = [x for x in (cmp.get("competitors") or []) if isinstance(x, dict)]
                         if len(tks) < 2:
                             continue
                         ev_t = next((t for t in tks if t.get("homeAway") == "home"), tks)
-                        dp_t = next((t for t in tks if t.get("homeAway") == "away"), tks)
+                        dp_t = next((t for t in tks if t.get("homeAway") == "away"), tks[-1])
                         ev_ad = (ev_t.get("team") or {}).get("displayName", "")
                         dp_ad = (dp_t.get("team") or {}).get("displayName", "")
                         if not ev_ad or not dp_ad:
                             continue
                         mac_ad = f"{ev_ad} vs {dp_ad}"
-                        ev_recs = ev_t.get("records") or []
-                        dp_recs = dp_t.get("records") or []
-                        ev_rec = (next(iter(ev_recs), {})).get("summary", "0-0")
-                        dp_rec = (next(iter(dp_recs), {})).get("summary", "0-0")
+                        ev_rec = next((x.get("summary", "0-0") for x in (ev_t.get("records") or []) if isinstance(x, dict)), "0-0")
+                        dp_rec = next((x.get("summary", "0-0") for x in (dp_t.get("records") or []) if isinstance(x, dict)), "0-0")
                         saat_tr = (datetime.fromisoformat(ev.get("date", "").replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%H:%M")
                         rapor = beyin.mac_deger_analizi(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0")
+                        if not isinstance(rapor, dict):
+                            rapor = {}
                         try:
                             import mimari_5katman as _m5
-                            rapor.update(_m5.bes_katman_analiz(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0"))
+                            _ek = _m5.bes_katman_analiz(sp_ad, l_ad, ev_ad, dp_ad, ev_rec, dp_rec, "pre", 0, 0, "0")
+                            if isinstance(_ek, dict):
+                                rapor.update(_ek)
                         except Exception:
                             pass
                         tercih = str(rapor.get("ana_tercih") or rapor.get("En Guclu Tahmin") or "MS Analiz")
