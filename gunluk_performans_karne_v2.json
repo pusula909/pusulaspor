@@ -1,0 +1,98 @@
+{
+  "taraf": {
+    "20261129": {
+      "Arsenal vs Manchester City": {
+        "spor": "Futbol",
+        "saat": "19:30",
+        "mac": "Arsenal vs Manchester City",
+        "tercih": "Arsenal Yenilmez (1X)",
+        "skor": "2-2",
+        "durum": "✅ TUTTU"
+      },
+      "Borussia Dortmund vs Bayer Leverkusen": {
+        "spor": "Futbol",
+        "saat": "21:30",
+        "mac": "Borussia Dortmund vs Bayer Leverkusen",
+        "tercih": "Bayer Leverkusen Kazanır (MS 2)",
+        "skor": "1-2",
+        "durum": "✅ TUTTU"
+      },
+      "NEC Nijmegen vs FC Twente": {
+        "spor": "Futbol",
+        "saat": "22:00",
+        "mac": "NEC Nijmegen vs FC Twente",
+        "tercih": "FC Twente Kazanır (MS 2)",
+        "skor": "0-1",
+        "durum": "✅ TUTTU"
+      },
+      "Lyon vs AS Monaco": {
+        "spor": "Futbol",
+        "saat": "22:45",
+        "mac": "Lyon vs AS Monaco",
+        "tercih": "AS Monaco Kazanır (MS 2)",
+        "skor": "1-3",
+        "durum": "✅ TUTTU"
+      },
+      "Real Sociedad vs Sevilla": {
+        "spor": "Futbol",
+        "saat": "23:00",
+        "mac": "Real Sociedad vs Sevilla",
+        "tercih": "Real Sociedad Kazanır (MS 1)",
+        "skor": "2-4",
+        "durum": "❌ YATTI"
+      },
+      "Cleveland Cavaliers vs Miami Heat": {
+        "spor": "Basketbol",
+        "saat": "23:30",
+        "mac": "Cleveland Cavaliers vs Miami Heat",
+        "tercih": "Miami Heat Kazanır (MS 2)",
+        "skor": "119-124",
+        "durum": "❌ YATTI"
+      },
+      "Memphis Grizzlies vs Los Angeles Lakers": {
+        "spor": "Basketbol",
+        "saat": "00:00",
+        "mac": "Memphis Grizzlies vs Los Angeles Lakers",
+        "tercih": "Los Angeles Lakers Kazanır (MS 2)",
+        "skor": "95-103",
+        "durum": "❌ YATTI"
+      },
+      "San Antonio Spurs vs Boston Celtics": {
+        "spor": "Basketbol",
+        "saat": "00:00",
+        "mac": "San Antonio Spurs vs Boston Celtics",
+        "tercih": "San Antonio Spurs Kazanır (MS 1)",
+        "skor": "126-109",
+        "durum": "✅ TUTTU"
+      }
+    }
+  },
+  "barem": {
+    "20261129": {
+      "Arsenal vs Manchester City": {
+        "spor": "Futbol",
+        "saat": "19:30",
+        "mac": "Arsenal vs Manchester City",
+        "tercih": "2.5 ÜST",
+        "skor": "2-2",
+        "durum": "✅ TUTTU"
+      },
+      "Borussia Dortmund vs Bayer Leverkusen": {
+        "spor": "Futbol",
+        "saat": "21:30",
+        "mac": "Borussia Dortmund vs Bayer Leverkusen",
+        "tercih": "2.5 ÜST",
+        "skor": "1-2",
+        "durum": "✅ TUTTU"
+      },
+      "Celta Vigo vs Villarreal": {
+        "spor": "Futbol",
+        "saat": "20:30",
+        "mac": "Celta Vigo vs Villarreal",
+        "tercih": "2.5 ÜST",
+        "skor": "1-2",
+        "durum": "✅ TUTTU"
+      }
+    }
+  }
+}
