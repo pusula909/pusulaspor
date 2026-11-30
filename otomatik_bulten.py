@@ -558,8 +558,8 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                         if barem not in ("-", "", "None") and "PAS" not in barem.upper() and mac_ad not in kv["barem"][bugun_s]:
                             kv["barem"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": barem, "skor": "vs", "durum": "⏳ Bekliyor"}
                             deg = True
-                except Exception as e:
-                    kv["_hata"] = str(e)
+                except Exception as _err:
+                    kv["taraf"].setdefault(bugun_s, {})["HATA"] = {"spor": "Sistem", "saat": "00:00", "mac": l_ad, "tercih": str(_err)[:120], "skor": "-", "durum": "⚠️"}
 
         json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         
