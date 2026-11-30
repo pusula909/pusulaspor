@@ -557,12 +557,10 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                         if barem not in ("-", "", "None") and "PAS" not in barem.upper() and mac_ad not in kv["barem"][bugun_s]:
                             kv["barem"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": barem, "skor": "vs", "durum": "⏳ Bekliyor"}
                             deg = True
-                except Exception:
-                    pass
+                except Exception as e:
+                    kv["_hata"] = str(e)
 
-        if deg:
-            json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-
+        json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         if TG_TOKEN and TG_CHAT_ID:
             tg_url = "https://" + "api." + "telegram.org" + "/bot" + TG_TOKEN + "/getUpdates"
             off_f = "tg_offset.txt"
