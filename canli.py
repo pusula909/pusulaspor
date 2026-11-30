@@ -2053,14 +2053,12 @@ else:
         for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
             with _tab_obj:
                 _dolu = [str(tarih)] if _kr_veri[_kat_ad].get(str(tarih)) else []
-                if not _dolu:
-                    st.info("Bu kategoride henüz kaydedilmiş maç önü tahmini yok.")
                 for _g_t in _dolu:
-                    _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
-                    _g_tut = sum(1 for x in _g_tum if x.get("durum") == "✅ TUTTU")
-                    _g_yat = sum(1 for x in _g_tum if x.get("durum") == "❌ YATTI")
-                    _g_fmt = f"{_g_t[6:8]}.{_g_t[4:6]}.{_g_t[:4]}" if len(str(_g_t)) == 8 else str(_g_t)
-                    with st.expander(f"📅 {_g_fmt} Karnesi ({len(_g_tum)} Maç)  |  ✅ {_g_tut} Tuttu · ❌ {_g_yat} Yattı", expanded=(str(_g_t) == str(tarih))):
+                _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
+                _g_tut = sum(1 for x in _g_tum if x.get("durum") == "✅ TUTTU")
+                _g_yat = sum(1 for x in _g_tum if x.get("durum") == "❌ YATTI")
+                _g_fmt = f"{_g_t[6:8]}.{_g_t[4:6]}.{_g_t[:4]}" if len(str(_g_t)) == 8 else str(_g_t)
+                with st.expander(f"📅 {_g_fmt} Karnesi ({len(_g_tum)} Maç)  |  ✅ {_g_tut} Tuttu · ❌ {_g_yat} Yattı", expanded=True):
                     for _sp_ad, _sp_ikon in (("Futbol", "⚽"), ("Basketbol", "🏀")):
                         _g_m = sorted([x for x in _g_tum if x.get("spor") == _sp_ad or (_sp_ad == "Futbol" and x.get("spor") not in ("Futbol", "Basketbol"))], key=_saat_sirasi)
                         if not _g_m:
@@ -2072,7 +2070,7 @@ else:
                         st.markdown(f"<div style='background:#EFF6FF;border:1px solid #BFDBFE;padding:8px 12px;border-radius:10px;margin:8px 0 6px 0;font-weight:700;color:#1E3A8A;font-size:13px'>{_sp_ikon} {_sp_ad} · {_g_fmt} ({len(_g_m)} Tahmin) &nbsp;|&nbsp; ✅ {_tut} Tuttu &nbsp;·&nbsp; ❌ {_yat} Yattı &nbsp;|&nbsp; 🎯 Başarı: {_bsr}</div>", unsafe_allow_html=True)
                         for _km in _g_m:
                             _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F8FAFC")
-                            _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get("saat") else ""
+                            _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
                             st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:8px;margin-bottom:5px;border:1px solid #E2E8F0;display:flex;justify-content:space-between;font-size:13px'><span>{_sp_ikon} <b>{_saat_ek}{_km.get('mac','')}</b> — <i>{_km.get('tercih','')}</i></span><span>Skor: <b>{_km.get('skor','vs')}</b> | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
             
         if tg_token and tg_chat_id:
