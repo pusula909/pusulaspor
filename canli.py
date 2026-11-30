@@ -1671,7 +1671,7 @@ elif gorunum == "AI Dogruluk Karnesi":
                     if not t_str or t_str == "-" or t_str.upper().startswith("PAS"):
                         continue
                     dur = str(m.get("durum") or "")
-                    sonuc = "Tuttu" if "Kazand" in dur else ("Yattı" if "Kaybet" in dur else "Bekliyor")
+                    sonuc = "Tuttu" if ("TUTTU" in dur.upper() or "KAZAND" in dur.upper()) else ("Yattı" if ("YATTI" in dur.upper() or "KAYBET" in dur.upper()) else "Bekliyor")
                     kayitlar.append({
                         "Tarih": f"{tarih_k[6:8]}.{tarih_k[4:6]}.{tarih_k[0:4]}",
                         "Saat": m.get("saat", "--:--"),
