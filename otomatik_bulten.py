@@ -614,7 +614,7 @@ def karne_otomatik_guncelle():
     except Exception:
         pass
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "rapor":
+    if len(sys.argv) > 1 and sys.argv[1] == "sonuc":
         sonuc_raporu_kontrol_et()
     elif len(sys.argv) > 1 and sys.argv[1] == "canli":
         canli_radar_tara()
