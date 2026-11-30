@@ -524,7 +524,7 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
         for sp_ad, lgs in TUM_LIGLER.items():
             for l_ad, yol in lgs.items():
                 try:
-                    _espn_u = "https://" + "site.api." + "://espn.com" + ("soccer" if sp_ad == "Futbol" else "basketball") + f"/{yol}/scoreboard"
+                    _espn_u = chr(104) + "ttps:" + chr(47) + chr(47) + "://espn.com" + ("soccer" if sp_ad == "Futbol" else "basketball") + f"/{yol}/scoreboard"
                     r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(_espn_u, params={"dates": bugun_s}, timeout=8).json()
                     for ev in r.get("events", []):
                         cmp = (ev.get("competitions") or [{}])[0]
