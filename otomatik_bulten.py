@@ -557,11 +557,11 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
                                 rapor.update(_ek)
                         except Exception:
                             pass
-                        tercih = str(rapor.get("ana_tercih") or rapor.get("En Guclu Tahmin") or "MS Analiz")
-                        barem = str(rapor.get("barem_tercih") or rapor.get("Barem Tahmini") or "Alt/Üst Analiz")
-                        if mac_ad not in kv["taraf"][bugun_s]:
+                        tercih = str(rapor.get("ana_tercih") or rapor.get("En Guclu Tahmin") or "-")
+                        barem = str(rapor.get("barem_tercih") or rapor.get("Barem Tahmini") or "-")
+                        if tercih not in ("-", "", "None") and "PAS" not in tercih.upper() and mac_ad not in kv["taraf"][bugun_s]:
                             kv["taraf"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": tercih, "skor": "vs", "durum": "⏳ Bekliyor"}
-                        if mac_ad not in kv["barem"][bugun_s]:
+                        if barem not in ("-", "", "None") and "PAS" not in barem.upper() and mac_ad not in kv["barem"][bugun_s]:
                             kv["barem"][bugun_s][mac_ad] = {"spor": sp_ad, "saat": saat_tr, "mac": mac_ad, "tercih": barem, "skor": "vs", "durum": "⏳ Bekliyor"}
                 except Exception as _ic_err:
                     kv["taraf"][bugun_s][f"HATA_{l_ad}"] = {"spor": sp_ad, "saat": "00:00", "mac": l_ad, "tercih": str(_ic_err)[:150], "skor": "-", "durum": "⚠️"}
