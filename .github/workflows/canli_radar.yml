@@ -30,12 +30,12 @@ jobs:
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           GROQ_KEY: ${{ secrets.GROQ_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-         RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
         run: |
           python otomatik_bulten.py canli
           git config user.name "PusulaSpor Bot"
           git config user.email "bot@pusulaspor.local"
-          git add gunluk_performans_karne_v2.json canli_uyarilar.json kayitli_kuponlar.json 2>/dev/null || git add gunluk_performans_karne_v2.json
-          git commit -m "Canli uyari hafizasi guncellendi" || exit 0
-          git pull --rebase origin main || exit 0
-          git push
+          git add -f gunluk_performans_karne_v2.json canli_uyarilar.json kayitli_kuponlar.json || true
+          git diff --cached --quiet || git commit -m "Canli uyari hafizasi guncellendi"
+          git pull --rebase origin main || true
+          git push || true
