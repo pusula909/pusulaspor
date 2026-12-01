@@ -1862,7 +1862,7 @@ else:
         except Exception:
             r = {}
         for ev in r.get("events", list()):
-                try:
+        try:
                 comp = ev.get("competitions", list()).pop(0)
                 t_list = comp.get("competitors", list())
                 t1, t2 = t_list.pop(0), t_list.pop(0)
