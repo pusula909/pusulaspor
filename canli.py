@@ -1948,6 +1948,22 @@ else:
         """, unsafe_allow_html=True)
         import os as _os_s, json as _js_s
         _sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": 62}
+        if maclar:
+            _degerli_say = sum(1 for _m in maclar if "DEĞERLİ" in str(_m.get("🎯 Karar", "")))
+            _canli_say = sum(1 for _m in maclar if "CANLI" in str(_m.get("Dakika / Çeyrek", "")))
+            _yuksek_say = sum(1 for _m in maclar if any(f"%{p}" in str(_m.get("📊 İhtimal & Oran", "")) for p in range(70, 100)))
+            _kc1, _kc2, _kc3, _kc4 = st.columns(4)
+            _kc1.metric("📋 Toplam Maç", len(maclar))
+            _kc2.metric("🔥 Değerli Fırsat", _degerli_say)
+            _kc3.metric("⚡ Canlı Maç", _canli_say)
+            _kc4.metric("🎯 Yüksek Güven (%70+)", _yuksek_say)
+            _hizli_f = st.radio("⚡ Hızlı Akıllı Filtre:", ["Tümü", "🔥 Sadece Değerli Fırsatlar", "⚡ Sadece Canlılar", "🎯 Yüksek Güven (%70+)"], horizontal=True, label_visibility="collapsed")
+            if _hizli_f == "🔥 Sadece Değerli Fırsatlar":
+                maclar = [_m for _m in maclar if "DEĞERLİ" in str(_m.get("🎯 Karar", ""))]
+            elif _hizli_f == "⚡ Sadece Canlılar":
+                maclar = [_m for _m in maclar if "CANLI" in str(_m.get("Dakika / Çeyrek", ""))]
+            elif _hizli_f == "🎯 Yüksek Güven (%70+)":
+                 maclar = [_m for _m in maclar if any(f"%{p}" in str(_m.get("📊 İhtimal & Oran", "")) for p in range(70, 100))]
         if not maclar:
             st.info(f"📅 Seçili tarihte ({tarih}) aktif/başlamamış yeni maç kalmadı; aşağıda o güne ait Performans Karnesi sonuçları listelenmektedir.")
         _ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...").strip().lower()
