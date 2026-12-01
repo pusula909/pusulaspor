@@ -1845,23 +1845,23 @@ else:
     maclar = list()
     banko_havuzu = list()
     for aktif_lig_ad, aktif_yol in secili_ligler:
-        try:
-            _t_obj = datetime.strptime(str(tarih), "%Y%m%d")
-            _dun_t = (_t_obj - timedelta(days=1)).strftime("%Y%m%d")
-            _evs = []
-            for _q_t in ([_dun_t, str(tarih)] if spor == "Basketbol" else [str(tarih)]):
-                _rq = _el_get(_q_t) if aktif_yol == "euroleague_resmi" else requests.get(f"{url_basi}{aktif_yol}/scoreboard?dates={_q_t}&limit=100", headers=basliklar, timeout=8).json()
-                for _e_i in _rq.get("events", list()):
-                    if _e_i.get("date"):
-                        _tr_g = (datetime.fromisoformat(str(_e_i["date"]).replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%Y%m%d")
-                        if _tr_g == str(tarih):
-                            _evs.append(_e_i)
-                    elif _q_t == str(tarih):
+    try:
+        _t_obj = datetime.strptime(str(tarih), "%Y%m%d")
+        _dun_t = (_t_obj - timedelta(days=1)).strftime("%Y%m%d")
+        _evs = []
+        for _q_t in ([_dun_t, str(tarih)] if spor == "Basketbol" else [str(tarih)]):
+            _rq = _el_get(_q_t) if aktif_yol == "euroleague_resmi" else requests.get(f"{url_basi}{aktif_yol}/scoreboard?dates={_q_t}&limit=100", headers=basliklar, timeout=8).json()
+            for _e_i in _rq.get("events", list()):
+                if _e_i.get("date"):
+                    _tr_g = (datetime.fromisoformat(str(_e_i["date"]).replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%Y%m%d")
+                    if _tr_g == str(tarih):
                         _evs.append(_e_i)
-            r = {"events": _evs}
-        except Exception:
-            r = {}
-        for ev in r.get("events", list()):
+                elif _q_t == str(tarih):
+                    _evs.append(_e_i)
+        r = {"events": _evs}
+    except Exception:
+        r = {}
+    for ev in r.get("events", list()):
                 comp = ev.get("competitions", list()).pop(0)
                 t_list = comp.get("competitors", list())
                 t1, t2 = t_list.pop(0), t_list.pop(0)
