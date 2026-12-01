@@ -1912,7 +1912,7 @@ else:
                 if not deger_rapor["tuzak_notu"]:
                     banko_havuzu.append({"mac": f"{ev_ad} vs {dep_ad}", "lig": aktif_lig_ad, "ev": ev_ad, "dep": dep_ad, "ozet": ozet_tahmin, "guven": deger_rapor["oran_sutun"]})
 
-                maclar.append({"ID": mac_id, "Spor": spor, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
+                maclar.append({"ID": ev.get("id", ""), "Spor": spor, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
                 _mac_tek = f"{ev_ad} vs {dep_ad}"
                 _bitti_mi = state not in ("pre", "in") or not isinstance(deger_rapor, dict)
                 _ev_v = "-" if _bitti_mi else deger_rapor.get("ev_sutun", "-")
