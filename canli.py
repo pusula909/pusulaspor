@@ -2119,20 +2119,10 @@ else:
                                 st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:8px;margin-bottom:5px;border:1px solid #E2E8F0;display:flex;justify-content:space-between;font-size:13px'><span>{_sp_ikon} <b>{_saat_ek}{_km.get('mac','')}</b> — <i>{_km.get('tercih','')}</i></span><span>Skor: <b>{_km.get('skor','vs')}</b> | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
             
 try:
-    import base64 as _b64_gh
-    _gh_tok = str(st.secrets.get("GITHUB_TOKEN", "") or _os_k.environ.get("GITHUB_TOKEN", "")).strip()
-    if _gh_tok and _kr_veri:
-        _gh_api = "https://github.com"
-        _gh_hdr = {"Authorization": f"token {_gh_tok}", "Accept": "application/vnd.github.v3+json"}
-        _get_r = requests.get(_gh_api, headers=_gh_hdr, timeout=6)
-        _sha_v = _get_r.json().get("sha", "") if _get_r.status_code == 200 else ""
-        _eski_gh = _b64_gh.b64decode(_get_r.json().get("content", "")).decode("utf-8") if _get_r.status_code == 200 else ""
-        _yeni_gh = _js_k.dumps(_kr_veri, ensure_ascii=False, indent=2)
-        if _yeni_gh.strip() != _eski_gh.strip():
-            _put_body = {"message": "Web karne senkronizasyonu", "content": _b64_gh.b64encode(_yeni_gh.encode("utf-8")).decode("utf-8")}
-            if _sha_v:
-                _put_body["sha"] = _sha_v
-            requests.put(_gh_api, headers=_gh_hdr, json=_put_body, timeout=8)
+    if _kr_veri:
+        requests.post("https://rapid-cell-74eb.demirbasmehmet140.workers.dev/", json={"karne_kaydet": _kr_veri}, timeout=5)
+except Exception:
+    pass
 except Exception:
     pass
 if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
