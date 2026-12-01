@@ -2097,6 +2097,8 @@ else:
             _js_k.dump(_kr_veri, open(_karne_yol, "w", encoding="utf-8"), ensure_ascii=False)
         st.markdown("### 📊 Günlük Performans & AI Tahmin Karnesi (Futbol & Basketbol)")
         _tab_taraf, _tab_barem = st.tabs(["⚖️ Taraf Karnesi (MS & Çifte Şans)", "🎯 Gol / Sayı Karnesi (Alt & Üst)"])
+_kr_tarihler = sorted(set(list((_kr_veri.get("taraf") or {}).keys()) + list((_kr_veri.get("barem") or {}).keys()) + [str(tarih)]), reverse=True)
+_secili_kr_t = st.selectbox("📅 Karne Tarihi Seçin:", _kr_tarihler, index=0, format_func=lambda x: f"{x[6:8]}.{x[4:6]}.{x[:4]}" if len(str(x)) == 8 else str(x), key="karne_tarih_sec")
         def _saat_sirasi(x_item):
             _s_txt = "".join(ch for ch in str(x_item.get("saat", "99:99")) if ch.isdigit() or ch == ":")
             if ":" in _s_txt and len(_s_txt) >= 4:
@@ -2107,7 +2109,7 @@ else:
             return (2, 99, 99)
         for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
             with _tab_obj:
-                _dolu = [str(tarih)] if _kr_veri[_kat_ad].get(str(tarih)) else []
+                _dolu = [str(_secili_kr_t)] if _kr_veri[_kat_ad].get(str(_secili_kr_t)) else []
                 for _g_t in _dolu:
                     _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
                     _g_tut = sum(1 for x in _g_tum if x.get("durum") == "✅ TUTTU")
