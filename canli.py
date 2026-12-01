@@ -2082,7 +2082,7 @@ for _m in maclar:
                 _eski["durum"] = f"⏳ Canlı ({_sk_m})"
                 _deg = True
 _bekleyen_var = any(v.get("durum") not in ("✅ TUTTU", "❌ YATTI") for _k_x in ("taraf", "barem") for _g_x in list((_kr_veri.get(_k_x) or {}).values())[-2:] for v in _g_x.values())
-        if _bekleyen_var and (time.time() - st.session_state.get("_son_sonuc_t", 0)) > 45:
+if _bekleyen_var and (time.time() - st.session_state.get("_son_sonuc_t", 0)) > 45:
             st.session_state["_son_sonuc_t"] = time.time()
             try:
                 _dun_s = (datetime.now(timezone(timedelta(hours=3))) - timedelta(days=1)).strftime("%Y%m%d")
