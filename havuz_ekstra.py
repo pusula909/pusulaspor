@@ -32,7 +32,7 @@ def _espn_takim_gercek_ortalamalari():
     sozluk = dict()
     yollar = (
         "soccer/uefa.europa", "soccer/uefa.champions", "soccer/uefa.europa.conf",
-        "soccer/tur.1", "soccer/eng.1", "soccer/esp.1", "soccer/ita.1", "soccer/ger.1", "soccer/fra.1",
+        "soccer/tur.1", "soccer/eng.1", "soccer/esp.1", "soccer/ita.1", "soccer/ger.1", "soccer/fra.1","soccer/ger.dfb_pokal", "soccer/esp.copa_del_rey", "soccer/ita.coppa_italia", "soccer/ned.cup", "soccer/eng.fa", "soccer/eng.league_cup", "soccer/fra.coupe_de_france", "soccer/por.taca.portugal", "soccer/bel.cup", "soccer/tur.cup",
         "basketball/nba"
     )
     hdr = {"User-Agent": "Mozilla/5.0"}
