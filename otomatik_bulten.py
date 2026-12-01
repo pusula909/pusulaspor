@@ -687,6 +687,61 @@ def karne_otomatik_guncelle():
             pass
     except Exception:
         pass
+def rotasyon_ve_ilk11_uyarisi():
+    try:
+        kv = json.load(open("gunluk_performans_karne_v2.json", "r", encoding="utf-8")) if os.path.exists("gunluk_performans_karne_v2.json") else {}
+        simdi_tr = datetime.now(timezone(timedelta(hours=3)))
+        bugun_s = simdi_tr.strftime("%Y%m%d")
+        hedefler = {}
+        for kat in ("taraf", "barem"):
+            for m_ad, kayit in ((kv.get(kat) or {}).get(bugun_s) or {}).items():
+                if kayit.get("durum") == "⏳ Bekliyor" and ":" in str(kayit.get("saat", "")):
+                    hedefler[m_ad] = kayit
+        if not hedefler:
+            return
+        uyarilan = kv.setdefault("_rotasyon_uyarildi", {})
+        deg = False
+        for _ad, yol in TUM_LIGLER.items():
+            try:
+                r = requests.get(f"https://espn.com{yol}/scoreboard", params={"dates": bugun_s}, timeout=4).json()
+                for ev in r.get("events", []):
+                    cmp = (ev.get("competitions") or [{}])[0]
+                    tks = cmp.get("competitors") or []
+                    if len(tks) < 2:
+                        continue
+                    ev_t = next((t for t in tks if t.get("homeAway") == "home"), tks[0])
+                    dp_t = next((t for t in tks if t.get("homeAway") == "away"), tks[1])
+                    m_ad = f"{(ev_t.get('team') or {}).get('displayName','')} vs {(dp_t.get('team') or {}).get('displayName','')}"
+                    if m_ad not in hedefler or f"{bugun_s}_{m_ad}" in uyarilan:
+                        continue
+                    mac_dt = datetime.fromisoformat(str(ev.get("date", "")).replace("Z", "+00:00")) + timedelta(hours=3)
+                    kalan_dk = int((mac_dt - simdi_tr).total_seconds() // 60)
+                    if 10 <= kalan_dk <= 65:
+                        sm = requests.get(f"https://espn.com{yol}/summary", params={"event": ev.get("id")}, timeout=4).json()
+                        inj = sm.get("injuries") or []
+                        ev_eks = len((inj[0].get("injuries") or [])) if len(inj) > 0 else 0
+                        dp_eks = len((inj[1].get("injuries") or [])) if len(inj) > 1 else 0
+                        rost = sm.get("rosters") or []
+                        kadro_hazir = any(len(x.get("roster") or []) >= 11 for x in rost)
+                        if (ev_eks + dp_eks) >= 3 or kadro_hazir:
+                            t_not = ((kv.get("taraf") or {}).get(bugun_s) or {}).get(m_ad, {}).get("tercih", "-")
+                            b_not = ((kv.get("barem") or {}).get(bugun_s) or {}).get(m_ad, {}).get("tercih", "-")
+                            msj = (
+                                f"⚠️ *MAÇ ÖNCESİ KADRO & ROTASYON UYARISI ({kalan_dk} Dk Kala)*\n\n"
+                                f"⚽ *Maç:* {m_ad}\n"
+                                f"🩺 *Eksik / Sakat Oyuncu:* Ev {ev_eks} - Dep {dp_eks}\n"
+                                f"📋 *Resmi İlk 11:* {'Yayınlandı ✅' if kadro_hazir else 'Henüz Bekleniyor'}\n"
+                                f"🎯 *Kayıtlı Tercih:* {t_not} | {b_not}"
+                            )
+                            requests.post(f"https://telegram.org{TG_TOKEN}/sendMessage", json={"chat_id": TG_CHAT_ID, "text": msj, "parse_mode": "Markdown"}, timeout=5)
+                            uyarilan[f"{bugun_s}_{m_ad}"] = simdi_tr.strftime("%H:%M")
+                            deg = True
+            except Exception:
+                pass
+        if deg:
+            json.dump(kv, open("gunluk_performans_karne_v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    except Exception:
+        pass
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "sonuc":
         sonuc_raporu_kontrol_et()
@@ -695,6 +750,7 @@ if __name__ == "__main__":
         kuponlari_kontrol_et()
         otonom_gunluk_tahmin_ve_komut_motoru()
         karne_otomatik_guncelle()
+        rotasyon_ve_ilk11_uyarisi()
     else:
         bulten_olustur_ve_gonder()
         canli_radar_tara()
