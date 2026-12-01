@@ -2000,7 +2000,7 @@ else:
     _ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...").strip().lower()
     if _ara_q:
         maclar = [m for m in maclar if _ara_q in f"{m.get('Maç','')} {m.get('Lig','')} {m.get('🎯 Tercih','')} {m.get('📊 Değer & Barem','')}".lower()]
-    _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {spor} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v1.0 · Eşik %{esik}</div></div>"]
+    _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {spor} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v1.0 
     for m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Çeyrek","")) else (2 if "Bitti" in str(x.get("Dakika / Çeyrek","")) or "MS (" in str(x.get("Dakika / Çeyrek","")) else 1), str(x.get("Dakika / Çeyrek","")))):
         _dk = str(m.get("Dakika / Çeyrek", ""))
         _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
