@@ -1999,24 +1999,22 @@ if not maclar:
 else:
     _ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...").strip().lower()
     if _ara_q:
-        maclar = [m for m in maclar if _ara_q in f"{m.get('Maç','')} {m.get('Lig','')} {m.get('🎯 Tercih','')} {m.get('🎯 Değer & Barem','')}".lower()]   
-        _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum', 1.0)} · Eşik %{_sv_bilgi.get('esik', 62)}</div></div>"]
-    
-        for _m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Ceyrek","")) else (2 if ("Bitti" in str(x.get("Dakika / Ceyrek","")) or "MS (" in str(x.get("Dakika / Ceyrek",""))) else 1), ("1" + str(x.get("Dakika / Ceyrek",""))) if str(x.get("Dakika / Ceyrek","")).strip()[:2] in ("00","01","02","03","04","05","06","07","08","09","10","11") else ("0" + str(x.get("Dakika / Ceyrek",""))))):
-            _dk = str(_m.get("Dakika / Ceyrek", ""))
-            _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
-            _kr = str(next((v for k, v in _m.items() if "Karar" in k), ""))
-            _cls = "b-green" if "DEĞERLİ" in _kr else ("b-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr) else ("b-amber" if ("ASKIDA" in _kr or "FAVORİ" in _kr) else "b-gray"))
-            _trc_s = str(next((v for k, v in _m.items() if "Tercih" in k), "-"))
-            _orn_s = str(next((v for k, v in _m.items() if "Oran" in k or "İhtimal" in k), "-"))
-            _d_parca = str(next((v for k, v in _m.items() if "Barem" in k), "")).replace("⚡ Canlı Akış | ", "").split(" · ")
-            _ust_d = _d_parca[0]
-            _alt_d = " · ".join(_d_parca[1:]) if len(_d_parca) > 1 else ""
-            _sag_html = f"<div style='font-weight:700;color:#0F172A;font-size:12.5px'>{_ust_d}</div>" + (f"<div style='font-size:11px;color:#64748B;margin-top:2px'>{_alt_d}</div>" if _alt_d else "")
-
-            _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_trc_s}</div><div class='p-oran'>{_orn_s}</div><div class='p-detay'>{_sag_html}</div></div>")
-            _kart_html.append("</div>")
-        st.markdown("".join(_kart_html), unsafe_allow_html=True)
+        maclar = [m for m in maclar if _ara_q in f"{m.get('Maç','')} {m.get('Lig','')} {m.get('🎯 Tercih','')} {m.get('📊 Değer & Barem','')}".lower()]
+    _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v1.0 · Eşik %{esik}</div></div>"]
+    for m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Çeyrek","")) else (2 if "Bitti" in str(x.get("Dakika / Çeyrek","")) or "MS (" in str(x.get("Dakika / Çeyrek","")) else 1), str(x.get("Dakika / Çeyrek","")))):
+        _dk = str(m.get("Dakika / Çeyrek", ""))
+        _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
+        _kr = str(next((v for k, v in m.items() if "Karar" in k), ""))
+        _cls = "b-green" if "DEĞERLİ" in _kr else ("b-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr) else ("b-amber" if ("ASKIDA" in _kr or "FAVORİ" in _kr) else "b-gray"))
+        _trc_s = str(next((v for k, v in m.items() if "Tercih" in k), "-"))
+        _orn_s = str(next((v for k, v in m.items() if "Oran" in k or "İhtimal" in k), "-"))
+        _d_parca = str(next((v for k, v in m.items() if "Barem" in k), "")).replace("⚡ Canlı Akış | ", "").split(" · ")
+        _ust_d = _d_parca[0]
+        _alt_d = " · ".join(_d_parca[1:]) if len(_d_parca) > 1 else ""
+        _sag_html = f"<div style='font-weight:700;color:#0f172a;font-size:12.5px'>{_ust_d}</div>" + (f"<div style='font-size:11px;color:#64748b;margin-top:2px'>{_alt_d}</div>" if _alt_d else "")
+        _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{m.get('Maç','')}</div><div class='p-skor'>{m.get('Canlı Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_trc_s}</div><div class='p-oran'>{_orn_s}</div><div>{_sag_html}</div></div>")
+    _kart_html.append("</div>")
+    st.markdown("".join(_kart_html), unsafe_allow_html=True)
         import os as _os_k, json as _js_k
         _karne_yol = "gunluk_performans_karne_v2.json"
         _kr_veri = _js_k.load(open(_karne_yol, "r", encoding="utf-8")) if _os_k.path.exists(_karne_yol) else {"taraf": {}, "barem": {}}
