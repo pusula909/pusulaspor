@@ -2118,36 +2118,23 @@ else:
                                 _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
                                 st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:8px;margin-bottom:5px;border:1px solid #E2E8F0;display:flex;justify-content:space-between;font-size:13px'><span>{_sp_ikon} <b>{_saat_ek}{_km.get('mac','')}</b> — <i>{_km.get('tercih','')}</i></span><span>Skor: <b>{_km.get('skor','vs')}</b> | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
             
-        if tg_token and tg_chat_id:
-            try:
-                import os as _os_t2
-                _off_f = "tg_offset.txt"
-                _son_id = int(open(_off_f).read().strip()) if _os_t2.path.exists(_off_f) else 0
-                _tg_url = "https://" + "api." + "telegram.org" + "/bot" + tg_token.strip() + "/getUpdates"
-                _u_r = requests.get(_tg_url, params={"offset": _son_id + 1} if _son_id else {}, timeout=5).json()
-                _res_u = _u_r.get("result", [])
-                if _res_u:
-                    _max_id = max(int(x.get("update_id", 0)) for x in _res_u)
-                    open(_off_f, "w").write(str(_max_id))
-                    requests.get(_tg_url, params={"offset": _max_id + 1}, timeout=3)
-                    for _u in _res_u:
-                        _m_t = _u.get("message") or {}
-                        if (time.time() - int(_m_t.get("date", 0))) > 60:
-                            continue
-                        if str((_m_t.get("chat") or {}).get("id", "")) != str(tg_chat_id).strip():
-                            continue
-                        _kmt = str(_m_t.get("text") or "").strip().upper().replace("/", "")
-                        if _kmt in ("MS", "TARAF", "ALT ÜST", "ALTUST", "ALT", "ÜST", "KARNE", "DURUM"):
-                            _hedef_kat = "barem" if _kmt in ("ALT ÜST", "ALTUST", "ALT", "ÜST") else "taraf"
-                            _baslik = "🎯 GÜNÜN ALT / ÜST KARNESİ" if _hedef_kat == "barem" else "⚖️ GÜNÜN TARAF (MS) KARNESİ"
-                            _lst = list((_kr_veri.get(_hedef_kat) or {}).get(_t_str, {}).values())
-                            _sat = [f"{_baslik} ({_t_str})\n"]
-                            for _x in _lst:
-                                _st_s = f"⏰ {_x.get('saat')} | " if _x.get('saat') else ""
-                                _sat.append(f"• {_st_s}[{_x.get('spor','')}] {_x.get('mac','')} -> {_x.get('tercih','')} ({_x.get('skor','vs')} · {_x.get('durum','')})")
-                            telegram_mesaj_gonder(tg_token, tg_chat_id, ("\n".join(_sat) if len(_sat) > 1 else "Kayıtlı tahmin yok.")[:4000])
-            except Exception:
-                pass
+try:
+    import base64 as _b64_gh
+    _gh_tok = str(st.secrets.get("GITHUB_TOKEN", "") or _os_k.environ.get("GITHUB_TOKEN", "")).strip()
+    if _gh_tok and _kr_veri:
+        _gh_api = "https://github.com"
+        _gh_hdr = {"Authorization": f"token {_gh_tok}", "Accept": "application/vnd.github.v3+json"}
+        _get_r = requests.get(_gh_api, headers=_gh_hdr, timeout=6)
+        _sha_v = _get_r.json().get("sha", "") if _get_r.status_code == 200 else ""
+        _eski_gh = _b64_gh.b64decode(_get_r.json().get("content", "")).decode("utf-8") if _get_r.status_code == 200 else ""
+        _yeni_gh = _js_k.dumps(_kr_veri, ensure_ascii=False, indent=2)
+        if _yeni_gh.strip() != _eski_gh.strip():
+            _put_body = {"message": "Web karne senkronizasyonu", "content": _b64_gh.b64encode(_yeni_gh.encode("utf-8")).decode("utf-8")}
+            if _sha_v:
+                _put_body["sha"] = _sha_v
+            requests.put(_gh_api, headers=_gh_hdr, json=_put_body, timeout=8)
+except Exception:
+    pass
         if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
             import time as _t_auto
             st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
