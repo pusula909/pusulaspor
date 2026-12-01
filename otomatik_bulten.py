@@ -301,7 +301,7 @@ def bulten_olustur_ve_gonder():
             )
         mesaj = "\n".join(satirlar)
 
-    telegram_gonder(mesaj)
+    # telegram_gonder(mesaj)
 
 def sonuc_raporu_kontrol_et():
     if not os.path.exists("son_bulten.json"):
