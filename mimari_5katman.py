@@ -225,7 +225,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             lam_dep = max(0.40, min(2.4, 1.00 + (dep_guc - ev_guc) * 1.10))
             veri_kaynagi = "Poisson · Form Modeli"
         else:
-            return {"karar": "⚠️ VERİ EKSİK (Alt Lig)", "tercih": "PAS GEÇ (Veri Yok)", "guven": 0, "oran_bilgi": "Veri Eksik", "ev": 0.0, "barem": "Veri Eksik", "kaynak": "Eksik Veri Koruması"}
+            return {"karar": "⚠️ VERİ EKSİK (Alt Lig)", "ozet_satir": "⚠️ Veri Eksik (Alt Lig)", "tercih": "PAS GEÇ (Veri Eksik)", "guven": 0, "oran_bilgi": "Veri Eksik", "ev": 0.0, "barem": "Veri Eksik", "kaynak": "Eksik Veri Koruması"}
         _baski_etiket = ""
         _sb = _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str)
         if _sb:
