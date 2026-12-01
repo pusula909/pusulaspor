@@ -105,12 +105,12 @@ def _espn_takim_hucum_savunma(tarih_str):
                 st_map = {str(s.get("name") or ""): float(s.get("value") or 0) for s in (ent.get("stats") or list()) if s.get("value") is not None}
                 gp = st_map.get("gamesPlayed", 0.0)
                 if "avgPointsFor" in st_map and "avgPointsAgainst" in st_map and st_map["avgPointsFor"] > 0:
-                    veri[t_ad] = (round(st_map["avgPointsFor"], 2), round(st_map["avgPointsAgainst"], 2), max(2, int(gp)))
+                    veri[t_ad] = (round(st_map["avgPointsFor"], 2), round(st_map["avgPointsAgainst"], 2), (2 if ".2" in y else 1))
                 else:
                     att = st_map.get("pointsFor", st_map.get("goalsFor", 0.0))
                     yed = st_map.get("pointsAgainst", st_map.get("goalsAgainst", 0.0))
                     if t_ad and gp >= 2 and (att > 0 or yed > 0):
-                        veri[t_ad] = (round(att / gp, 2), round(yed / gp, 2), int(gp))
+                        veri[t_ad] = (round(att / gp, 2), round(yed / gp, 2), (2 if ".2" in y else 1))
     return veri
 def _kayit_orani(kayit_str):
     parcalar = tuple(int(x) for x in str(kayit_str or "").split("-") if x.isdigit())
@@ -215,11 +215,13 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     if spor == "Futbol":
         lig_ort_gol = 1.35
         if ev_st and dep_st:
-            ev_att, ev_yed, _ = ev_st
-            dep_att, dep_yed, _ = dep_st
-            lam_ev = max(0.35, min(3.4, ((ev_att / lig_ort_gol) * (dep_yed / lig_ort_gol) * lig_ort_gol) * 1.08))
-            lam_dep = max(0.30, min(3.1, ((dep_att / lig_ort_gol) * (ev_yed / lig_ort_gol) * lig_ort_gol) * 0.94))
-            veri_kaynagi = "Poisson · Cift Takim Lig Verisi"
+            ev_att, ev_yed, ev_lvl = ev_st
+            dep_att, dep_yed, dep_lvl = dep_st
+            _lvl_ev = 1.28 if ev_lvl < dep_lvl else (0.78 if ev_lvl > dep_lvl else 1.0)
+            _lvl_dp = 1.28 if dep_lvl < ev_lvl else (0.78 if dep_lvl > ev_lvl else 1.0)
+            lam_ev = max(0.35, min(3.5, ((ev_att / lig_ort_gol) * (dep_yed / lig_ort_gol) * lig_ort_gol) * 1.08 * _lvl_ev))
+            lam_dep = max(0.30, min(3.1, ((dep_att / lig_ort_gol) * (ev_yed / lig_ort_gol) * lig_ort_gol) * 0.94 * _lvl_dp))
+            veri_kaynagi = "Poisson · Cift Takim Lig + Kademe Verisi"
         elif ev_rec and dep_rec and (ev_rec != dep_rec):
             lam_ev = max(0.45, min(2.6, 1.05 + (ev_guc - dep_guc) * 1.15 + 0.15))
             lam_dep = max(0.40, min(2.4, 1.00 + (dep_guc - ev_guc) * 1.10))
