@@ -641,11 +641,11 @@ def karne_otomatik_guncelle():
             return
         kv = json.load(open("gunluk_performans_karne_v2.json", "r", encoding="utf-8"))
         tr_now = datetime.now(timezone(timedelta(hours=3)))
-        tarihler = [(tr_now - timedelta(days=1)).strftime("%Y%m%d"), tr_now.strftime("%Y%m%d")]
+        tarihler = [(tr_now - timedelta(days=i)).strftime("%Y%m%d") for i in range(7)]
         if not any(v.get("durum") not in ("✅ TUTTU", "❌ YATTI") for k in ("taraf", "barem") for dt in tarihler for v in (kv.get(k) or {}).get(dt, {}).values()):
             return
         sonuc_harita = {}
-        for sp, lgs in [("soccer", ["eng.1","esp.1","ita.1","ger.1","fra.1","tur.1","ned.1","por.1","bel.1","uefa.champions","uefa.europa"]), ("basketball", ["nba","euroleague","tur.1"])]:
+        for sp, lgs in [("soccer", ["eng.1","esp.1","ita.1","ger.1","fra.1","tur.1","ned.1","por.1","bel.1","uefa.champions","uefa.europa","ger.dfb_pokal","esp.copa_del_rey","ita.coppa_italia","ned.cup","eng.fa","eng.league_cup","fra.coupe_de_france","por.taca.portugal","bel.cup","tur.cup"]), ("basketball", ["nba","euroleague","eurocup","tur.bsl","esp.acb","ita.lba","ger.bbl","fra.lnb"])]:
             for lg in lgs:
                 for dt in tarihler:
                     try:
