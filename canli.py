@@ -2135,7 +2135,7 @@ try:
             requests.put(_gh_api, headers=_gh_hdr, json=_put_body, timeout=8)
 except Exception:
     pass
-        if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
+if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
             import time as _t_auto
             st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
             _t_auto.sleep(30)
