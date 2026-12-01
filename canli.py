@@ -1972,7 +1972,29 @@ else:
                 maclar = [_m for _m in maclar if "CANLI" in str(_m.get("Dakika / Çeyrek", ""))]
             elif _hizli_f == "🎯 Yüksek Güven (%70+)":
                 maclar = [_m for _m in maclar if _guven_al(_m)]
-        if not maclar:
+if maclar:
+    with st.expander("📋 Tek Tıkla Kupon & Metin Oluşturucu (WhatsApp / Telegram)", expanded=False):
+        _secenekler = {}
+        _varsayilan = []
+        for _idx, _m in enumerate(maclar):
+            _m_ad = str(_m.get("Mac", "") or _m.get("Maç", ""))
+            _m_saat = str(_m.get("Dakika / Çeyrek", "")).replace("⏰", "").strip()
+            _m_tercih = ""
+            _m_detay = ""
+            for _k, _v in _m.items():
+                if "Tercih" in str(_k):
+                    _m_tercih = str(_v)
+                elif "Barem" in str(_k):
+                    _m_detay = str(_v).replace("|", "").strip()
+            _etiket = f"{_m_saat} | {_m_ad} -> {_m_tercih} ({_m_detay})"
+            _secenekler[_etiket] = f"• ⏰ {_m_saat} | {_m_ad}\n   👉 {_m_tercih} | {_m_detay}"
+            if "ÜSTÜN" in " ".join(str(x) for x in _m.values()) or "DEĞERLİ" in " ".join(str(x) for x in _m.values()):
+                _varsayilan.append(_etiket)
+        _secilen_etiketler = st.multiselect("Kupona eklenecek maçları seçin (Üstün maçlar hazır seçilidir):", list(_secenekler.keys()), default=_varsayilan)
+        if _secilen_etiketler:
+            _kupon_metin = "🏆 GÜNÜN SEÇİLİ ANALİZ KUPONU\n\n" + "\n".join(_secenekler[e] for e in _secilen_etiketler)
+            st.code(_kupon_metin, language=None)
+if not maclar:
             st.info(f"📅 Seçili tarihte ({tarih}) aktif/başlamamış yeni maç kalmadı; aşağıda o güne ait Performans Karnesi sonuçları listelenmektedir.")
         _ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...").strip().lower()
         if _ara_q:
