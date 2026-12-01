@@ -2015,7 +2015,7 @@ else:
         _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{m.get('Maç','')}</div><div class='p-skor'>{m.get('Canlı Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_trc_s}</div><div class='p-oran'>{_orn_s}</div><div>{_sag_html}</div></div>")
     _kart_html.append("</div>")
     st.markdown("".join(_kart_html), unsafe_allow_html=True)
-        import os as _os_k, json as _js_k
+import os as _os_k, json as _js_k
         _karne_yol = "gunluk_performans_karne_v2.json"
         _kr_veri = _js_k.load(open(_karne_yol, "r", encoding="utf-8")) if _os_k.path.exists(_karne_yol) else {"taraf": {}, "barem": {}}
         _kr_veri.setdefault("taraf", {})
