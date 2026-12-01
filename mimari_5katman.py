@@ -18,6 +18,23 @@ _LIG_ESLESME = {
     "UEFA Avrupa Ligi": "soccer/uefa.europa",
     "UEFA Konferans Ligi": "soccer/uefa.europa.conf",
     "NBA": "basketball/nba",
+    "Almanya Bundesliga 2": "soccer/ger.2",
+    "Ispanya La Liga 2": "soccer/esp.2",
+    "Italya Serie B": "soccer/ita.2",
+    "Hollanda Eerste Divisie": "soccer/ned.2",
+    "Ingiltere Championship": "soccer/eng.2",
+    "Fransa Ligue 2": "soccer/fra.2",
+    "Turkiye 1. Lig": "soccer/tur.2",
+    "Almanya DFB-Pokal": "soccer/ger.dfb_pokal",
+    "Ispanya Kral Kupasi": "soccer/esp.copa_del_rey",
+    "Italya Kupasi": "soccer/ita.coppa_italia",
+    "Hollanda KNVB Kupasi": "soccer/ned.cup",
+    "Ingiltere FA Cup": "soccer/eng.fa",
+    "Ingiltere Lig Kupasi": "soccer/eng.league_cup",
+    "Fransa Kupasi": "soccer/fra.coupe_de_france",
+    "Portekiz Kupasi": "soccer/por.taca.portugal",
+    "Belcika Kupasi": "soccer/bel.cup",
+    "Turkiye Kupasi": "soccer/tur.cup",
 }
 
 def _poisson_olasilik(lam, k):
