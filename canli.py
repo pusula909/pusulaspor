@@ -2127,7 +2127,7 @@ else:
                                 _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F8FAFC")
                                 _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
                                 st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:8px;margin-bottom:5px;border:1px solid #E2E8F0;display:flex;justify-content:space-between;font-size:13px'><span>{_sp_ikon} <b>{_saat_ek}{_km.get('mac','')}</b> — <i>{_km.get('tercih','')}</i></span><span>Skor: <b>{_km.get('skor','vs')}</b> | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
-_stat_g = {"Futbol":, "Basketbol":, "MS 1/2":, "Çifte Şans (1X/X2)":, "ÜST / ALT":}
+_stat_g = {k: list((0, 0)) for k in ("Futbol", "Basketbol", "MS 1/2", "Çifte Şans (1X/X2)", "ÜST / ALT")}
 for _k_s in ("taraf", "barem"):
     for _dt_s in (_kr_veri.get(_k_s) or {}).values():
         for _it_s in (_dt_s or {}).values():
@@ -2144,7 +2144,7 @@ for _k_s in ("taraf", "barem"):
             _stat_g[_grp_s][1] += 1
 _ozet_parca = [f"{k}: **%{round((v[0]/v[1])*100)}** ({v[0]}/{v[1]})" for k, v in _stat_g.items() if v[1] > 0]
 if _ozet_parca:
-    st.info("🏆 **Genel Performans & En Çok Kazandıran Tercihler:**  " + "  |  ".join(_ozet_parca))            
+    st.info("🏆 **Genel Performans & En Çok Kazandıran Tercihler:**  " + "  |  ".join(_ozet_parca))       
 try:
     if _kr_veri:
         requests.post("https://rapid-cell-74eb.demirbasmehmet140.workers.dev/", json={"karne_kaydet": _kr_veri}, timeout=5)
