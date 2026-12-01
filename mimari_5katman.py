@@ -195,7 +195,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     piyasa_map = _canli_piyasa_oranlari_cek(odds_api_key)
 
     def _norm_tk(s):
-        return str(s or "").upper().replace("Ü", "U").replace("Ö", "O").replace("Ş", "S").replace("Ç", "C").replace("Ğ", "G").replace("İ", "I").replace("MUNICH", "MUNCHEN").replace("COLOGNE", "KOLN").replace("FC ", "").replace("CF ", "").replace("SC ", "").strip()
+        return str(s or "").upper().replace("Ü", "U").replace("Ö", "O").replace("Ş", "S").replace("Ç", "C").replace("Ğ", "G").replace("İ", "I").replace("BAYERN MUNICH", "BAYERN").replace("BAYERN MUNCHEN", "BAYERN").replace("COLOGNE", "KOLN").replace("FC ", "").replace("CF ", "").replace("SC ", "").strip()
     ev_u = _norm_tk(ev_ad)
     dep_u = _norm_tk(dep_ad)
     ev_st = next((v for k, v in takim_stats.items() if ev_u and (ev_u in _norm_tk(k) or _norm_tk(k) in ev_u)), None)
