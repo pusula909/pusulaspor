@@ -2016,73 +2016,73 @@ else:
     _kart_html.append("</div>")
     st.markdown("".join(_kart_html), unsafe_allow_html=True)
 import os as _os_k, json as _js_k
-        _karne_yol = "gunluk_performans_karne_v2.json"
-        _kr_veri = _js_k.load(open(_karne_yol, "r", encoding="utf-8")) if _os_k.path.exists(_karne_yol) else {"taraf": {}, "barem": {}}
-        _kr_veri.setdefault("taraf", {})
-        _kr_veri.setdefault("barem", {})
-        _t_str = str(tarih)
-        _kr_veri["taraf"].setdefault(_t_str, {})
-        _kr_veri["barem"].setdefault(_t_str, {})
-        _deg = False
-        for _k_cln in ("taraf", "barem"):
-         _d29 = (_kr_veri.get(_k_cln) or {}).get("20261129", {})
-         for _m_cln in [k for k, v in _d29.items() if v.get("spor") == "Basketbol" and str(v.get("saat","")).startswith(("02:", "03:", "04:", "05:"))]:
-             del _d29[_m_cln]
-             _deg = True
-        for _m in maclar:
-            _mac_ad = str(_m.get("Maç", ""))
-            _terc = str(next((v for k, v in _m.items() if "Tercih" in k), ""))
-            _brm_raw = str(next((v for k, v in _m.items() if "Barem" in k), "")).split(" · ")
-            _brm = _brm_raw[0].split(" | ")[-1].strip()
-            _dk_m = str(next((v for k, v in _m.items() if "Dakika" in str(k)), ""))
-            _sk_m = str(next((v for k, v in _m.items() if "Skor" in str(k)), "vs"))
-            if not _mac_ad:
-                continue
-            if "CANLI" not in _dk_m and "Bitti" not in _dk_m and "MS (" not in _dk_m:
-                _pas_taraf = ("PAS GEÇ" in _terc.upper() or "PAS GEC" in _terc.upper() or not _terc.strip() or _terc.strip() == "-")
-                if _pas_taraf and _mac_ad in _kr_veri["taraf"][_t_str]:
-                    del _kr_veri["taraf"][_t_str][_mac_ad]
+    _karne_yol = "gunluk_performans_karne_v2.json"
+    _kr_veri = _js_k.load(open(_karne_yol, "r", encoding="utf-8")) if _os_k.path.exists(_karne_yol) else {"taraf": {}, "barem": {}}
+    _kr_veri.setdefault("taraf", {})
+    _kr_veri.setdefault("barem", {})
+    _t_str = str(tarih)
+    _kr_veri["taraf"].setdefault(_t_str, {})
+    _kr_veri["barem"].setdefault(_t_str, {})
+    _deg = False
+    for _k_cln in ("taraf", "barem"):
+     _d29 = (_kr_veri.get(_k_cln) or {}).get("20261129", {})
+     for _m_cln in [k for k, v in _d29.items() if v.get("spor") == "Basketbol" and str(v.get("saat","")).startswith(("02:", "03:", "04:", "05:"))]:
+         del _d29[_m_cln]
+         _deg = True
+    for _m in maclar:
+        _mac_ad = str(_m.get("Maç", ""))
+        _terc = str(next((v for k, v in _m.items() if "Tercih" in k), ""))
+        _brm_raw = str(next((v for k, v in _m.items() if "Barem" in k), "")).split(" · ")
+        _brm = _brm_raw[0].split(" | ")[-1].strip()
+        _dk_m = str(next((v for k, v in _m.items() if "Dakika" in str(k)), ""))
+        _sk_m = str(next((v for k, v in _m.items() if "Skor" in str(k)), "vs"))
+        if not _mac_ad:
+            continue
+        if "CANLI" not in _dk_m and "Bitti" not in _dk_m and "MS (" not in _dk_m:
+            _pas_taraf = ("PAS GEÇ" in _terc.upper() or "PAS GEC" in _terc.upper() or not _terc.strip() or _terc.strip() == "-")
+            if _pas_taraf and _mac_ad in _kr_veri["taraf"][_t_str]:
+                del _kr_veri["taraf"][_t_str][_mac_ad]
+                _deg = True
+            elif not _pas_taraf and _mac_ad not in _kr_veri["taraf"][_t_str] and ":" in _dk_m and str(tarih) >= datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d"):
+                _kr_veri["taraf"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "saat": _dk_m, "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
+                _deg = True
+            _pas_barem = ("PAS" in _brm.upper() or ("UST" not in _brm.upper() and "ÜST" not in _brm.upper() and "ALT" not in _brm.upper()))
+            if _pas_barem and _mac_ad in _kr_veri["barem"][_t_str]:
+                del _kr_veri["barem"][_t_str][_mac_ad]
+                _deg = True
+            elif not _pas_barem and _mac_ad not in _kr_veri["barem"][_t_str] and ":" in _dk_m and str(tarih) >= datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d"):
+                _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "saat": _dk_m, "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
+                _deg = True
+                _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
+                _deg = True
+        for _kat in ("taraf", "barem"):
+            if _mac_ad in _kr_veri[_kat][_t_str]:
+                _eski = _kr_veri[_kat][_t_str][_mac_ad]
+                if _dk_m and "CANLI" not in _dk_m and "Bitti" not in _dk_m and "MS (" not in _dk_m and not _eski.get("saat"):
+                    _eski["saat"] = _dk_m
+                    _eski["spor"] = str(_m.get("Spor", _eski.get("spor", "Spor")))
                     _deg = True
-                elif not _pas_taraf and _mac_ad not in _kr_veri["taraf"][_t_str] and ":" in _dk_m and str(tarih) >= datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d"):
-                    _kr_veri["taraf"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "saat": _dk_m, "mac": _mac_ad, "tercih": _terc, "skor": "vs", "durum": "⏳ Bekliyor"}
+                if _kat == "taraf" and not _eski.get("tercih") and _terc and "PAS" not in _terc.upper():
+                    _eski["tercih"] = _terc
                     _deg = True
-                _pas_barem = ("PAS" in _brm.upper() or ("UST" not in _brm.upper() and "ÜST" not in _brm.upper() and "ALT" not in _brm.upper()))
-                if _pas_barem and _mac_ad in _kr_veri["barem"][_t_str]:
-                    del _kr_veri["barem"][_t_str][_mac_ad]
+                if "CANLI" not in _dk_m and ":" not in _dk_m and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
+                    _p_sk = [int(float(x.strip())) for x in _sk_m.split("-")]
+                    _es, _ds = _p_sk[0], _p_sk[1]
+                    _t_up = _eski.get("tercih", "")
+                    if _kat == "taraf":
+                        _tuttu = (("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("MS X" in _t_up and _es == _ds))
+                    else:
+                        _lim = float(next((x for x in _t_up.replace("(", " ").replace(")", " ").split() if "." in x and x.replace(".", "", 1).isdigit()), 2.5))
+                        _ev_ad_k, _dep_ad_k = [p.strip() for p in _mac_ad.split(" vs ")] if " vs " in _mac_ad else ("", "")
+                        _kontrol_sk = float(_es + _ds)
+                        _tuttu = (_kontrol_sk > _lim) if "UST" in _t_up else (_kontrol_sk < _lim)
+                    _eski["skor"] = _sk_m
+                    _eski["durum"] = "✅ TUTTU" if _tuttu else "❌ YATTI"
                     _deg = True
-                elif not _pas_barem and _mac_ad not in _kr_veri["barem"][_t_str] and ":" in _dk_m and str(tarih) >= datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d"):
-                    _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "saat": _dk_m, "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
+                elif "CANLI" in _dk_m and "-" in _sk_m:
+                    _eski["skor"] = _sk_m
+                    _eski["durum"] = f"📡 Canlı ({_sk_m})"
                     _deg = True
-                    _kr_veri["barem"][_t_str][_mac_ad] = {"spor": str(_m.get("Spor", "Spor")), "mac": _mac_ad, "tercih": _brm, "skor": "vs", "durum": "⏳ Bekliyor"}
-                    _deg = True
-            for _kat in ("taraf", "barem"):
-                if _mac_ad in _kr_veri[_kat][_t_str]:
-                    _eski = _kr_veri[_kat][_t_str][_mac_ad]
-                    if _dk_m and "CANLI" not in _dk_m and "Bitti" not in _dk_m and "MS (" not in _dk_m and not _eski.get("saat"):
-                        _eski["saat"] = _dk_m
-                        _eski["spor"] = str(_m.get("Spor", _eski.get("spor", "Spor")))
-                        _deg = True
-                    if _kat == "taraf" and not _eski.get("tercih") and _terc and "PAS" not in _terc.upper():
-                        _eski["tercih"] = _terc
-                        _deg = True
-                    if "CANLI" not in _dk_m and ":" not in _dk_m and "-" in _sk_m and _eski.get("durum") not in ("✅ TUTTU", "❌ YATTI"):
-                        _p_sk = [int(float(x.strip())) for x in _sk_m.split("-")]
-                        _es, _ds = _p_sk[0], _p_sk[1]
-                        _t_up = _eski.get("tercih", "")
-                        if _kat == "taraf":
-                            _tuttu = (("1X" in _t_up and _es >= _ds) or ("X2" in _t_up and _ds >= _es) or ("MS 1" in _t_up and _es > _ds) or ("MS 2" in _t_up and _ds > _es) or ("MS X" in _t_up and _es == _ds))
-                        else:
-                            _lim = float(next((x for x in _t_up.replace("(", " ").replace(")", " ").split() if "." in x and x.replace(".", "", 1).isdigit()), 2.5))
-                            _ev_ad_k, _dep_ad_k = [p.strip() for p in _mac_ad.split(" vs ")] if " vs " in _mac_ad else ("", "")
-                            _kontrol_sk = float(_es + _ds)
-                            _tuttu = (_kontrol_sk > _lim) if "UST" in _t_up else (_kontrol_sk < _lim)
-                        _eski["skor"] = _sk_m
-                        _eski["durum"] = "✅ TUTTU" if _tuttu else "❌ YATTI"
-                        _deg = True
-                    elif "CANLI" in _dk_m and "-" in _sk_m:
-                        _eski["skor"] = _sk_m
-                        _eski["durum"] = f"📡 Canlı ({_sk_m})"
-                        _deg = True
         _bekleyen_var = any(v.get("durum") not in ("✅ TUTTU", "❌ YATTI") for _k_x in ("taraf", "barem") for _g_x in list((_kr_veri.get(_k_x) or {}).values())[-2:] for v in _g_x.values())
         if _bekleyen_var and (time.time() - st.session_state.get("_son_sonuc_t", 0)) > 45:
             st.session_state["_son_sonuc_t"] = time.time()
