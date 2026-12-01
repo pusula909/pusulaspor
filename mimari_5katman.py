@@ -194,11 +194,13 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     takim_stats = _espn_takim_hucum_savunma(tarih_str)
     piyasa_map = _canli_piyasa_oranlari_cek(odds_api_key)
 
-    ev_u = str(ev_ad).upper()
-    dep_u = str(dep_ad).upper()
-    ev_st = next((v for k, v in takim_stats.items() if ev_u and (ev_u in k or k in ev_u)), None)
-    dep_st = next((v for k, v in takim_stats.items() if dep_u and (dep_u in k or k in dep_u)), None)
-    piyasa = next((v for (pe, pd), v in piyasa_map.items() if (ev_u in pe or pe in ev_u) and (dep_u in pd or pd in dep_u)), dict())
+    def _norm_tk(s):
+        return str(s or "").upper().replace("Ü", "U").replace("Ö", "O").replace("Ş", "S").replace("Ç", "C").replace("Ğ", "G").replace("İ", "I").replace("MUNICH", "MUNCHEN").replace("COLOGNE", "KOLN").replace("FC ", "").replace("CF ", "").replace("SC ", "").strip()
+    ev_u = _norm_tk(ev_ad)
+    dep_u = _norm_tk(dep_ad)
+    ev_st = next((v for k, v in takim_stats.items() if ev_u and (ev_u in _norm_tk(k) or _norm_tk(k) in ev_u)), None)
+    dep_st = next((v for k, v in takim_stats.items() if dep_u and (dep_u in _norm_tk(k) or _norm_tk(k) in dep_u)), None)
+    piyasa = next((v for (pe, pd), v in piyasa_map.items() if (ev_u in _norm_tk(pe) or _norm_tk(pe) in ev_u) and (dep_u in _norm_tk(pd) or _norm_tk(pd) in dep_u)), {})
     _sb = _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str)
     if _sb:
         if not piyasa.get("ms1") and _sb.get("gercek_ms1", 0) > 1.01:
@@ -209,19 +211,21 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             piyasa["barem"] = _sb["gercek_barem"]
     ev_guc = _kayit_orani(ev_rec)
     dep_guc = _kayit_orani(dep_rec)
-    barem_tercih = "Barem Pas Gec"
+    ana_tercih, barem_tercih = "PAS GEC", "Barem Pas Gec"
     if spor == "Futbol":
         lig_ort_gol = 1.35
         if ev_st and dep_st:
             ev_att, ev_yed, _ = ev_st
             dep_att, dep_yed, _ = dep_st
-            lam_ev = max(0.35, min(3.4, ((ev_att / lig_ort_gol) * (dep_yed / lig_ort_gol) * lig_ort_gol) * 1.06))
+            lam_ev = max(0.35, min(3.4, ((ev_att / lig_ort_gol) * (dep_yed / lig_ort_gol) * lig_ort_gol) * 1.08))
             lam_dep = max(0.30, min(3.1, ((dep_att / lig_ort_gol) * (ev_yed / lig_ort_gol) * lig_ort_gol) * 0.94))
-            veri_kaynagi = "Poisson + Son 6 Mac Gol"
-        else:
+            veri_kaynagi = "Poisson · Cift Takim Lig Verisi"
+        elif ev_rec and dep_rec and (ev_rec != dep_rec):
             lam_ev = max(0.45, min(2.6, 1.05 + (ev_guc - dep_guc) * 1.15 + 0.15))
             lam_dep = max(0.40, min(2.4, 1.00 + (dep_guc - ev_guc) * 1.10))
-            veri_kaynagi = "Poisson + Form Modeli"
+            veri_kaynagi = "Poisson · Form Modeli"
+        else:
+            return {"karar": "⚠️ VERİ EKSİK (Alt Lig)", "tercih": "PAS GEÇ (Veri Yok)", "guven": 0, "oran_bilgi": "Veri Eksik", "ev": 0.0, "barem": "Veri Eksik", "kaynak": "Eksik Veri Koruması"}
         _baski_etiket = ""
         _sb = _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str)
         if _sb:
