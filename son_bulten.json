@@ -1,18 +1,34 @@
 [
   {
-    "id": "401910066",
+    "id": "401910072",
     "yol": "basketball/nba",
-    "tarih": "20261130",
-    "tarih_guzel": "30.11.2026",
+    "tarih": "20261201",
+    "tarih_guzel": "01.12.2026",
     "lig": "NBA",
-    "ev": "Milwaukee Bucks",
-    "dep": "San Antonio Spurs",
-    "mac": "Milwaukee Bucks - San Antonio Spurs",
-    "saat": "11/30 - 8:00 PM EST",
-    "tahmin": "San Antonio Spurs Kazanir (MS 2)",
+    "ev": "Houston Rockets",
+    "dep": "Toronto Raptors",
+    "mac": "Houston Rockets - Toronto Raptors",
+    "saat": "12/1 - 8:30 PM EST",
+    "tahmin": "Houston Rockets Kazanir (MS 1)",
+    "guven": 64,
+    "deger": "Deger: 6.8/10",
+    "eksikler": [],
+    "piyasa": "Piyasa: HOU -5.5 | Barem: 217.5"
+  },
+  {
+    "id": "401910073",
+    "yol": "basketball/nba",
+    "tarih": "20261201",
+    "tarih_guzel": "01.12.2026",
+    "lig": "NBA",
+    "ev": "Phoenix Suns",
+    "dep": "LA Clippers",
+    "mac": "Phoenix Suns - LA Clippers",
+    "saat": "12/1 - 9:00 PM EST",
+    "tahmin": "Phoenix Suns Kazanir (MS 1)",
     "guven": 62,
     "deger": "Deger: 6.8/10",
     "eksikler": [],
-    "piyasa": "Piyasa: SA -12.5 | Barem: 223.5"
+    "piyasa": "Piyasa: PHX -6.5 | Barem: 221.5"
   }
 ]
