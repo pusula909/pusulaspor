@@ -2123,8 +2123,6 @@ try:
         requests.post("https://rapid-cell-74eb.demirbasmehmet140.workers.dev/", json={"karne_kaydet": _kr_veri}, timeout=5)
 except Exception:
     pass
-except Exception:
-    pass
 if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
             import time as _t_auto
             st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
