@@ -2052,12 +2052,12 @@ else:
         if _bekleyen_var and (time.time() - st.session_state.get("_son_sonuc_t", 0)) > 45:
             st.session_state["_son_sonuc_t"] = time.time()
             try:
-                _dun_s = (datetime.now(timezone(timedelta(hours=3))) - timedelta(days=1)).strftime("%Y%m%d")
-                _bugun_gercek = datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d")
+                _simdi_tr = datetime.now(timezone(timedelta(hours=3)))
+                _son_gunler = [(_simdi_tr - timedelta(days=i)).strftime("%Y%m%d") for i in range(7)]
                 _sonuc_harita = {}
                 for _sp_u, _lgs_u in [("soccer", ["eng.1","esp.1","ita.1","ger.1","fra.1","tur.1","ned.1","por.1","bel.1","uefa.champions","uefa.europa","ger.dfb_pokal","esp.copa_del_rey","ita.coppa_italia","ned.cup","eng.fa","eng.league_cup","fra.coupe_de_france","por.taca.portugal","bel.cup","tur.cup"]), ("basketball", ["nba","euroleague","eurocup","tur.bsl","esp.acb","ita.lba","ger.bbl","fra.lnb"])]:
                     for _lg_u in _lgs_u:
-                        for _dt_u in (_dun_s, _bugun_gercek):
+                        for _dt_u in _son_gunler:
                             try:
                                 _ru = requests.get(f"https://espn.com{_sp_u}/{_lg_u}/scoreboard", params={"dates": _dt_u}, timeout=4).json()
                                 for _evu in _ru.get("events", []):
@@ -2072,7 +2072,7 @@ else:
                             except Exception:
                                 pass
                 for _k_x in ("taraf", "barem"):
-                    for _dt_k in (_dun_s, _bugun_gercek):
+                    for _dt_k in _son_gunler:
                         for _m_ad, _kayit in ((_kr_veri.get(_k_x) or {}).get(_dt_k) or {}).items():
                             if _kayit.get("durum") in ("✅ TUTTU", "❌ YATTI"):
                                 continue
