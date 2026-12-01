@@ -2096,24 +2096,24 @@ else:
                 _kr_veri[_kat] = dict(list(_kr_veri[_kat].items())[-14:])
             _js_k.dump(_kr_veri, open(_karne_yol, "w", encoding="utf-8"), ensure_ascii=False)
         st.markdown("### 📊 Günlük Performans & AI Tahmin Karnesi (Futbol & Basketbol)")
-        _tab_taraf, _tab_barem = st.tabs(["⚖️ Taraf Karnesi (MS & Çifte Şans)", "🎯 Gol / Sayı Karnesi (Alt & Üst)"])
 _kr_tarihler = sorted(set(list((_kr_veri.get("taraf") or {}).keys()) + list((_kr_veri.get("barem") or {}).keys()) + [str(tarih)]), reverse=True)
 _secili_kr_t = st.selectbox("📅 Karne Tarihi Seçin:", _kr_tarihler, index=0, format_func=lambda x: f"{x[6:8]}.{x[4:6]}.{x[:4]}" if len(str(x)) == 8 else str(x), key="karne_tarih_sec")
-        def _saat_sirasi(x_item):
-            _s_txt = "".join(ch for ch in str(x_item.get("saat", "99:99")) if ch.isdigit() or ch == ":")
-            if ":" in _s_txt and len(_s_txt) >= 4:
-                _p = _s_txt.split(":")
-                _h = int(_p[0]) if _p[0].isdigit() else 99
-                _m_v = int(_p[1][:2]) if len(_p) > 1 and _p[1][:2].isdigit() else 99
-                return (1 if _h < 12 else 0, _h, _m_v)
-            return (2, 99, 99)
-        for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
-            with _tab_obj:
-                _dolu = [str(_secili_kr_t)] if _kr_veri[_kat_ad].get(str(_secili_kr_t)) else []
-                for _g_t in _dolu:
-                    _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
-                    _g_tut = sum(1 for x in _g_tum if x.get("durum") == "✅ TUTTU")
-                    _g_yat = sum(1 for x in _g_tum if x.get("durum") == "❌ YATTI")
+_tab_taraf, _tab_barem = st.tabs(["🎯 Taraf Karnesi (MS & Çifte Şans)", "⚽ Gol / Sayı Karnesi (Alt & Üst)"])
+def _saat_sirasi(x_item):
+    _s_txt = "".join(ch for ch in str(x_item.get("saat", "99:99")) if ch.isdigit() or ch == ":")
+    if ":" in _s_txt and len(_s_txt) >= 4:
+        _p = _s_txt.split(":")
+        _h = int(_p[0]) if _p[0].isdigit() else 99
+        _m_v = int(_p[1][:2]) if len(_p) > 1 and _p[1][:2].isdigit() else 99
+        return (1 if _h < 12 else 0, _h, _m_v)
+    return (2, 99, 99)
+for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
+    with _tab_obj:
+        _dolu = [str(_secili_kr_t)] if _kr_veri[_kat_ad].get(str(_secili_kr_t)) else []
+        for _g_t in _dolu:
+            _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
+            _g_tut = sum(1 for x in _g_tum if x.get("durum") == "✅ TUTTU")
+            _g_yat = sum(1 for x in _g_tum if x.get("durum") == "❌ YATTI")
                     _g_fmt = f"{_g_t[6:8]}.{_g_t[4:6]}.{_g_t[:4]}" if len(str(_g_t)) == 8 else str(_g_t)
                     with st.expander(f"📅 {_g_fmt} Karnesi ({len(_g_tum)} Maç)  |  ✅ {_g_tut} Tuttu · ❌ {_g_yat} Yattı", expanded=True):
                         for _sp_ad, _sp_ikon in (("Futbol", "⚽"), ("Basketbol", "🏀")):
