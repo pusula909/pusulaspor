@@ -2151,17 +2151,17 @@ for _k_s in ("taraf", "barem"):
             _stat_g[_grp_s][1] += 1
 _ozet_parca = [f"{k}: **%{round((v[0]/v[1])*100)}** ({v[0]}/{v[1]})" for k, v in _stat_g.items() if v[1] > 0]
 if _ozet_parca:
-st.info("🏆 **Genel Performans & En Çok Kazandıran Tercihler:**  " + "  |  ".join(_ozet_parca))       
-try:
-if _kr_veri:
-    requests.post("https://rapid-cell-74eb.demirbasmehmet140.workers.dev/", json={"karne_kaydet": _kr_veri}, timeout=5)
-except Exception:
-pass
-if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
-        import time as _t_auto
-        st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
-        _t_auto.sleep(30)
-        st.rerun()
+    st.info("🏆 **Genel Performans & En Çok Kazandıran Tercihler:**  " + "  |  ".join(_ozet_parca))       
+    try:
+    if _kr_veri:
+        requests.post("https://rapid-cell-74eb.demirbasmehmet140.workers.dev/", json={"karne_kaydet": _kr_veri}, timeout=5)
+    except Exception:
+    pass
+    if st.toggle("⚡ Canlı Otomatik Akış (30 Saniyede Bir Yenile)", value=True):
+            import time as _t_auto
+            st.caption("🔄 Canlı saha akışı, ilk 11 / kadro ve +EV oranları her 30 saniyede bir otomatik güncelleniyor...")
+            _t_auto.sleep(30)
+            st.rerun()
 
     
 
