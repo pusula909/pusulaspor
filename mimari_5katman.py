@@ -312,7 +312,7 @@ def saha_ve_kadro_etkisi_uygula(deger_rapor, spor, ev_ad, dep_ad, etki_p=0.0, te
     if saha_ozet and saha_ozet != "Saha & Kadro Dengeli":
         deger_rapor["saha_notu"] = saha_ozet
     return deger_rapor
-    def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre", ev_skor=0, dep_skor=0, durum_detay="", odds_api_key=""):
+def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre", ev_skor=0, dep_skor=0, durum_detay="", odds_api_key=""):
     if not odds_api_key:
         odds_api_key = os.environ.get("ODDS_API_KEY", "").strip()
         if not odds_api_key:
