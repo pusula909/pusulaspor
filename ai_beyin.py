@@ -2,19 +2,12 @@ import json
 import os
 import requests
 
-try:
-    from google import genai
-    GEMINI_AKTIF = True
-except Exception:
-    GEMINI_AKTIF = False
-
-ALAN = ".".join(("site", "api", "espn", "com"))
+ALAN = "://espn.com"
 URL_BASI = f"https://{ALAN}/apis/site/v2/sports/"
 BASLIKLAR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
 
 def canli_baski_ve_istatistik_hesapla(lig_yolu, mac_id, spor_turu, state="pre"):
-    """Mac ici istatistikleri (sut %, korner, isabetli sut, top kaybi) ceker ve 0-100 Canli Baski Puani uretir."""
     sonuc = {
         "baski_puani": 0,
         "baski_etiketi": "Mac Baslamadi",
@@ -86,7 +79,6 @@ def canli_baski_ve_istatistik_hesapla(lig_yolu, mac_id, spor_turu, state="pre"):
 
 
 def yapilandirilmis_ai_karari_uret(gemini_key, groq_key, analiz_paketi):
-    """Gemini veya Groq'tan daginik paragraf yerine doğrudan OYNA/PAS GEC ve guven skoru dondurur."""
     g_key = (gemini_key or os.environ.get("GEMINI_KEY", "")).strip()
     q_key = (groq_key or os.environ.get("GROQ_KEY", "")).strip()
 
@@ -109,25 +101,29 @@ def yapilandirilmis_ai_karari_uret(gemini_key, groq_key, analiz_paketi):
                 res = requests.post(g_url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=12).json()
                 cands = res.get("candidates", [])
                 if cands:
-                    parts = cands.pop(0).get("content", {}).get("parts", [])
+                    parts = cands[0].get("content", {}).get("parts", [])
                     if parts:
-                        ham_yanit = parts.pop(0).get("text", "").strip()
+                        ham_yanit = parts[0].get("text", "").strip()
                         if ham_yanit:
                             break
             except Exception:
                 continue
-   if not ham_yanit and q_key:
-        try:
-            g_resp = requests.post(
-                "https://groq.com",
-                headers={"Authorization": f"Bearer {q_key}", "Content-Type": "application/json"},
-                json={"model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": prompt}], "temperature": 0.25, "max_tokens": 350},
-                timeout=12,
-            ).json()
-            if "choices" in g_resp and g_resp["choices"]:
-                ham_yanit = g_resp["choices"].pop(0).get("message", {}).get("content", "").strip()
-        except Exception:
-            pass
+
+    if not ham_yanit and q_key:
+        for q_mod in ("llama-3.3-70b-versatile", "openai/gpt-oss-120b"):
+            try:
+                g_resp = requests.post(
+                    "https://groq.com",
+                    headers={"Authorization": f"Bearer {q_key}", "Content-Type": "application/json"},
+                    json={"model": q_mod, "messages": [{"role": "user", "content": prompt}], "temperature": 0.25, "max_tokens": 350},
+                    timeout=12,
+                ).json()
+                if "choices" in g_resp and g_resp["choices"]:
+                    ham_yanit = g_resp["choices"][0].get("message", {}).get("content", "").strip()
+                    if ham_yanit:
+                        break
+            except Exception:
+                continue
 
     try:
         bas = ham_yanit.find("{")
