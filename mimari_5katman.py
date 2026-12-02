@@ -202,7 +202,39 @@ def _canli_piyasa_oranlari_cek(odds_api_key):
         except Exception:
             continue
     return sozluk
-
+@st.cache_data(ttl=300, show_spinner=False)
+def _espn_sinirsiz_oranlar(yol):
+    oran_map = {}
+    if not yol or "/" not in yol:
+        return oran_map
+    sp_k, lg_k = yol.split("/", 1)
+    try:
+        u = "https://web.api." + "espn." + "com/apis/v2/scoreboard/header"
+        r = requests.get(u, params={"sport": sp_k, "league": lg_k, "region": "us", "lang": "en"}, headers=_HDR, timeout=4)
+        if r.status_code != 200:
+            return oran_map
+        for sp_obj in (r.json().get("sports") or []):
+            for lg_obj in (sp_obj.get("leagues") or []):
+                for ev in (lg_obj.get("events") or []):
+                    od = ev.get("odds") or {}
+                    if not od:
+                        continue
+                    ms1 = _am_to_dec((od.get("home") or {}).get("moneyLine") or (od.get("homeTeamOdds") or {}).get("moneyLine") or 0)
+                    ms2 = _am_to_dec((od.get("away") or {}).get("moneyLine") or (od.get("awayTeamOdds") or {}).get("moneyLine") or 0)
+                    msx = _am_to_dec((od.get("draw") or {}).get("moneyLine") or (od.get("drawOdds") or {}).get("moneyLine") or 0)
+                    brm = float(od.get("overUnder") or 0.0)
+                    comps = ev.get("competitors") or []
+                    ev_isim, dep_isim = "", ""
+                    for c in comps:
+                        if c.get("homeAway") == "home":
+                            ev_isim = _norm_tk(c.get("displayName") or c.get("name") or "")
+                        elif c.get("homeAway") == "away":
+                            dep_isim = _norm_tk(c.get("displayName") or c.get("name") or "")
+                    if ev_isim and dep_isim and (ms1 > 1.01 or ms2 > 1.01 or brm > 0):
+                        oran_map[(ev_isim, dep_isim)] = {"ms1": ms1, "msx": msx, "ms2": ms2, "barem": brm}
+    except Exception:
+        pass
+    return oran_map
 @st.cache_data(ttl=1800, show_spinner=False)
 def _espn_takim_hucum_savunma(tarih_str):
     veri = {}
@@ -394,6 +426,11 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     ev_st = next((v for k, v in takim_stats.items() if ev_u and (ev_u in k or k in ev_u)), None)
     dep_st = next((v for k, v in takim_stats.items() if dep_u and (dep_u in k or k in dep_u)), None)
     piyasa = dict(
+    if not piyasa.get("ms1") and not piyasa.get("ms2"):
+        _esp_om = _espn_sinirsiz_oranlar(_LIG_ESLESME.get(lig_adi, ""))
+        _bul_o = next((v for (pe, pd), v in _esp_om.items() if (ev_u in pe or pe in ev_u) and (dep_u in pd or pd in dep_u)), None)
+        if _bul_o:
+            piyasa.update({k: v for k, v in _bul_o.items() if v})
         next(
             (v for (pe, pd), v in piyasa_map.items() if (ev_u in pe or pe in ev_u) and (dep_u in pd or pd in dep_u)),
             {},
