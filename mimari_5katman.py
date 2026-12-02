@@ -629,7 +629,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         else:
             ana_tercih, guven, b_oran = f"PAS GEC (MS1:%{yz1} MS2:%{yz2})", max(yz1, yz2), 0.0
 
-piyasa_hat = float(piyasa.get("barem") or 0.0)
+        piyasa_hat = float(piyasa.get("barem") or 0.0)
         aktif_hat = (
             piyasa_hat
             if piyasa_hat > 0
