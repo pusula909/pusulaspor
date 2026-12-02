@@ -1846,23 +1846,12 @@ else:
     banko_havuzu = list()
     for aktif_lig_ad, aktif_yol in secili_ligler:
         try:
-            _t_obj = datetime.strptime(str(tarih), "%Y%m%d")
-            _dun_t = (_t_obj - timedelta(days=1)).strftime("%Y%m%d")
-            _evs = []
-            for _q_t in ([_dun_t, str(tarih)] if spor == "Basketbol" else [str(tarih)]):
-                _rq = _el_get(_q_t) if aktif_yol == "euroleague_resmi" else requests.get(f"{url_basi}{aktif_yol}/scoreboard?dates={_q_t}&limit=100", headers=basliklar, timeout=8).json()
-                for _e_i in _rq.get("events", list()):
-                    if _e_i.get("date"):
-                        _tr_g = (datetime.fromisoformat(str(_e_i["date"]).replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%Y%m%d")
-                        if _tr_g == str(tarih):
-                            _evs.append(_e_i)
-                    elif _q_t == str(tarih):
-                        _evs.append(_e_i)
-            r = {"events": _evs}
+            r = _el_get(tarih) if aktif_yol == "euroleague_resmi" else requests.get(f"{url_basi}{aktif_yol}/scoreboard?dates={tarih}&limit=100", headers=basliklar, timeout=8).json()
         except Exception:
             r = {}
         for ev in r.get("events", list()):
-        
+            try:
+                mac_id = ev.get("id", "")
                 comp = ev.get("competitions", list()).pop(0)
                 t_list = comp.get("competitors", list())
                 t1, t2 = t_list.pop(0), t_list.pop(0)
@@ -1912,7 +1901,7 @@ else:
                 if not deger_rapor["tuzak_notu"]:
                     banko_havuzu.append({"mac": f"{ev_ad} vs {dep_ad}", "lig": aktif_lig_ad, "ev": ev_ad, "dep": dep_ad, "ozet": ozet_tahmin, "guven": deger_rapor["oran_sutun"]})
 
-                maclar.append({"ID": ev.get("id", ""), "Spor": spor, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
+                maclar.append({"ID": mac_id, "Spor": spor, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
                 _mac_tek = f"{ev_ad} vs {dep_ad}"
                 _bitti_mi = state not in ("pre", "in") or not isinstance(deger_rapor, dict)
                 _ev_v = "-" if _bitti_mi else deger_rapor.get("ev_sutun", "-")
@@ -1926,7 +1915,8 @@ else:
                 maclar[-1]["🎯 Tercih"] = "-" if _bitti_mi else deger_rapor.get("ana_tercih", "-")
                 maclar[-1]["📈 İhtimal & Oran"] = "-" if _bitti_mi else deger_rapor.get("oran_sutun", "-")
                 maclar[-1]["🎯 Değer & Barem"] = _db_birlesik
-      
+            except Exception:
+                continue
 
     if True:
         _firsats = [x for x in banko_havuzu if "PAS GEC" not in str(x.get("ozet", "")) and "ASKIDA" not in str(x.get("ozet", "")) and int(x.get("guven_int", 0)) >= 62]
@@ -2062,12 +2052,12 @@ else:
         if _bekleyen_var and (time.time() - st.session_state.get("_son_sonuc_t", 0)) > 45:
             st.session_state["_son_sonuc_t"] = time.time()
             try:
-                _simdi_tr = datetime.now(timezone(timedelta(hours=3)))
-                _son_gunler = [(_simdi_tr - timedelta(days=i)).strftime("%Y%m%d") for i in range(7)]
+                _dun_s = (datetime.now(timezone(timedelta(hours=3))) - timedelta(days=1)).strftime("%Y%m%d")
+                _bugun_gercek = datetime.now(timezone(timedelta(hours=3))).strftime("%Y%m%d")
                 _sonuc_harita = {}
                 for _sp_u, _lgs_u in [("soccer", ["eng.1","esp.1","ita.1","ger.1","fra.1","tur.1","ned.1","por.1","bel.1","uefa.champions","uefa.europa","ger.dfb_pokal","esp.copa_del_rey","ita.coppa_italia","ned.cup","eng.fa","eng.league_cup","fra.coupe_de_france","por.taca.portugal","bel.cup","tur.cup"]), ("basketball", ["nba","euroleague","eurocup","tur.bsl","esp.acb","ita.lba","ger.bbl","fra.lnb"])]:
                     for _lg_u in _lgs_u:
-                        for _dt_u in _son_gunler:
+                        for _dt_u in (_dun_s, _bugun_gercek):
                             try:
                                 _ru = requests.get(f"https://espn.com{_sp_u}/{_lg_u}/scoreboard", params={"dates": _dt_u}, timeout=4).json()
                                 for _evu in _ru.get("events", []):
@@ -2082,7 +2072,7 @@ else:
                             except Exception:
                                 pass
                 for _k_x in ("taraf", "barem"):
-                    for _dt_k in _son_gunler:
+                    for _dt_k in (_dun_s, _bugun_gercek):
                         for _m_ad, _kayit in ((_kr_veri.get(_k_x) or {}).get(_dt_k) or {}).items():
                             if _kayit.get("durum") in ("✅ TUTTU", "❌ YATTI"):
                                 continue
@@ -2106,39 +2096,39 @@ else:
                 _kr_veri[_kat] = dict(list(_kr_veri[_kat].items())[-14:])
             _js_k.dump(_kr_veri, open(_karne_yol, "w", encoding="utf-8"), ensure_ascii=False)
         st.markdown("### 📊 Günlük Performans & AI Tahmin Karnesi (Futbol & Basketbol)")
+        _tab_taraf, _tab_barem = st.tabs(["⚖️ Taraf Karnesi (MS & Çifte Şans)", "🎯 Gol / Sayı Karnesi (Alt & Üst)"])
 _kr_tarihler = sorted(set(list((_kr_veri.get("taraf") or {}).keys()) + list((_kr_veri.get("barem") or {}).keys()) + [str(tarih)]), reverse=True)
 _secili_kr_t = st.selectbox("📅 Karne Tarihi Seçin:", _kr_tarihler, index=0, format_func=lambda x: f"{x[6:8]}.{x[4:6]}.{x[:4]}" if len(str(x)) == 8 else str(x), key="karne_tarih_sec")
-_tab_taraf, _tab_barem = st.tabs(["🎯 Taraf Karnesi (MS & Çifte Şans)", "⚽ Gol / Sayı Karnesi (Alt & Üst)"])
-def _saat_sirasi(x_item):
-    _s_txt = "".join(ch for ch in str(x_item.get("saat", "99:99")) if ch.isdigit() or ch == ":")
-    if ":" in _s_txt and len(_s_txt) >= 4:
-        _p = _s_txt.split(":")
-        _h = int(_p[0]) if _p[0].isdigit() else 99
-        _m_v = int(_p[1][:2]) if len(_p) > 1 and _p[1][:2].isdigit() else 99
-        return (1 if _h < 12 else 0, _h, _m_v)
-    return (2, 99, 99)
-for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
-    with _tab_obj:
-        _dolu = [str(_secili_kr_t)] if _kr_veri[_kat_ad].get(str(_secili_kr_t)) else []
-        for _g_t in _dolu:
-            _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
-            _g_tut = sum(1 for x in _g_tum if x.get("durum") == "✅ TUTTU")
-            _g_yat = sum(1 for x in _g_tum if x.get("durum") == "❌ YATTI")
-            _g_fmt = f"{_g_t[6:8]}.{_g_t[4:6]}.{_g_t[:4]}" if len(str(_g_t)) == 8 else str(_g_t)
-            with st.expander(f"🗓️ {_g_fmt} Karnesi ({len(_g_tum)} Maç) | ✅ {_g_tut} Tuttu · ❌ {_g_yat} Yattı", expanded=True):
-                for _sp_ad, _sp_ikon in (("Futbol", "⚽"), ("Basketbol", "🏀")):
-                    _g_m = sorted([x for x in _g_tum if x.get("spor") == _sp_ad or (_sp_ad == "Futbol" and x.get("spor") not in ("Futbol", "Basketbol"))], key=_saat_sirasi)
-                    if not _g_m:
-                        continue
-                    _tut = sum(1 for x in _g_m if x.get("durum") == "✅ TUTTU")
-                    _yat = sum(1 for x in _g_m if x.get("durum") == "❌ YATTI")
-                    _bit = _tut + _yat
-                    _bsr = f"%{round((_tut / _bit) * 100, 1)}" if _bit > 0 else "Maçlar Bekleniyor"
-                    st.markdown(f"<div style='background:#EFF6FF;border:1px solid #BFDBFE;padding:8px 12px;border-radius:8px;margin-bottom:6px;font-weight:700;'>{_sp_ikon} {_sp_ad} · {_g_fmt} ({len(_g_m)} Tahmin) | ✅ {_tut} Tuttu · ❌ {_yat} Yattı | 🎯 Başarı: {_bsr}</div>", unsafe_allow_html=True)
-                    for _km in _g_m:
-                        _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F8FAFC")
-                        _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
-                        st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:6px;margin-bottom:4px;font-size:13px;'>{_sp_ikon} {_saat_ek}<b>{_km.get('mac','')}</b> — <i>{_km.get('tercih','')}</i> <span style='float:right;'>Skor: <b>{_km.get('skor','-')}</b> | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
+        def _saat_sirasi(x_item):
+            _s_txt = "".join(ch for ch in str(x_item.get("saat", "99:99")) if ch.isdigit() or ch == ":")
+            if ":" in _s_txt and len(_s_txt) >= 4:
+                _p = _s_txt.split(":")
+                _h = int(_p[0]) if _p[0].isdigit() else 99
+                _m_v = int(_p[1][:2]) if len(_p) > 1 and _p[1][:2].isdigit() else 99
+                return (1 if _h < 12 else 0, _h, _m_v)
+            return (2, 99, 99)
+        for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
+            with _tab_obj:
+                _dolu = [str(_secili_kr_t)] if _kr_veri[_kat_ad].get(str(_secili_kr_t)) else []
+                for _g_t in _dolu:
+                    _g_tum = list(_kr_veri[_kat_ad][_g_t].values())
+                    _g_tut = sum(1 for x in _g_tum if x.get("durum") == "✅ TUTTU")
+                    _g_yat = sum(1 for x in _g_tum if x.get("durum") == "❌ YATTI")
+                    _g_fmt = f"{_g_t[6:8]}.{_g_t[4:6]}.{_g_t[:4]}" if len(str(_g_t)) == 8 else str(_g_t)
+                    with st.expander(f"📅 {_g_fmt} Karnesi ({len(_g_tum)} Maç)  |  ✅ {_g_tut} Tuttu · ❌ {_g_yat} Yattı", expanded=True):
+                        for _sp_ad, _sp_ikon in (("Futbol", "⚽"), ("Basketbol", "🏀")):
+                            _g_m = sorted([x for x in _g_tum if x.get("spor") == _sp_ad or (_sp_ad == "Futbol" and x.get("spor") not in ("Futbol", "Basketbol"))], key=_saat_sirasi)
+                            if not _g_m:
+                                continue
+                            _tut = sum(1 for x in _g_m if x.get("durum") == "✅ TUTTU")
+                            _yat = sum(1 for x in _g_m if x.get("durum") == "❌ YATTI")
+                            _bit = _tut + _yat
+                            _bsr = f"%{round((_tut / _bit) * 100, 1)}" if _bit > 0 else "Maçlar Bekleniyor"
+                            st.markdown(f"<div style='background:#EFF6FF;border:1px solid #BFDBFE;padding:8px 12px;border-radius:10px;margin:8px 0 6px 0;font-weight:700;color:#1E3A8A;font-size:13px'>{_sp_ikon} {_sp_ad} · {_g_fmt} ({len(_g_m)} Tahmin) &nbsp;|&nbsp; ✅ {_tut} Tuttu &nbsp;·&nbsp; ❌ {_yat} Yattı &nbsp;|&nbsp; 🎯 Başarı: {_bsr}</div>", unsafe_allow_html=True)
+                            for _km in _g_m:
+                                _rnk = "#DCFCE7" if _km.get("durum") == "✅ TUTTU" else ("#FEE2E2" if _km.get("durum") == "❌ YATTI" else "#F8FAFC")
+                                _saat_ek = f"⏰ {_km.get('saat')} | " if _km.get('saat') else ""
+                                st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:8px;margin-bottom:5px;border:1px solid #E2E8F0;display:flex;justify-content:space-between;font-size:13px'><span>{_sp_ikon} <b>{_saat_ek}{_km.get('mac','')}</b> — <i>{_km.get('tercih','')}</i></span><span>Skor: <b>{_km.get('skor','vs')}</b> | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
 _stat_g = {k: list((0, 0)) for k in ("Futbol", "Basketbol", "MS 1/2", "Çifte Şans (1X/X2)", "ÜST / ALT")}
 for _k_s in ("taraf", "barem"):
     for _dt_s in (_kr_veri.get(_k_s) or {}).values():
