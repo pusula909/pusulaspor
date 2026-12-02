@@ -1977,7 +1977,7 @@ else:
         _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_trc_s}</div><div class='p-oran'>{_orn_s}</div><div class='p-detay'>{_sag_html}</div></div>")
         _kart_html.append("</div>")
     st.markdown("".join(_kart_html), unsafe_allow_html=True)
-        import os as _os_k, json as _js_k
+    import os as _os_k, json as _js_k
         _karne_yol = "gunluk_performans_karne_v2.json"
         if not _os_k.path.exists(_karne_yol) and not st.session_state.get("_kv_karne_cekildi"):
             st.session_state["_kv_karne_cekildi"] = True
