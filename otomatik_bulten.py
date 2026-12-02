@@ -542,8 +542,19 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
         for sp_ad, lgs in TUM_LIGLER.items():
             for l_ad, yol in lgs.items():
                 try:
-                    r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(f"{url_basi}{yol}/scoreboard", params={"dates": bugun_s}, headers=basliklar, timeout=8).json()
-                    for ev in (r.get("events") if isinstance(r, dict) else []):
+                    _dun_s = (tr_now - timedelta(days=1)).strftime("%Y%m%d")
+                    _evs_m = []
+                    for _q_m in ([_dun_s, bugun_s] if sp_ad == "Basketbol" else [bugun_s]):
+                        _rq_m = _el_get(_q_m) if yol == "euroleague_resmi" else requests.get(f"{url_basi}{yol}/scoreboard", params={"dates": _q_m}, headers=basliklar, timeout=8).json()
+                        for _e_m in (_rq_m.get("events") if isinstance(_rq_m, dict) else []):
+                            if isinstance(_e_m, dict) and _e_m.get("date"):
+                                _tr_m = (datetime.fromisoformat(str(_e_m["date"]).replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%Y%m%d")
+                                if _tr_m == bugun_s:
+                                    _evs_m.append(_e_m)
+                            elif _q_m == bugun_s:
+                                _evs_m.append(_e_m)
+                    r = {"events": _evs_m}
+                    for ev in r.get("events", []):
                         if not isinstance(ev, dict):
                             continue
                         cmp = next((x for x in (ev.get("competitions") or []) if isinstance(x, dict)), None)
