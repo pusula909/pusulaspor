@@ -426,16 +426,16 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     ev_st = next((v for k, v in takim_stats.items() if ev_u and (ev_u in k or k in ev_u)), None)
     dep_st = next((v for k, v in takim_stats.items() if dep_u and (dep_u in k or k in dep_u)), None)
     piyasa = dict(
-    if not piyasa.get("ms1") and not piyasa.get("ms2"):
-        _esp_om = _espn_sinirsiz_oranlar(_LIG_ESLESME.get(lig_adi, ""))
-        _bul_o = next((v for (pe, pd), v in _esp_om.items() if (ev_u in pe or pe in ev_u) and (dep_u in pd or pd in dep_u)), None)
-        if _bul_o:
-            piyasa.update({k: v for k, v in _bul_o.items() if v})
         next(
             (v for (pe, pd), v in piyasa_map.items() if (ev_u in pe or pe in ev_u) and (dep_u in pd or pd in dep_u)),
             {},
         )
     )
+    if not piyasa.get("ms1") and not piyasa.get("ms2"):
+        _esp_om = _espn_sinirsiz_oranlar(_LIG_ESLESME.get(lig_adi, ""))
+        _bul_o = next((v for (pe, pd), v in _esp_om.items() if (ev_u in pe or pe in ev_u) and (dep_u in pd or pd in dep_u)), None)
+        if _bul_o:
+            piyasa.update({k: v for k, v in _bul_o.items() if v})
 
     _sb = _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str)
     if _sb:
