@@ -1,11 +1,16 @@
+import json
 import math
+import os
+import re
+from datetime import datetime
 import requests
 import streamlit as st
-from datetime import datetime
 
 _LIG_ESLESME = {
     "Trendyol Super Lig": "soccer/tur.1",
+    "Turkiye Super Lig": "soccer/tur.1",
     "Ingiltere Premier Lig": "soccer/eng.1",
+    "Ingiltere Premier League": "soccer/eng.1",
     "Ispanya La Liga": "soccer/esp.1",
     "Italya Serie A": "soccer/ita.1",
     "Almanya Bundesliga": "soccer/ger.1",
@@ -13,10 +18,16 @@ _LIG_ESLESME = {
     "Hollanda Eredivisie": "soccer/ned.1",
     "Belcika Pro League": "soccer/bel.1",
     "Portekiz Primeira Liga": "soccer/por.1",
+    "Portekiz Liga": "soccer/por.1",
     "Avusturya Bundesliga": "soccer/aut.1",
+    "Isvicre Super League": "soccer/sui.1",
+    "Isvec Allsvenskan": "soccer/swe.1",
     "UEFA Sampiyonlar Ligi": "soccer/uefa.champions",
+    "Sampiyonlar Ligi": "soccer/uefa.champions",
     "UEFA Avrupa Ligi": "soccer/uefa.europa",
+    "Avrupa Ligi": "soccer/uefa.europa",
     "UEFA Konferans Ligi": "soccer/uefa.europa.conf",
+    "Konferans Ligi": "soccer/uefa.europa.conf",
     "NBA": "basketball/nba",
     "Almanya Bundesliga 2": "soccer/ger.2",
     "Ispanya La Liga 2": "soccer/esp.2",
@@ -37,181 +48,319 @@ _LIG_ESLESME = {
     "Turkiye Kupasi": "soccer/tur.cup",
 }
 
+_ESPN_SITE_BASE = "https://espn.com"
+_ESPN_V2_BASE = "https://espn.com"
+_ODDS_API_BASE = "https://the-odds-api.com"
+_HDR = {"User-Agent": "Mozilla/5.0"}
+
+
+def _norm_tk(s):
+    temiz = (
+        str(s or "")
+        .upper()
+        .replace("Ü", "U")
+        .replace("Ö", "O")
+        .replace("Ş", "S")
+        .replace("Ç", "C")
+        .replace("Ğ", "G")
+        .replace("İ", "I")
+        .replace("BAYERN MUNICH", "BAYERN")
+        .replace("BAYERN MUNCHEN", "BAYERN")
+        .replace("COLOGNE", "KOLN")
+    )
+    for ek in ("FC ", "CF ", "SC ", "AC ", "AS ", "SK ", "FK ", "JK ", " FC", " SK", " JK"):
+        temiz = temiz.replace(ek, " ")
+    return " ".join(temiz.split()).strip()
+
+
 def _poisson_olasilik(lam, k):
     if lam <= 0:
         return 1.0 if k == 0 else 0.0
     return (math.exp(-lam) * (lam ** k)) / math.factorial(k)
+
 
 def _normal_cdf(x, mu, sigma):
     if sigma <= 0:
         return 1.0 if x >= mu else 0.0
     return 0.5 * (1.0 + math.erf((x - mu) / (sigma * math.sqrt(2.0))))
 
-@st.cache_data(ttl=900, show_spinner=False)
-def _canli_piyasa_oranlari_cek(odds_api_key):
-    if not odds_api_key:
-        return dict()
-    sozluk = dict()
-    spor_kodlari = ("basketball_nba", "basketball_euroleague", "soccer_turkey_super_league", "soccer_epl", "soccer_spain_la_liga", "soccer_spain_segunda_division", "soccer_italy_serie_a", "soccer_germany_bundesliga", "soccer_france_ligue_one", "soccer_netherlands_eredivisie", "soccer_portugal_primeira_liga", "soccer_belgium_first_div")
-    for sk in spor_kodlari:
-        try:
-            _o_kok = "https:" + chr(47) + chr(47) + "api" + "." + "the-odds-api" + "." + "com" + chr(47) + "v4" + chr(47) + "sports" + chr(47)
-            url = f"{_o_kok}{sk}/odds/?apiKey={odds_api_key}&regions=eu&markets=h2h,totals&oddsFormat=decimal"
-            r = requests.get(url, timeout=4)
-            if r.status_code != 200:
-                continue
-            for mac in r.json():
-                ev = str(mac.get("home_team") or "").upper()
-                dep = str(mac.get("away_team") or "").upper()
-                bm = next(iter(mac.get("bookmakers") or list()), None)
-                if not bm:
-                    continue
-                h2h_oran = dict()
-                tot_hat, tot_ust, tot_alt = 0.0, 0.0, 0.0
-                for mk in (bm.get("markets") or list()):
-                    if mk.get("key") == "h2h":
-                        for out in (mk.get("outcomes") or list()):
-                            h2h_oran[str(out.get("name") or "").upper()] = float(out.get("price") or 0)
-                    elif mk.get("key") == "totals":
-                        for out in (mk.get("outcomes") or list()):
-                            tot_hat = float(out.get("point") or 0)
-                            
-                            if str(out.get("name") or "").lower() == "over":
-                                tot_ust = float(out.get("price") or 0)
-                            elif str(out.get("name") or "").lower() == "under":
-                                tot_alt = float(out.get("price") or 0)
-                if "basketball" in sk and tot_hat < 160.0:
-                    tot_hat, tot_ust, tot_alt = 0.0, 0.0, 0.0
-                
-        except Exception:
-            continue
-    return sozluk
 
-@st.cache_data(ttl=1800, show_spinner=False)
-def _espn_takim_hucum_savunma(tarih_str):
-    veri = dict()
-    hdr = {"User-Agent": "Mozilla/5.0"}
-    u_st = "https:" + chr(47) + chr(47) + "site" + "." + "api" + "." + "espn" + "." + "com" + chr(47) + "apis" + chr(47) + "v2" + chr(47) + "sports" + chr(47)
-    for y in _LIG_ESLESME.values():
-        r = requests.get(f"{u_st}{y}/standings", headers=hdr, timeout=4)
-        if r.status_code != 200:
-            continue
-        gruplar = r.json().get("children") or [r.json()]
-        for grp in gruplar:
-            entries = ((grp.get("standings") or dict()).get("entries") or list())
-            for ent in entries:
-                tm = ent.get("team") or dict()
-                t_ad = str(tm.get("displayName") or "").upper()
-                st_map = {str(s.get("name") or ""): float(s.get("value") or 0) for s in (ent.get("stats") or list()) if s.get("value") is not None}
-                gp = st_map.get("gamesPlayed", 0.0)
-                if "avgPointsFor" in st_map and "avgPointsAgainst" in st_map and st_map["avgPointsFor"] > 0:
-                    veri[t_ad] = (round(st_map["avgPointsFor"], 2), round(st_map["avgPointsAgainst"], 2), (2 if ".2" in y else 1))
-                else:
-                    att = st_map.get("pointsFor", st_map.get("goalsFor", 0.0))
-                    yed = st_map.get("pointsAgainst", st_map.get("goalsAgainst", 0.0))
-                    if t_ad and gp >= 2 and (att > 0 or yed > 0):
-                        veri[t_ad] = (round(att / gp, 2), round(yed / gp, 2), (2 if ".2" in y else 1))
-    return veri
+def _am_to_dec(ml):
+    try:
+        v = float(ml)
+        if v > 0:
+            return round((v / 100.0) + 1.0, 2)
+        if v < 0:
+            return round((100.0 / abs(v)) + 1.0, 2)
+        return 0.0
+    except Exception:
+        return 0.0
+
+
 def _kayit_orani(kayit_str):
     parcalar = tuple(int(x) for x in str(kayit_str or "").split("-") if x.isdigit())
     if not parcalar or sum(parcalar) == 0:
         return 0.50
-    gal = next(iter(parcalar), 0)
+    gal = parcalar[0]
     return max(0.15, min(0.88, gal / sum(parcalar)))
-@st.cache_data(ttl=40, show_spinner=False)
-def _am_to_dec(ml):
-    try:
-        v = float(ml)
-        return round((v / 100.0) + 1.0, 2) if v > 0 else (round((100.0 / abs(v)) + 1.0, 2) if v < 0 else 0.0)
-    except Exception:
-        return 0.0
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def _canli_piyasa_oranlari_cek(odds_api_key):
+    if not odds_api_key:
+        return {}
+    sozluk = {}
+    spor_kodlari = (
+        "basketball_nba",
+        "basketball_euroleague",
+        "soccer_turkey_super_league",
+        "soccer_epl",
+        "soccer_spain_la_liga",
+        "soccer_spain_segunda_division",
+        "soccer_italy_serie_a",
+        "soccer_germany_bundesliga",
+        "soccer_france_ligue_one",
+        "soccer_netherlands_eredivisie",
+        "soccer_portugal_primeira_liga",
+        "soccer_belgium_first_div",
+        "soccer_uefa_champs_league",
+        "soccer_uefa_europa_league",
+    )
+    for sk in spor_kodlari:
+        try:
+            url = f"{_ODDS_API_BASE}{sk}/odds/?apiKey={odds_api_key}&regions=eu&markets=h2h,totals&oddsFormat=decimal"
+            r = requests.get(url, timeout=4)
+            if r.status_code != 200:
+                continue
+            for mac in r.json():
+                ev_raw = str(mac.get("home_team") or "")
+                dep_raw = str(mac.get("away_team") or "")
+                ev_n = _norm_tk(ev_raw)
+                dep_n = _norm_tk(dep_raw)
+                bm = next(iter(mac.get("bookmakers") or []), None)
+                if not bm or not ev_n or not dep_n:
+                    continue
+
+                ms1, msx, ms2 = 0.0, 0.0, 0.0
+                tot_hat, tot_ust, tot_alt = 0.0, 0.0, 0.0
+
+                for mk in (bm.get("markets") or []):
+                    if mk.get("key") == "h2h":
+                        for out in (mk.get("outcomes") or []):
+                            ad_o = _norm_tk(out.get("name") or "")
+                            fiyat = float(out.get("price") or 0.0)
+                            if ad_o == "DRAW":
+                                msx = fiyat
+                            elif ad_o == ev_n or (ev_n[:5] and ev_n[:5] in ad_o):
+                                ms1 = fiyat
+                            elif ad_o == dep_n or (dep_n[:5] and dep_n[:5] in ad_o):
+                                ms2 = fiyat
+                    elif mk.get("key") == "totals":
+                        for out in (mk.get("outcomes") or []):
+                            yon = str(out.get("name") or "").lower()
+                            hat = float(out.get("point") or 0.0)
+                            fiyat = float(out.get("price") or 0.0)
+                            if hat > 0:
+                                tot_hat = hat
+                            if yon == "over":
+                                tot_ust = fiyat
+                            elif yon == "under":
+                                tot_alt = fiyat
+
+                if "basketball" in sk and tot_hat < 160.0:
+                    tot_hat, tot_ust, tot_alt = 0.0, 0.0, 0.0
+
+                if ms1 > 1.01 or ms2 > 1.01 or tot_hat > 0:
+                    sozluk[(ev_n, dep_n)] = {
+                        "ms1": ms1,
+                        "msx": msx,
+                        "ms2": ms2,
+                        "barem": tot_hat,
+                        "ust": tot_ust,
+                        "alt": tot_alt,
+                    }
+        except Exception:
+            continue
+    return sozluk
+    @st.cache_data(ttl=1800, show_spinner=False)
+def _espn_takim_hucum_savunma(tarih_str):
+    veri = {}
+    for y in set(_LIG_ESLESME.values()):
+        try:
+            r = requests.get(f"{_ESPN_V2_BASE}{y}/standings", headers=_HDR, timeout=4)
+            if r.status_code != 200:
+                continue
+            gruplar = r.json().get("children") or [r.json()]
+            for grp in gruplar:
+                entries = (grp.get("standings") or {}).get("entries") or []
+                for ent in entries:
+                    tm = ent.get("team") or {}
+                    t_ad = _norm_tk(tm.get("displayName") or "")
+                    st_map = {
+                        str(s.get("name") or ""): float(s.get("value") or 0)
+                        for s in (ent.get("stats") or [])
+                        if s.get("value") is not None
+                    }
+                    gp = st_map.get("gamesPlayed", 0.0)
+                    kademe = 2 if ".2" in y else 1
+                    if "avgPointsFor" in st_map and "avgPointsAgainst" in st_map and st_map["avgPointsFor"] > 0:
+                        veri[t_ad] = (round(st_map["avgPointsFor"], 2), round(st_map["avgPointsAgainst"], 2), kademe)
+                    else:
+                        att = st_map.get("pointsFor", st_map.get("goalsFor", 0.0))
+                        yed = st_map.get("pointsAgainst", st_map.get("goalsAgainst", 0.0))
+                        if t_ad and gp >= 2 and (att > 0 or yed > 0):
+                            veri[t_ad] = (round(att / gp, 2), round(yed / gp, 2), kademe)
+        except Exception:
+            continue
+    return veri
+
+
+@st.cache_data(ttl=45, show_spinner=False)
 def _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str):
-    hdr = {"User-Agent": "Mozilla/5.0"}
-    u_kok = "https:" + chr(47) + chr(47) + "site" + "." + "api" + "." + "espn" + "." + "com" + chr(47) + "apis" + chr(47) + "site" + chr(47) + "v2" + chr(47) + "sports" + chr(47)
     yol = _LIG_ESLESME.get(lig_adi, "")
     if not yol:
         return None
     try:
-        r = requests.get(f"{u_kok}{yol}/scoreboard?dates={tarih_str}", headers=hdr, timeout=4)
+        r = requests.get(f"{_ESPN_SITE_BASE}{yol}/scoreboard?dates={tarih_str}", headers=_HDR, timeout=4)
         if r.status_code != 200:
             return None
-        ev_u, dep_u = str(ev_ad or "").upper(), str(dep_ad or "").upper()
-        for ev in (r.json().get("events") or list()):
-            ad = str(ev.get("name") or "").upper()
-            if (ev_u[:6] in ad) and (dep_u[:6] in ad):
+        ev_u, dep_u = _norm_tk(ev_ad), _norm_tk(dep_ad)
+        for ev in (r.json().get("events") or []):
+            ad = _norm_tk(ev.get("name") or "")
+            if (ev_u[:5] and ev_u[:5] in ad) and (dep_u[:5] and dep_u[:5] in ad):
                 ev_id = str(ev.get("id") or "")
-                sj = requests.get(f"{u_kok}{yol}/summary?event={ev_id}", headers=hdr, timeout=4).json()
-                t_list = ((sj.get("boxscore") or dict()).get("teams") or list())
-                inj_list = (sj.get("injuries") or list())
-                ev_eksik = len((inj_list[0].get("injuries") or list())) if len(inj_list) >= 1 else 0
-                dep_eksik = len((inj_list[1].get("injuries") or list())) if len(inj_list) >= 2 else 0
-                r_list = (sj.get("rosters") or list())
-                ev_as = sum(1 for p in (r_list[0].get("roster") or list()) if p.get("starter")) if len(r_list) >= 1 else 0
-                dep_as = sum(1 for p in (r_list[1].get("roster") or list()) if p.get("starter")) if len(r_list) >= 2 else 0
+                sj = requests.get(f"{_ESPN_SITE_BASE}{yol}/summary?event={ev_id}", headers=_HDR, timeout=4).json()
+                t_list = (sj.get("boxscore") or {}).get("teams") or []
+                inj_list = sj.get("injuries") or []
+                ev_eksik = len(inj_list[0].get("injuries") or []) if len(inj_list) >= 1 else 0
+                dep_eksik = len(inj_list[1].get("injuries") or []) if len(inj_list) >= 2 else 0
+                r_list = sj.get("rosters") or []
+                ev_as = sum(1 for p in (r_list[0].get("roster") or []) if p.get("starter")) if len(r_list) >= 1 else 0
+                dep_as = sum(1 for p in (r_list[1].get("roster") or []) if p.get("starter")) if len(r_list) >= 2 else 0
 
+                pick0 = (sj.get("pickcenter") or [{}])[0]
+                gercek_ms1 = _am_to_dec((pick0.get("homeTeamOdds") or {}).get("moneyLine"))
+                gercek_ms2 = _am_to_dec((pick0.get("awayTeamOdds") or {}).get("moneyLine"))
+                gercek_msx = _am_to_dec((pick0.get("drawOdds") or {}).get("moneyLine"))
+                gercek_barem = float(pick0.get("overUnder") or 0.0)
+
+                s_ev, s_dep = {}, {}
                 if len(t_list) >= 2:
-                    s_ev = {str(x.get("name") or ""): float(str(x.get("displayValue") or "0").replace("%", "")) for x in (t_list[0].get("statistics") or list()) if str(x.get("displayValue") or "0").replace("%", "").replace(".", "").replace("-", "").isdigit()}
-                    s_dep = {str(x.get("name") or ""): float(str(x.get("displayValue") or "0").replace("%", "")) for x in (t_list[1].get("statistics") or list()) if str(x.get("displayValue") or "0").replace("%", "").replace(".", "").replace("-", "").isdigit()}
-                    degisiklik = 0
-                    son_olay = ""
-                    for ke in (sj.get("keyEvents") or list()):
-                        tip = str((ke.get("type") or dict()).get("text") or "").lower()
-                        if "sub" in tip:
-                            degisiklik += 1
-                        dk_t = str((ke.get("clock") or dict()).get("displayValue") or "")
-                        txt_t = str(ke.get("shortText") or ke.get("text") or "")[:36]
-                        if txt_t:
-                            son_olay = f"{dk_t} {txt_t}".strip()
-                    top_ev = s_ev.get("possessionPct", 50.0)
-                    taktik = "⚡ Yüksek Pres" if (top_ev >= 57 or s_ev.get("fieldGoalPct", 45) >= 50) else ("🛡️ Savunma Kontra" if (top_ev <= 43 or s_dep.get("possessionPct", 50) >= 57) else "🎯 Dengeli Taktik")
-                    return {
-                        "ev_isabet": s_ev.get("shotsOnTarget", s_ev.get("totalShots", 0.0)),
-                        "dep_isabet": s_dep.get("shotsOnTarget", s_dep.get("totalShots", 0.0)),
-                        "ev_korner": s_ev.get("wonCorners", 0.0),
-                        "dep_korner": s_dep.get("wonCorners", 0.0),
-                        "ev_kirmizi": s_ev.get("redCards", 0.0),
-                        "dep_kirmizi": s_dep.get("redCards", 0.0),
-                        "ev_top": top_ev,
-                        "dep_top": s_dep.get("possessionPct", 50.0),
-                        "ev_fg": s_ev.get("fieldGoalPct", 45.0),
-                        "dep_fg": s_dep.get("fieldGoalPct", 45.0),
-                        "ev_eksik": ev_eksik,
-                        "dep_eksik": dep_eksik,
-                        "ev_as": ev_as,
-                        "dep_as": dep_as,
-                        "taktik": taktik,
-                        "gercek_ms1": _am_to_dec(((sj.get("pickcenter") or [{}])[0].get("homeTeamOdds") or {}).get("moneyLine")),
-                        "gercek_ms2": _am_to_dec(((sj.get("pickcenter") or [{}])[0].get("awayTeamOdds") or {}).get("moneyLine")),
-                        "gercek_barem": float(((sj.get("pickcenter") or [{}])[0].get("overUnder") or 0.0)),
-                        "degisiklik": degisiklik,
-                        "son_olay": son_olay,
-                    }
+                    for hedef_map, ham_stats in ((s_ev, t_list[0].get("statistics") or []), (s_dep, t_list[1].get("statistics") or [])):
+                        for x in ham_stats:
+                            val_s = str(x.get("displayValue") or "0").replace("%", "").strip()
+                            try:
+                                hedef_map[str(x.get("name") or "")] = float(val_s)
+                            except Exception:
+                                pass
+
+                degisiklik = 0
+                son_olay = ""
+                for ke in (sj.get("keyEvents") or []):
+                    tip = str((ke.get("type") or {}).get("text") or "").lower()
+                    if "sub" in tip:
+                        degisiklik += 1
+                    dk_t = str((ke.get("clock") or {}).get("displayValue") or "")
+                    txt_t = str(ke.get("shortText") or ke.get("text") or "")[:36]
+                    if txt_t:
+                        son_olay = f"{dk_t} {txt_t}".strip()
+
+                top_ev = s_ev.get("possessionPct", 50.0)
+                taktik = (
+                    "⚡ Yüksek Pres"
+                    if (top_ev >= 57 or s_ev.get("fieldGoalPct", 45) >= 50)
+                    else ("🛡️ Savunma Kontra" if (top_ev <= 43 or s_dep.get("possessionPct", 50) >= 57) else "🎯 Dengeli Taktik")
+                )
+                return {
+                    "ev_isabet": s_ev.get("shotsOnTarget", s_ev.get("totalShots", 0.0)),
+                    "dep_isabet": s_dep.get("shotsOnTarget", s_dep.get("totalShots", 0.0)),
+                    "ev_korner": s_ev.get("wonCorners", 0.0),
+                    "dep_korner": s_dep.get("wonCorners", 0.0),
+                    "ev_kirmizi": s_ev.get("redCards", 0.0),
+                    "dep_kirmizi": s_dep.get("redCards", 0.0),
+                    "ev_top": top_ev,
+                    "dep_top": s_dep.get("possessionPct", 50.0),
+                    "ev_fg": s_ev.get("fieldGoalPct", 45.0),
+                    "dep_fg": s_dep.get("fieldGoalPct", 45.0),
+                    "ev_eksik": ev_eksik,
+                    "dep_eksik": dep_eksik,
+                    "ev_as": ev_as,
+                    "dep_as": dep_as,
+                    "taktik": taktik,
+                    "gercek_ms1": gercek_ms1,
+                    "gercek_ms2": gercek_ms2,
+                    "gercek_msx": gercek_msx,
+                    "gercek_barem": gercek_barem,
+                    "degisiklik": degisiklik,
+                    "son_olay": son_olay,
+                }
     except Exception:
         pass
     return None
-def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre", ev_skor=0, dep_skor=0, durum_detay="", odds_api_key=""):
+
+
+def saha_ve_kadro_etkisi_uygula(deger_rapor, spor, ev_ad, dep_ad, etki_p=0.0, tempo_p=0.0, saha_ozet=""):
+    if not isinstance(deger_rapor, dict):
+        return deger_rapor
+    guven = int(deger_rapor.get("guven", 55))
+    ana = str(deger_rapor.get("ana_tercih", ""))
+    if "MS 1" in ana or "1X" in ana:
+        guven = max(45, min(92, int(round(guven + etki_p * 35))))
+    elif "MS 2" in ana or "X2" in ana:
+        guven = max(45, min(92, int(round(guven - etki_p * 35))))
+    deger_rapor["guven"] = guven
+    if saha_ozet and saha_ozet != "Saha & Kadro Dengeli":
+        deger_rapor["saha_notu"] = saha_ozet
+    return deger_rapor
+    def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre", ev_skor=0, dep_skor=0, durum_detay="", odds_api_key=""):
+    if not odds_api_key:
+        odds_api_key = os.environ.get("ODDS_API_KEY", "").strip()
+        if not odds_api_key:
+            try:
+                odds_api_key = str(st.secrets.get("ODDS_API_KEY", "")).strip()
+            except Exception:
+                pass
+
     tarih_str = datetime.now().strftime("%Y%m%d")
     takim_stats = _espn_takim_hucum_savunma(tarih_str)
     piyasa_map = _canli_piyasa_oranlari_cek(odds_api_key)
 
-    def _norm_tk(s):
-        return str(s or "").upper().replace("Ü", "U").replace("Ö", "O").replace("Ş", "S").replace("Ç", "C").replace("Ğ", "G").replace("İ", "I").replace("BAYERN MUNICH", "BAYERN").replace("BAYERN MUNCHEN", "BAYERN").replace("COLOGNE", "KOLN").replace("FC ", "").replace("CF ", "").replace("SC ", "").strip()
     ev_u = _norm_tk(ev_ad)
     dep_u = _norm_tk(dep_ad)
-    ev_st = next((v for k, v in takim_stats.items() if ev_u and (ev_u in _norm_tk(k) or _norm_tk(k) in ev_u)), None)
-    dep_st = next((v for k, v in takim_stats.items() if dep_u and (dep_u in _norm_tk(k) or _norm_tk(k) in dep_u)), None)
-    piyasa = next((v for (pe, pd), v in piyasa_map.items() if (ev_u in _norm_tk(pe) or _norm_tk(pe) in ev_u) and (dep_u in _norm_tk(pd) or _norm_tk(pd) in dep_u)), {})
+    ev_st = next((v for k, v in takim_stats.items() if ev_u and (ev_u in k or k in ev_u)), None)
+    dep_st = next((v for k, v in takim_stats.items() if dep_u and (dep_u in k or k in dep_u)), None)
+    piyasa = dict(
+        next(
+            (v for (pe, pd), v in piyasa_map.items() if (ev_u in pe or pe in ev_u) and (dep_u in pd or pd in dep_u)),
+            {},
+        )
+    )
+
     _sb = _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str)
     if _sb:
         if not piyasa.get("ms1") and _sb.get("gercek_ms1", 0) > 1.01:
             piyasa["ms1"] = _sb["gercek_ms1"]
         if not piyasa.get("ms2") and _sb.get("gercek_ms2", 0) > 1.01:
             piyasa["ms2"] = _sb["gercek_ms2"]
+        if not piyasa.get("msx") and _sb.get("gercek_msx", 0) > 1.01:
+            piyasa["msx"] = _sb["gercek_msx"]
         if not piyasa.get("barem") and _sb.get("gercek_barem", 0) > 0:
             piyasa["barem"] = _sb["gercek_barem"]
+
     ev_guc = _kayit_orani(ev_rec)
     dep_guc = _kayit_orani(dep_rec)
     ana_tercih, barem_tercih = "PAS GEC", "Barem Pas Gec"
+    guven, barem_guven, b_oran = 50, 50, 0.0
+    _baski_etiket = ""
+
+    _dinamik_esik = 62
+    try:
+        if os.path.exists("sistem_versiyon.json"):
+            with open("sistem_versiyon.json", "r", encoding="utf-8") as _fv:
+                _dinamik_esik = int(json.load(_fv).get("esik", 62))
+    except Exception:
+        pass
+
     if spor == "Futbol":
         lig_ort_gol = 1.35
         if ev_st and dep_st:
@@ -221,20 +370,29 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             _lvl_dp = 1.28 if dep_lvl < ev_lvl else (0.78 if dep_lvl > ev_lvl else 1.0)
             lam_ev = max(0.35, min(3.5, ((ev_att / lig_ort_gol) * (dep_yed / lig_ort_gol) * lig_ort_gol) * 1.08 * _lvl_ev))
             lam_dep = max(0.30, min(3.1, ((dep_att / lig_ort_gol) * (ev_yed / lig_ort_gol) * lig_ort_gol) * 0.94 * _lvl_dp))
-            veri_kaynagi = "Poisson · Cift Takim Lig + Kademe Verisi"
         elif ev_rec and dep_rec and (ev_rec != dep_rec):
             lam_ev = max(0.45, min(2.6, 1.05 + (ev_guc - dep_guc) * 1.15 + 0.15))
             lam_dep = max(0.40, min(2.4, 1.00 + (dep_guc - ev_guc) * 1.10))
-            veri_kaynagi = "Poisson · Form Modeli"
         else:
-            return {"karar": "⚠️ VERİ EKSİK (Alt Lig)", "ozet_satir": "⚠️ Veri Eksik (Alt Lig)", "tercih": "PAS GEÇ (Veri Eksik)", "guven": 0, "oran_bilgi": "Veri Eksik", "ev": 0.0, "barem": "Veri Eksik", "kaynak": "Eksik Veri Koruması"}
-        _baski_etiket = ""
-        _sb = _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str)
+            return {
+                "ana_tercih": "PAS GEC (Veri Eksik)",
+                "guven": 45,
+                "barem_tercih": "Veri Eksik",
+                "barem_guven": 45,
+                "deger_puani": 3.5,
+                "ozet_satir": "⚠️ Veri Eksik (Alt Lig) | PAS GEÇ",
+                "karar_etiket": "⚪ PAS GEÇ (Veri Eksik)",
+                "oran_sutun": "%45 · Oran Yok",
+                "ev_sutun": "—",
+                "tuzak_notu": "Alt lig / eksik istatistik verisi.",
+            }
+
         if _sb:
             if _sb.get("ev_eksik", 0) > 0:
                 lam_ev = round(lam_ev * max(0.75, 1.0 - (_sb["ev_eksik"] * 0.04)), 2)
             if _sb.get("dep_eksik", 0) > 0:
                 lam_dep = round(lam_dep * max(0.75, 1.0 - (_sb["dep_eksik"] * 0.04)), 2)
+
             if state == "pre" and (_sb.get("ev_eksik", 0) > 0 or _sb.get("dep_eksik", 0) > 0):
                 _baski_etiket = f"🩺 Eksik: {_sb['ev_eksik']}-{_sb['dep_eksik']}"
             elif state == "in":
@@ -255,10 +413,10 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 _olay_ek = f" | ⚡ {_sb['son_olay']}" if _sb.get("son_olay") else ""
                 _deg_ek = f" | 🔄 {_sb['degisiklik']} Değ." if _sb.get("degisiklik", 0) > 0 else ""
                 _baski_etiket = f"Şut:{int(_sb['ev_isabet'])}-{int(_sb['dep_isabet'])} K:{int(_sb['ev_korner'])}-{int(_sb['dep_korner'])}{_deg_ek}{_olay_ek}"
+
         bek_gol = round(lam_ev + lam_dep, 2)
-        import re as _re
         _dm_str = str(durum_detay or "")
-        _dk_m = _re.search("([0-9]+)", _dm_str)
+        _dk_m = re.search(r"([0-9]+)", _dm_str)
         _dk = int(_dk_m.group(1)) if _dk_m else (45 if "HT" in _dm_str.upper() else 30)
         _kalan = max(0.08, min(0.95, (90.0 - min(88, _dk)) / 90.0)) if state == "in" else 1.0
         _c_ev = ev_skor if state == "in" else 0
@@ -284,34 +442,32 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         yz2 = int(round(p2 * 100))
         yz_ust = int(round(p_ust25 * 100))
         yz_alt = max(5, 100 - yz_ust)
-        bek_gol = round(lam_ev + lam_dep, 2)
 
-        _ev_eks = int((_sb or dict()).get("ev_eksik", 0))
-        _dep_eks = int((_sb or dict()).get("dep_eksik", 0))
-        _denk_mac = (state == "pre" and abs(lam_ev - lam_dep) < 0.45)
-        _dinamik_esik = 62
-        try:
-            import os as _os_v, json as _js_v
-            if _os_v.path.exists("sistem_versiyon.json"):
-                _dinamik_esik = int(_js_v.load(open("sistem_versiyon.json", "r", encoding="utf-8")).get("esik", 62))
-        except Exception:
-            pass
+        _ev_eks = int((_sb or {}).get("ev_eksik", 0))
+        _dep_eks = int((_sb or {}).get("dep_eksik", 0))
+        _denk_mac = state == "pre" and abs(lam_ev - lam_dep) < 0.45
+
         if yz1 >= _dinamik_esik and _ev_eks < 2 and not _denk_mac:
             ana_tercih, guven, b_oran = f"{ev_ad} Kazanir (MS 1)", yz1, piyasa.get("ms1", 0.0)
         elif yz2 >= _dinamik_esik and _dep_eks < 2 and not _denk_mac:
             ana_tercih, guven, b_oran = f"{dep_ad} Kazanir (MS 2)", yz2, piyasa.get("ms2", 0.0)
-        if yz1 >= 62 and _ev_eks < 2 and not _denk_mac:
-            ana_tercih, guven, b_oran = f"{ev_ad} Kazanir (MS 1)", yz1, piyasa.get("ms1", 0.0)
-        elif yz2 >= 62 and _dep_eks < 2 and not _denk_mac:
-            ana_tercih, guven, b_oran = f"{dep_ad} Kazanir (MS 2)", yz2, piyasa.get("ms2", 0.0)
         elif (yz1 + yzx) >= 75 and yz1 >= 42 and _ev_eks < 2 and not _denk_mac:
-            _cs1x = round(1.0 / ((1.0 / piyasa["ms1"]) + (1.0 / piyasa["msx"])), 2) if piyasa.get("ms1", 0) > 1.01 and piyasa.get("msx", 0) > 1.01 else 0.0
+            _cs1x = (
+                round(1.0 / ((1.0 / piyasa["ms1"]) + (1.0 / piyasa["msx"])), 2)
+                if piyasa.get("ms1", 0) > 1.01 and piyasa.get("msx", 0) > 1.01
+                else 0.0
+            )
             ana_tercih, guven, b_oran = f"{ev_ad} Yenilmez (1X)", min(84, yz1 + yzx), _cs1x
         elif (yz2 + yzx) >= 75 and yz2 >= 42 and _dep_eks < 2 and not _denk_mac:
-            _cs2x = round(1.0 / ((1.0 / piyasa["ms2"]) + (1.0 / piyasa["msx"])), 2) if piyasa.get("ms2", 0) > 1.01 and piyasa.get("msx", 0) > 1.01 else 0.0
+            _cs2x = (
+                round(1.0 / ((1.0 / piyasa["ms2"]) + (1.0 / piyasa["msx"])), 2)
+                if piyasa.get("ms2", 0) > 1.01 and piyasa.get("msx", 0) > 1.01
+                else 0.0
+            )
             ana_tercih, guven, b_oran = f"{dep_ad} Yenilmez (X2)", min(84, yz2 + yzx), _cs2x
         else:
             ana_tercih, guven, b_oran = f"PAS GEC (MS1:%{yz1} X:%{yzx} MS2:%{yz2})", max(yz1, yzx, yz2), 0.0
+
         if state == "in" and (ev_skor + dep_skor) >= 2:
             canli_hat = (ev_skor + dep_skor) + 0.5
             _kalan_gol = round(bek_gol * _kalan, 2)
@@ -325,16 +481,12 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             else:
                 barem_tercih, barem_guven = f"Canli Barem Pas Gec (Proj: {_canli_proj})", max(_yz_canli_u, 100 - _yz_canli_u)
         elif yz_ust >= 58:
-            barem_tercih = f"2.5 UST (Beklenti: {bek_gol} gol)"
-            barem_guven = yz_ust
+            barem_tercih, barem_guven = f"2.5 UST (Beklenti: {bek_gol} gol)", yz_ust
         elif yz_alt >= 58:
-            barem_tercih = f"2.5 ALT (Beklenti: {bek_gol} gol)"
-            barem_guven = yz_alt
+            barem_tercih, barem_guven = f"2.5 ALT (Beklenti: {bek_gol} gol)", yz_alt
         else:
-            barem_tercih = f"Barem Pas Gec (Beklenti: {bek_gol} gol)"
-            barem_guven = max(yz_ust, yz_alt)
-
-    else:
+            barem_tercih, barem_guven = f"Barem Pas Gec (Beklenti: {bek_gol} gol)", max(yz_ust, yz_alt)
+            else:
         is_nba = "NBA" in str(lig_adi).upper()
         lig_ort = 113.5 if is_nba else 82.5
         sigma_fark = 11.5 if is_nba else 9.5
@@ -348,24 +500,29 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             if is_nba and (bek_ev < 95.0 or bek_dep < 95.0):
                 bek_ev = max(104.0, lig_ort + ((ev_guc - dep_guc) * 9.0) + 2.5)
                 bek_dep = max(102.0, lig_ort - ((ev_guc - dep_guc) * 9.0) - 1.5)
-            veri_kaynagi = "Normal Dagilim + Son 6 Mac"
         else:
             fark_puan = (ev_guc - dep_guc) * (18.0 if is_nba else 14.0) + (2.8 if is_nba else 2.2)
             bek_ev = lig_ort + (fark_puan / 2.0)
             bek_dep = lig_ort - (fark_puan / 2.0)
-            veri_kaynagi = "Normal Dagilim + Form Modeli"
 
         bek_fark = bek_ev - bek_dep
         bek_top = round(bek_ev + bek_dep, 1)
-        _b_kalan = 1.0
+
         if state == "in" and (ev_skor + dep_skor) > 0:
-            import re as _re_dk
             _dm_b = str(durum_detay or "").upper()
             _per_sure = 12.0 if is_nba else 10.0
             _toplam_sure = _per_sure * 4.0
-            _p_no = 4 if ("4P" in _dm_b or "4TH" in _dm_b or "Q4" in _dm_b) else (3 if ("3P" in _dm_b or "3RD" in _dm_b or "Q3" in _dm_b) else (2 if ("2P" in _dm_b or "2ND" in _dm_b or "Q2" in _dm_b or "HALF" in _dm_b or "DEVRE" in _dm_b) else 1))
-            _m_saat = _re_dk.search(r"(\d{1,2}):(\d{2})", _dm_b)
-            _m_sn = _re_dk.search(r"(?:^|\s)(\d{1,2}\.\d+)\s*-", _dm_b)
+            _p_no = (
+                4
+                if ("4P" in _dm_b or "4TH" in _dm_b or "Q4" in _dm_b)
+                else (
+                    3
+                    if ("3P" in _dm_b or "3RD" in _dm_b or "Q3" in _dm_b)
+                    else (2 if ("2P" in _dm_b or "2ND" in _dm_b or "Q2" in _dm_b or "HALF" in _dm_b or "DEVRE" in _dm_b) else 1)
+                )
+            )
+            _m_saat = re.search(r"(\d{1,2}):(\d{2})", _dm_b)
+            _m_sn = re.search(r"(?:^|\s)(\d{1,2}\.\d+)\s*-", _dm_b)
             if "HALF" in _dm_b or "DEVRE" in _dm_b:
                 _gecen_dk = _per_sure * 2.0
             elif "SONU" in _dm_b or "END" in _dm_b:
@@ -378,6 +535,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 _gecen_dk = ((_p_no - 1) * _per_sure) + max(0.5, _per_sure - _kalan_per_dk)
             else:
                 _gecen_dk = (_p_no - 0.5) * _per_sure
+
             _gecen_dk = max(1.0, min(_toplam_sure - 1.0, _gecen_dk))
             _kalan_dk = max(1.0, _toplam_sure - _gecen_dk)
             _canli_hiz = (ev_skor + dep_skor) / _gecen_dk
@@ -388,24 +546,38 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             bek_fark = (ev_skor - dep_skor) + ((bek_ev - bek_dep) * _b_kalan)
             sigma_fark = max(4.0, round(sigma_fark * math.sqrt(_b_kalan), 1))
             sigma_top = max(5.0, round(sigma_top * math.sqrt(_b_kalan), 1))
+        else:
+            _canli_hiz, _sezon_hiz = 0.0, 0.0
 
         p1 = 1.0 - _normal_cdf(0.0, bek_fark, sigma_fark)
         yz1 = int(round(p1 * 100))
         yz2 = max(5, 100 - yz1)
 
-        if yz1 >= 60:
+        if yz1 >= max(60, _dinamik_esik - 2):
             ana_tercih, guven, b_oran = f"{ev_ad} Kazanir (MS 1)", yz1, piyasa.get("ms1", 0.0)
-        elif yz2 >= 60:
+        elif yz2 >= max(60, _dinamik_esik - 2):
             ana_tercih, guven, b_oran = f"{dep_ad} Kazanir (MS 2)", yz2, piyasa.get("ms2", 0.0)
         else:
             ana_tercih, guven, b_oran = f"PAS GEC (MS1:%{yz1} MS2:%{yz2})", max(yz1, yz2), 0.0
+            piyasa_hat = float(piyasa.get("barem") or 0.0)
+        aktif_hat = (
+            piyasa_hat
+            if piyasa_hat > 0
+            else (
+                round(bek_top - 3.5) + 0.5
+                if bek_top >= (231.0 if is_nba else 163.0)
+                else round(bek_top + 3.5) - 0.5
+            )
+        )
 
-        piyasa_hat = float(piyasa.get("barem") or 0.0)
-        aktif_hat = piyasa_hat if piyasa_hat > 0 else (round(bek_top - 3.5) + 0.5 if bek_top >= (231.0 if is_nba else 163.0) else round(bek_top + 3.5) - 0.5)
         if state == "in" and (ev_skor + dep_skor) > 0:
             _sezon_top = round(bek_ev + bek_dep, 1)
             _canli_piyasa_gecerli = piyasa_hat > 0 and abs(piyasa_hat - bek_top) <= 18.0 and abs(piyasa_hat - _sezon_top) > 1.5
-            canli_hat = piyasa_hat if _canli_piyasa_gecerli else (round(bek_top - 2.5) + 0.5 if _canli_hiz > _sezon_hiz else round(bek_top + 2.5) - 0.5)
+            canli_hat = (
+                piyasa_hat
+                if _canli_piyasa_gecerli
+                else (round(bek_top - 2.5) + 0.5 if _canli_hiz > _sezon_hiz else round(bek_top + 2.5) - 0.5)
+            )
             _p_cu = 1.0 - _normal_cdf(canli_hat, bek_top, sigma_top)
             _yz_cu = int(round(_p_cu * 100))
             if _yz_cu >= 56:
@@ -414,9 +586,13 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 barem_tercih, barem_guven = f"Canli {canli_hat} ALT (Proj: {bek_top})", (100 - _yz_cu)
             else:
                 barem_tercih, barem_guven = f"Canli Pas Gec ({canli_hat} | Proj: {bek_top})", max(_yz_cu, 100 - _yz_cu)
-            
+
         if aktif_hat > 0 and "Canli" not in barem_tercih:
-            _b_hedef = (ev_ad if abs(aktif_hat - bek_ev) <= abs(aktif_hat - bek_dep) else dep_ad) if (is_nba and aktif_hat < 160.0) else "Maç Toplamı"
+            _b_hedef = (
+                (ev_ad if abs(aktif_hat - bek_ev) <= abs(aktif_hat - bek_dep) else dep_ad)
+                if (is_nba and aktif_hat < 160.0)
+                else "Maç Toplamı"
+            )
             _b_proj = bek_ev if _b_hedef == ev_ad else (bek_dep if _b_hedef == dep_ad else bek_top)
             _b_sigma = max(4.0, round(sigma_top * 0.65, 1)) if _b_hedef != "Maç Toplamı" else sigma_top
             p_ust = 1.0 - _normal_cdf(aktif_hat, _b_proj, _b_sigma)
@@ -427,35 +603,36 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 barem_tercih, barem_guven = f"{_b_hedef} {aktif_hat} ALT (Proj: {_b_proj})", (100 - yz_u)
             else:
                 barem_tercih, barem_guven = f"Barem Pas Gec ({_b_hedef} {aktif_hat} | Proj: {_b_proj})", max(yz_u, 100 - yz_u)
-        else:
+        elif "Canli" not in barem_tercih:
             barem_tercih = f"Barem Pas Gec (Projeksiyon: {bek_top} sayi)"
             barem_guven = 50
 
-    if spor != "Futbol":
-        _baski_etiket = ""
-        _sb_b = _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str)
-        if _sb_b:
-            if state == "pre" and (_sb_b.get("ev_eksik", 0) > 0 or _sb_b.get("dep_eksik", 0) > 0):
-                _baski_etiket = f"🩺 Eksik: {_sb_b['ev_eksik']}-{_sb_b['dep_eksik']}"
+        if _sb:
+            if state == "pre" and (_sb.get("ev_eksik", 0) > 0 or _sb.get("dep_eksik", 0) > 0):
+                _baski_etiket = f"🩺 Eksik: {_sb['ev_eksik']}-{_sb['dep_eksik']}"
             elif state == "in":
-                _olay_b = f" | ⚡ {_sb_b['son_olay']}" if _sb_b.get("son_olay") else ""
-                _baski_etiket = f"FG: %{_sb_b.get('ev_fg', 0):.0f}-%{ _sb_b.get('dep_fg', 0):.0f}{_olay_b}"
+                _olay_b = f" | ⚡ {_sb['son_olay']}" if _sb.get("son_olay") else ""
+                _baski_etiket = f"FG: %{_sb.get('ev_fg', 0):.0f}-%{ _sb.get('dep_fg', 0):.0f}{_olay_b}"
 
     _smart_etiket = ""
     try:
-        import os as _os_m, json as _js_m
-        if _os_m.path.exists("haftalik_arsiv.json"):
-            _ars = _js_m.load(open("haftalik_arsiv.json", "r", encoding="utf-8"))
+        if os.path.exists("haftalik_arsiv.json"):
+            with open("haftalik_arsiv.json", "r", encoding="utf-8") as _fa:
+                _ars = json.load(_fa)
             _lig_k = [x for x in _ars[-50:] if x.get("lig") == lig_adi]
             if len(_lig_k) >= 4:
                 _isabet = sum(1 for x in _lig_k if x.get("tuttu")) / len(_lig_k)
                 guven = min(92, max(45, guven + (2 if _isabet >= 0.68 else (-4 if _isabet < 0.45 else 0))))
         if state == "pre" and b_oran and b_oran > 1.01 and "PAS GEC" not in ana_tercih:
-            _oh = _js_m.load(open("oran_hafizasi.json", "r", encoding="utf-8")) if _os_m.path.exists("oran_hafizasi.json") else {}
+            _oh = {}
+            if os.path.exists("oran_hafizasi.json"):
+                with open("oran_hafizasi.json", "r", encoding="utf-8") as _fo:
+                    _oh = json.load(_fo)
             _mk = f"{tarih_str}_{ev_ad}_{dep_ad}_{ana_tercih}"
             if _mk not in _oh:
                 _oh[_mk] = b_oran
-                _js_m.dump(dict(list(_oh.items())[-250:]), open("oran_hafizasi.json", "w", encoding="utf-8"))
+                with open("oran_hafizasi.json", "w", encoding="utf-8") as _fo:
+                    json.dump(dict(list(_oh.items())[-250:]), _fo)
             else:
                 _ilk_or = float(_oh[_mk])
                 if _ilk_or > 1.01 and ((_ilk_or - b_oran) / _ilk_or) >= 0.06:
@@ -467,10 +644,9 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     except Exception:
         pass
 
-    canli_mi = (state == "in")
+    canli_mi = state == "in"
     if canli_mi:
         b_oran = 0.0
-    adil_oran = round(100.0 / max(10, guven), 2)
     pas_mi = "PAS GEC" in ana_tercih
     ev_yuzde = round(((guven / 100.0) * b_oran - 1.0) * 100, 1) if (b_oran and b_oran > 1.01) else 0.0
     askida_mi = bool(b_oran and b_oran > 1.01 and ev_yuzde > 40.0)
@@ -489,9 +665,20 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         karar_etiket = "🔵 İSTATİSTİK ÜSTÜN"
 
     oran_sutun = f"%{guven} · Büro {b_oran}" if (b_oran and b_oran > 1.01) else f"%{guven} · Oran Yok"
-    ev_sutun = "📡 Canlı Akış" if canli_mi else ("⚠️ Askıda" if askida_mi else (f"🔥 {ev_yuzde:+.1f}%" if ev_yuzde >= 2.0 else (f"{ev_yuzde:+.1f}%" if (b_oran and b_oran > 1.01) else "—")))
-    _kisa_brm = barem_tercih.replace(" (Beklenti:", " (").replace(" gol)", "g)").replace(" sayi)", "s)").replace("Barem Pas Gec", "Pas").replace("Canli Pas Gec", "Pas").replace("Canli ", "")
-    _kisa_saha = _baski_etiket.split(" | ⚡")[0].replace("Şut:", "Ş:").replace(" K:", " K:") if ("_baski_etiket" in locals() and _baski_etiket) else ""
+    ev_sutun = (
+        "📡 Canlı Akış"
+        if canli_mi
+        else ("⚠️ Askıda" if askida_mi else (f"🔥 {ev_yuzde:+.1f}%" if ev_yuzde >= 2.0 else (f"{ev_yuzde:+.1f}%" if (b_oran and b_oran > 1.01) else "—")))
+    )
+    _kisa_brm = (
+        barem_tercih.replace(" (Beklenti:", " (")
+        .replace(" gol)", "g)")
+        .replace(" sayi)", "s)")
+        .replace("Barem Pas Gec", "Pas")
+        .replace("Canli Pas Gec", "Pas")
+        .replace("Canli ", "")
+    )
+    _kisa_saha = _baski_etiket.split(" | ⚡")[0].replace("Şut:", "Ş:").replace(" K:", " K:") if _baski_etiket else ""
     barem_tam = f"{_kisa_brm} · {_kisa_saha}{_smart_etiket}" if _kisa_saha else f"{_kisa_brm}{_smart_etiket}"
     deger_puani = round(min(9.6, max(3.5, (guven / 10.0) - (1.8 if pas_mi else 0.0))), 1)
     ozet_satir = f"{karar_etiket} | {ana_tercih} ({oran_sutun}) | {barem_tam}"
@@ -506,4 +693,6 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         "karar_etiket": karar_etiket,
         "oran_sutun": oran_sutun,
         "ev_sutun": ev_sutun,
+        "tuzak_notu": "",
     }
+            
