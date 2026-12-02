@@ -182,7 +182,7 @@ def _canli_piyasa_oranlari_cek(odds_api_key):
         except Exception:
             continue
     return sozluk
-    @st.cache_data(ttl=1800, show_spinner=False)
+@st.cache_data(ttl=1800, show_spinner=False)
 def _espn_takim_hucum_savunma(tarih_str):
     veri = {}
     for y in set(_LIG_ESLESME.values()):
