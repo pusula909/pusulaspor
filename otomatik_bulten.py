@@ -232,11 +232,19 @@ def bulten_olustur_ve_gonder():
     for s_adi, lig_sozluk in TUM_LIGLER.items():
         for l_adi, l_yolu in lig_sozluk.items():
             try:
-                resp = (
-                    _el_get(tarih)
-                    if l_yolu == "euroleague_resmi"
-                    else requests.get(f"{url_basi}{l_yolu}/scoreboard?dates={tarih}", headers=basliklar, timeout=8).json()
-                )
+                _t_o = datetime.strptime(str(tarih), "%Y%m%d")
+                _dun_o = (_t_o - timedelta(days=1)).strftime("%Y%m%d")
+                _evs_o = []
+                for _q_o in ([_dun_o, str(tarih)] if s_adi == "Basketbol" else [str(tarih)]):
+                    _rq_o = _el_get(_q_o) if l_yolu == "euroleague_resmi" else requests.get(f"{url_basi}{l_yolu}/scoreboard?dates={_q_o}", headers=basliklar, timeout=8).json()
+                    for _e_o in _rq_o.get("events", list()):
+                        if _e_o.get("date"):
+                            _tr_o = (datetime.fromisoformat(str(_e_o["date"]).replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%Y%m%d")
+                            if _tr_o == str(tarih):
+                                _evs_o.append(_e_o)
+                        elif _q_o == str(tarih):
+                            _evs_o.append(_e_o)
+                resp = {"events": _evs_o}
                 for ev in resp.get("events", list()):
                     comp = ev.get("competitions", list()).pop(0)
                     t_list = comp.get("competitors", list())
