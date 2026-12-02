@@ -261,10 +261,13 @@ def _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str):
                 dep_eksik = len(inj_list[1].get("injuries") or []) if len(inj_list) >= 2 else 0
 
                 pick0 = ((sj.get("pickcenter") or comp0.get("odds") or [{}])[0])
-                gercek_ms1 = _am_to_dec((pick0.get("homeTeamOdds") or {}).get("moneyLine"))
-                gercek_ms2 = _am_to_dec((pick0.get("awayTeamOdds") or {}).get("moneyLine"))
-                gercek_msx = _am_to_dec((pick0.get("drawOdds") or {}).get("moneyLine"))
-                gercek_barem = float(pick0.get("overUnder") or 0.0)
+                _h_od = pick0.get("homeTeamOdds") or {}
+                _a_od = pick0.get("awayTeamOdds") or {}
+                _d_od = pick0.get("drawOdds") or {}
+                gercek_ms1 = _am_to_dec(_h_od.get("moneyLine") or (_h_od.get("current") or {}).get("moneyLine") or 0)
+                gercek_ms2 = _am_to_dec(_a_od.get("moneyLine") or (_a_od.get("current") or {}).get("moneyLine") or 0)
+                gercek_msx = _am_to_dec(_d_od.get("moneyLine") or (_d_od.get("current") or {}).get("moneyLine") or 0)
+                gercek_barem = float(pick0.get("overUnder") or (pick0.get("total") or {}).get("over", {}).get("line", 0) or 0.0)
 
                 s_ev, s_dep = {}, {}
                 if len(t_list) >= 2:
