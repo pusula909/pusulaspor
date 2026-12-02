@@ -1993,6 +1993,14 @@ else:
         st.markdown("".join(_kart_html), unsafe_allow_html=True)
         import os as _os_k, json as _js_k
         _karne_yol = "gunluk_performans_karne_v2.json"
+        if not _os_k.path.exists(_karne_yol) and not st.session_state.get("_kv_karne_cekildi"):
+            st.session_state["_kv_karne_cekildi"] = True
+            try:
+                _kv_r = requests.get("https://workers.dev", params={"karne_oku": "1"}, timeout=5)
+                if _kv_r.status_code == 200 and isinstance(_kv_r.json(), dict) and ("taraf" in _kv_r.json() or "barem" in _kv_r.json()):
+                    _js_k.dump(_kv_r.json(), open(_karne_yol, "w", encoding="utf-8"), ensure_ascii=False)
+            except Exception:
+                pass
         _kr_veri = _js_k.load(open(_karne_yol, "r", encoding="utf-8")) if _os_k.path.exists(_karne_yol) else {"taraf": {}, "barem": {}}
         _kr_veri.setdefault("taraf", {})
         _kr_veri.setdefault("barem", {})
