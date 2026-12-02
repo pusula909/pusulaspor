@@ -35,7 +35,7 @@ class PusulaAnalizBeyni:
 
         if q_key:
             q_url = "https://api." + "groq." + "com/openai/v1/chat/completions"
-            for m in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant", "gemma2-9b-it"):
+            for m in ("llama-3.1-8b-instant", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b", "llama-3.3-70b-versatile"):
                 try:
                     resp = requests.post(
                         q_url,
