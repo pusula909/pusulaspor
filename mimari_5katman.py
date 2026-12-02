@@ -209,7 +209,7 @@ def _espn_sinirsiz_oranlar(yol):
         return oran_map
     sp_k, lg_k = yol.split("/", 1)
     try:
-        u = "https://web.api." + "espn." + "com/apis/v2/scoreboard/header"
+        u = "https://" + "site." + "web.api." + "espn." + "com/apis/v2/scoreboard/header"
         r = requests.get(u, params={"sport": sp_k, "league": lg_k, "region": "us", "lang": "en"}, headers=_HDR, timeout=4)
         if r.status_code != 200:
             return oran_map
