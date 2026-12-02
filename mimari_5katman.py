@@ -98,7 +98,7 @@ def _norm_tk(s):
         .replace("BAYERN MUNCHEN", "BAYERN")
         .replace("COLOGNE", "KOLN")
     )
-    for ek in ("FC ", "CF ", "SC ", "AC ", "AS ", "SK ", "FK ", "JK ", " FC", " SK", " JK"):
+    for ek in ("AFC ", "VFL ", "VFB ", "FSV ", "TSG ", "SV ", "RB ", "1. ", "BORUSSIA ", "FORTUNA ", "EINTRACHT ", "BC ", "KK ", "CB ", "FC ", "CF ", "SC ", "AC ", "AS ", "SK ", "FK ", "JK ", " FC", " SK", " JK", " BC"):
         temiz = temiz.replace(ek, " ")
     return " ".join(temiz.split()).strip()
 
