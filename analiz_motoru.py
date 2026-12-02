@@ -17,7 +17,7 @@ class PusulaAnalizBeyni:
         q_key = str(self.groq_key or "").strip()
         son_hata = "API anahtari tanimli degil"
 
-        if g_key:
+        if g_key and g_key.startswith("AIza"):
             for m in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
                 try:
                     u = f"https://googleapis.com{m}:generateContent?key={g_key}"
@@ -360,7 +360,7 @@ class PusulaAnalizBeyni:
                 ]
             with DDGS() as ddgs:
                 for q in sorgular:
-                    sonuclar = list(ddgs.text(q, max_results=2))
+                    sonuclar = list(ddgs.text(q, max_results=1))
                     for s in sonuclar:
                         baslik = s.get("title", "")
                         ozet = s.get("body", "")
