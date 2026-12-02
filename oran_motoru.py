@@ -17,6 +17,9 @@ LIG_SPORT_ID = {
     "Turkiye Super Lig": 18,
 }
 
+_ESPN_SITE_BASE = "https://espn.com"
+_RUNDOWN_HOST = "://rapidapi.com"
+
 
 def _rapid_key_al():
     k = os.environ.get("RAPIDAPI_KEY", "").strip()
@@ -25,7 +28,7 @@ def _rapid_key_al():
             k = str(st.secrets.get("RAPIDAPI_KEY", "")).strip()
         except Exception:
             pass
-    return k or "3dcc052969msh6de1b2856f30599p144ecajsn0253f8249b50"
+    return k
 
 
 def _us_to_decimal(us_oran):
@@ -60,6 +63,9 @@ def _sport_id_bul(lig_adi):
 def gercek_oranlari_getir(lig_adi, lig_yolu=""):
     mac_sozluk = {}
     api_key = _rapid_key_al()
+    if not api_key:
+        return mac_sozluk
+
     sport_id = _sport_id_bul(lig_adi)
     simdi_utc = datetime.now(timezone.utc)
     tarihler = [
@@ -68,19 +74,19 @@ def gercek_oranlari_getir(lig_adi, lig_yolu=""):
     ]
     headers = {
         "X-RapidAPI-Key": api_key,
-        "X-RapidAPI-Host": "://rapidapi.com",
+        "X-RapidAPI-Host": _RUNDOWN_HOST,
     }
 
     for tarih_str in dict.fromkeys(tarihler):
         try:
-            u = f"https://rapidapi.com{sport_id}/events/{tarih_str}"
-            r = requests.get(u, headers=headers, params={"include": "scores,all_periods"}, timeout=9)
+            u = f"https://{_RUNDOWN_HOST}/sports/{sport_id}/events/{tarih_str}"
+            r = requests.get(u, headers=headers, params={"include": "scores,all_periods"}, timeout=8)
             if r.status_code != 200:
                 continue
 
-            for ev in r.json().get("events", list()):
+            for ev in r.json().get("events", []):
                 ev_ad, dep_ad = "", ""
-                for t in ev.get("teams_normalized", list()) or ev.get("teams", list()):
+                for t in ev.get("teams_normalized", []) or ev.get("teams", []):
                     if t.get("is_home"):
                         ev_ad = t.get("name", "")
                     elif t.get("is_away"):
@@ -91,7 +97,7 @@ def gercek_oranlari_getir(lig_adi, lig_yolu=""):
                 anahtar = f"{_isim_norm(ev_ad)}_{_isim_norm(dep_ad)}"
                 lines = ev.get("lines", {}) or {}
                 ms1, msx, ms2, barem, ust, alt, hdp = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-                tum_baremler = list()
+                tum_baremler = []
 
                 for _bk_id, ln in lines.items():
                     ml = ln.get("moneyline", {}) or {}
@@ -150,21 +156,22 @@ def _espn_yedek_oran(lig_adi, ev_ad, dep_ad):
     }
     yol = yol_map.get(lig_adi)
     if not yol:
-        if "nba" in str(lig_adi).lower():
+        l_low = str(lig_adi).lower()
+        if "nba" in l_low:
             yol = "basketball/nba"
-        elif any(k in str(lig_adi).lower() for k in ("premier", "ingiltere")):
+        elif any(k in l_low for k in ("premier", "ingiltere")):
             yol = "soccer/eng.1"
-        elif "la liga" in str(lig_adi).lower() or "ispanya" in str(lig_adi).lower():
+        elif "la liga" in l_low or "ispanya" in l_low:
             yol = "soccer/esp.1"
-        elif "bundesliga" in str(lig_adi).lower() or "almanya" in str(lig_adi).lower():
+        elif "bundesliga" in l_low or "almanya" in l_low:
             yol = "soccer/ger.1"
-        elif "serie a" in str(lig_adi).lower() or "italya" in str(lig_adi).lower():
+        elif "serie a" in l_low or "italya" in l_low:
             yol = "soccer/ita.1"
-        elif "ligue 1" in str(lig_adi).lower() or "fransa" in str(lig_adi).lower():
+        elif "ligue 1" in l_low or "fransa" in l_low:
             yol = "soccer/fra.1"
-        elif "sampiyonlar" in str(lig_adi).lower() or "champions" in str(lig_adi).lower():
+        elif "sampiyonlar" in l_low or "champions" in l_low:
             yol = "soccer/uefa.champions"
-        elif "super lig" in str(lig_adi).lower() or "turkiye" in str(lig_adi).lower():
+        elif "super lig" in l_low or "turkiye" in l_low:
             yol = "soccer/tur.1"
 
     aranacak_yollar = [yol] if yol else [
@@ -184,25 +191,25 @@ def _espn_yedek_oran(lig_adi, ev_ad, dep_ad):
         for g in (0, 1, -1):
             t_str = (simdi + timedelta(days=g)).strftime("%Y%m%d")
             try:
-                r = requests.get(f"https://espn.com{y}/scoreboard?dates={t_str}", timeout=7).json()
-                for ev in r.get("events", list()):
-                    comp = ev.get("competitions", list(({},))).pop(0)
-                    taks = comp.get("competitors", list())
+                r = requests.get(f"{_ESPN_SITE_BASE}{y}/scoreboard?dates={t_str}", timeout=6).json()
+                for ev in r.get("events", []):
+                    comp = (ev.get("competitions") or [{}])[0]
+                    taks = comp.get("competitors", [])
                     if len(taks) < 2:
                         continue
                     h_ad = next((t.get("team", {}).get("displayName", "") for t in taks if t.get("homeAway") == "home"), "")
                     a_ad = next((t.get("team", {}).get("displayName", "") for t in taks if t.get("homeAway") == "away"), "")
                     hn, an = _isim_norm(h_ad), _isim_norm(a_ad)
                     if (k1[:4] and k1[:4] in hn) and (k2[:4] and k2[:4] in an):
-                        odds_list = comp.get("odds", list())
+                        odds_list = comp.get("odds", [])
                         if not odds_list:
                             ev_id = ev.get("id", "")
                             if ev_id:
-                                sum_r = requests.get(f"https://espn.com{y}/summary?event={ev_id}", timeout=6).json()
-                                odds_list = sum_r.get("pickcenter", list())
+                                sum_r = requests.get(f"{_ESPN_SITE_BASE}{y}/summary?event={ev_id}", timeout=5).json()
+                                odds_list = sum_r.get("pickcenter", [])
                         if not odds_list:
                             continue
-                        od = odds_list.pop(0)
+                        od = odds_list[0]
                         barem = float(od.get("overUnder", 0) or 0)
                         hdp = float(od.get("spread", 0) or 0)
                         ms1 = _us_to_decimal(od.get("homeTeamOdds", {}).get("moneyLine", 0))
@@ -219,52 +226,12 @@ def _espn_yedek_oran(lig_adi, ev_ad, dep_ad):
                                 "ust": 1.88,
                                 "alt": 1.88,
                                 "handikap": hdp,
-                                "tum_baremler": [{"barem": barem, "ust": 1.88, "alt": 1.88}] if barem > 0 else list(),
+                                "tum_baremler": [{"barem": barem, "ust": 1.88, "alt": 1.88}] if barem > 0 else [],
                             }
             except Exception:
                 continue
     return None
-    k1 = _isim_norm(ev_ad)
-    k2 = _isim_norm(dep_ad)
-    simdi = datetime.now(timezone.utc)
-    for g in (0, 1, -1):
-        t_str = (simdi + timedelta(days=g)).strftime("%Y%m%d")
-        try:
-            r = requests.get(f"https://espn.com{yol}/scoreboard?dates={t_str}", timeout=7).json()
-            for ev in r.get("events", list()):
-                comp = ev.get("competitions", list(({},))).pop(0)
-                taks = comp.get("competitors", list())
-                if len(taks) < 2:
-                    continue
-                h_ad = next((t.get("team", {}).get("displayName", "") for t in taks if t.get("homeAway") == "home"), "")
-                a_ad = next((t.get("team", {}).get("displayName", "") for t in taks if t.get("homeAway") == "away"), "")
-                hn, an = _isim_norm(h_ad), _isim_norm(a_ad)
-                if (k1[:4] and k1[:4] in hn) and (k2[:4] and k2[:4] in an):
-                    odds_list = comp.get("odds", list())
-                    if not odds_list:
-                        continue
-                    od = odds_list.pop(0)
-                    barem = float(od.get("overUnder", 0) or 0)
-                    hdp = float(od.get("spread", 0) or 0)
-                    ms1 = _us_to_decimal(od.get("homeTeamOdds", {}).get("moneyLine", 0))
-                    ms2 = _us_to_decimal(od.get("awayTeamOdds", {}).get("moneyLine", 0))
-                    msx = _us_to_decimal(od.get("drawOdds", {}).get("moneyLine", 0))
-                    if barem > 0 or ms1 > 0 or ms2 > 0:
-                        return {
-                            "ev": h_ad,
-                            "dep": a_ad,
-                            "ms1": ms1,
-                            "msx": msx,
-                            "ms2": ms2,
-                            "barem": barem,
-                            "ust": 1.88,
-                            "alt": 1.88,
-                            "handikap": hdp,
-                            "tum_baremler": [{"barem": barem, "ust": 1.88, "alt": 1.88}] if barem > 0 else list(),
-                        }
-        except Exception:
-            continue
-    return None
+
 
 def mac_oran_bul(lig_adi, ev_ad, dep_ad, lig_yolu="", ev_skor=0, dep_skor=0, state="pre", dakikastr=""):
     maclar = gercek_oranlari_getir(lig_adi, lig_yolu)
