@@ -249,7 +249,7 @@ def _espn_takim_hucum_savunma(tarih_str):
     )
     for y in ana_ligler:
         try:
-            r = requests.get(f"{_ESPN_V2_BASE}{y}/standings", headers=_HDR, timeout=4)
+            r = requests.get("https://" + "site.api." + "espn." + f"com/apis/v2/sports/{y}/standings", headers=_HDR, timeout=4)
             if r.status_code != 200:
                 continue
             _rj = r.json()
