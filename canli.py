@@ -1929,21 +1929,7 @@ else:
             except Exception:
                 continue
 
-    if True:
-        _firsats = [x for x in banko_havuzu if "PAS GEC" not in str(x.get("ozet", "")) and "ASKIDA" not in str(x.get("ozet", "")) and int(x.get("guven_int", 0)) >= 62]
-        en_iyi_kartlar = sorted(_firsats, key=lambda x: (1 if "DEĞERLİ FIRSAT" in str(x.get("ozet", "")) else 0, int(x.get("guven_int", 0))), reverse=True)[:3]
-        if maclar and en_iyi_kartlar:
-            st.subheader(f"🎯 Günün En Keskin {len(en_iyi_kartlar)} Seçimi (Sniper Vitrini)")
-            cols = st.columns(len(en_iyi_kartlar))
-            for i, k in enumerate(en_iyi_kartlar):
-                with cols[i].container(border=True):
-                    st.markdown(f"**🏆 {k['mac']}**")
-                    st.caption(f"Lig: {k['lig']} | {k['guven']}")
-                    ai_rapor = beyin.ai_karar_ve_onay(spor, k["lig"], k["ev"], k["dep"], k["ozet"], k.get("saha", ""), yol=k.get("yol", ""))
-                    _temiz_ai = str(ai_rapor or "")
-                    if not _temiz_ai or any(x in _temiz_ai.lower() for x in ("rate limit", "yanit detayi", "yanıt detayı", "chatcmpl", "chat.completion", "error", "yardimci olamiyorum", "yardımcı olamıyorum")):
-                        _temiz_ai = f"📊 Sistem Analizi ({k['ev']} - {k['dep']}): {k['ozet']} — Canlı veri ve olasılık motoru bu karşılaşmayı günün öne çıkan istatistiksel fırsatları arasına aldı."
-                    st.info(_temiz_ai)
+    
 
         st.markdown("""
         <style>
