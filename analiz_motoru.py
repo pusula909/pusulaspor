@@ -35,9 +35,9 @@ class PusulaAnalizBeyni:
 
         if q_key:
             q_url = "https://groq.com"
-            for m in ("llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+            for m in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant", "gemma2-9b-it"):
                 try:
-                    r = requests.post(
+                    resp = requests.post(
                         q_url,
                         headers={"Authorization": f"Bearer {q_key}", "Content-Type": "application/json"},
                         json={
@@ -47,7 +47,18 @@ class PusulaAnalizBeyni:
                             "max_tokens": max_tokens,
                         },
                         timeout=15,
-                    ).json()
+                    )
+                    if resp.status_code != 200:
+                        son_hata = f"HTTP {resp.status_code}: {resp.text[:100]}"
+                        continue
+                    r = resp.json()
+                    secenekler = r.get("choices", [])
+                    if secenekler:
+                        txt = secenekler[0].get("message", {}).get("content", "").strip()
+                        if txt:
+                            return txt
+                except Exception as e:
+                    son_hata = str(e)[:140]
                     secenekler = r.get("choices", [])
                     if secenekler:
                         txt = secenekler[0].get("message", {}).get("content", "").strip()
