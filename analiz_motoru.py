@@ -1,13 +1,8 @@
-import os
 import json
+import os
+import re
 from datetime import datetime, timedelta, timezone
 import requests
-
-try:
-    from google import genai
-    GEMINI_AKTIF = True
-except Exception:
-    GEMINI_AKTIF = False
 
 
 class PusulaAnalizBeyni:
@@ -16,45 +11,52 @@ class PusulaAnalizBeyni:
         self.groq_key = (groq_key or os.environ.get("GROQ_KEY", "")).strip()
         self.arsiv_dosya = "haftalik_arsiv.json"
         self.evrim_dosya = "ai_evrim_hafizasi.json"
+
     def _ai_sor(self, prompt, max_tokens=450):
         g_key = str(self.gemini_key or "").strip()
         q_key = str(self.groq_key or "").strip()
-        son_hata = "Bilinmiyor"
+        son_hata = "API anahtari tanimli degil"
+
         if g_key:
-            g_host = ".".join(["generativelanguage", "googleapis", "com"])
-            for m in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"):
+            for m in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
                 try:
-                    u = f"https://{g_host}/v1beta/models/{m}:generateContent?key={g_key}"
+                    u = f"https://googleapis.com{m}:generateContent?key={g_key}"
                     r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=15).json()
-                    adaylar = r.get("candidates", list())
+                    adaylar = r.get("candidates", [])
                     if adaylar:
-                        parcalar = adaylar.pop(0).get("content", {}).get("parts", list())
+                        parcalar = adaylar[0].get("content", {}).get("parts", [])
                         if parcalar:
-                            txt = parcalar.pop(0).get("text", "").strip()
+                            txt = parcalar[0].get("text", "").strip()
                             if txt:
                                 return txt
                     son_hata = str(r.get("error", {}).get("message", r))[:140]
                 except Exception as e:
                     son_hata = str(e)[:140]
+
         if q_key:
-            q_host = ".".join(["api", "groq", "com"])
-            q_url = f"https://{q_host}/openai/v1/chat/completions"
-            for m in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+            q_url = "https://groq.com"
+            for m in ("llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"):
                 try:
                     r = requests.post(
                         q_url,
                         headers={"Authorization": f"Bearer {q_key}", "Content-Type": "application/json"},
-                        json={"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": 0.3, "max_tokens": max_tokens},
+                        json={
+                            "model": m,
+                            "messages": [{"role": "user", "content": prompt}],
+                            "temperature": 0.3,
+                            "max_tokens": max_tokens,
+                        },
                         timeout=15,
                     ).json()
-                    secenekler = r.get("choices", list())
+                    secenekler = r.get("choices", [])
                     if secenekler:
-                        txt = secenekler.pop(0).get("message", {}).get("content", "").strip()
+                        txt = secenekler[0].get("message", {}).get("content", "").strip()
                         if txt:
                             return txt
                     son_hata = str(r.get("error", {}).get("message", r))[:140]
                 except Exception as e:
                     son_hata = str(e)[:140]
+
         return f"⚠️ AI Yanit Detayi: {son_hata}"
 
     def _evrim_hafizasi_oku(self):
@@ -65,6 +67,7 @@ class PusulaAnalizBeyni:
             except Exception:
                 pass
         return {"versiyon": 1, "son_guncelleme": "", "ogrenilen_kurallar": [], "lig_ayarlari": {}}
+
     def gece_kendini_gelistir(self):
         if not os.path.exists(self.arsiv_dosya):
             return ""
@@ -111,15 +114,15 @@ class PusulaAnalizBeyni:
         mevcut_kurallar = "\n".join(hafiza.get("ogrenilen_kurallar", [])[-8:])
 
         prompt = (
-            f"Sen kendi kendini gelistiren bir Spor Analiz Yapay Zekasisin.\n"
+            "Sen kendi kendini gelistiren bir Spor Analiz Yapay Zekasisin.\n"
             f"Son 15 tahmin sonucun:\n{ozet_metin}\n\n"
             f"Mevcut Kurallarin:\n{mevcut_kurallar}\n\n"
-            f"Gorevin: Yatan tahminlere bakarak kendine TEK CUMLELIK, somut ve yeni bir 'Kendi Kendini Duzeltme Kurali' yaz. Sadece yeni kurali yaz."
+            "Gorevin: Yatan tahminlere bakarak kendine TEK CUMLELIK, somut ve yeni bir 'Kendi Kendini Duzeltme Kurali' yaz. Sadece yeni kurali yaz."
         )
 
         yeni_kural = self._ai_sor(prompt, max_tokens=120)
         kurallar = hafiza.get("ogrenilen_kurallar", [])
-        if yeni_kural and len(yeni_kural) > 10:
+        if yeni_kural and len(yeni_kural) > 10 and not yeni_kural.startswith("⚠️"):
             kurallar.append(f"[{bugun_str}] {yeni_kural}")
 
         yeni_versiyon = hafiza.get("versiyon", 1) + 1
@@ -161,7 +164,7 @@ class PusulaAnalizBeyni:
         ev_yorgun=False,
         dep_yorgun=False,
         piyasa_tuzak_notu="",
-        kotu_hava=False
+        kotu_hava=False,
     ):
         ev_guc = self._oran_coz(ev_rec)
         dep_guc = self._oran_coz(dep_rec)
@@ -240,7 +243,7 @@ class PusulaAnalizBeyni:
         toplam_skor = ev_skor + dep_skor
         if spor_turu == "Futbol":
             if state == "in":
-                barem_tercih = f"Canli (toplam_skor + 0.5) UST"
+                barem_tercih = f"Canli {toplam_skor + 0.5} UST"
                 barem_guven = min(82, int(60 + (ev_net + dep_net) * 14))
             elif ev_net >= 0.58 and dep_net >= 0.54 and not kotu_hava:
                 barem_tercih = "Toplam 2.5 UST"
@@ -260,11 +263,9 @@ class PusulaAnalizBeyni:
                 oynanan_dk = top_dk * 0.5
                 try:
                     kalan_p_dk = 0.0
-                    if ":" in s_alt:
-                        parca = s_alt.split("-").strip() if "-" in s_alt else s_alt.split("").strip()
-                        if ":" in parca:
-                            dak, san = parca.split(":")[:2]
-                            kalan_p_dk = float(dak) + (float(san) / 60.0)
+                    m_saat = re.search(r"(\d{1,2}):(\d{2})", s_alt)
+                    if m_saat:
+                        kalan_p_dk = float(m_saat.group(1)) + (float(m_saat.group(2)) / 60.0)
                     if any(k in s_alt for k in ("half", "ht", "iy")):
                         oynanan_dk = per_dk * 2
                     elif any(k in s_alt for k in ("end of 1st", "1. ceyrek sonu")):
@@ -316,7 +317,6 @@ class PusulaAnalizBeyni:
             "dep_guc_yuzde": int(dep_net * 100),
         }
     def _karne_oz_ogrenme_ozeti(self, lig_adi):
-    
         try:
             if not os.path.exists("haftalik_arsiv.json"):
                 return "Henuz yeterli gecmis karne verisi yok."
@@ -329,21 +329,21 @@ class PusulaAnalizBeyni:
             lig_maclar = [k for k in arsiv if k.get("lig", "").lower() == str(lig_adi).lower()]
             yatan_ornekler = [
                 f"{k.get('mac')} ({k.get('tahmin')} -> Skor {k.get('skor')})"
-                for k in arsiv[-25:] if not k.get("tuttu")
+                for k in arsiv[-25:]
+                if not k.get("tuttu")
             ][-3:]
-            ozet = f"Genel AI Karnesi: {genel_top} macta {genel_hit} isabet (%{int((genel_hit/genel_top)*100)}). "
+            ozet = f"Genel AI Karnesi: {genel_top} macta {genel_hit} isabet (%{int((genel_hit / genel_top) * 100)}). "
             if lig_maclar:
                 l_hit = sum(1 for k in lig_maclar if k.get("tuttu"))
-                ozet += f"{lig_adi} ligi ozelinde {len(lig_maclar)} macta {l_hit} isabet (%{int((l_hit/len(lig_maclar))*100)}). "
+                ozet += f"{lig_adi} ligi ozelinde {len(lig_maclar)} macta {l_hit} isabet (%{int((l_hit / len(lig_maclar)) * 100)}). "
             if yatan_ornekler:
                 ozet += f"Son yatan tuzak ornekleri: {', '.join(yatan_ornekler)}."
             return ozet
         except Exception:
             return "Karne verisi okunamadi."
-        return "Karne verisi okunamadi."
 
     def canli_web_istihbarati(self, ev_ad, dep_ad, spor_turu):
-        bulgular = list()
+        bulgular = []
         try:
             from duckduckgo_search import DDGS
             if spor_turu == "Basketbol":
@@ -368,18 +368,25 @@ class PusulaAnalizBeyni:
                             bulgular.append(f"- {baslik}: {ozet[:175]}")
         except Exception:
             pass
-            return "\n".join(bulgular[:7]) if bulgular else "Canli web aramasinda ek son dakika kadro/ilk 11 haberi bulunamadi."
+        return "\n".join(bulgular[:7]) if bulgular else "Canli web aramasinda ek son dakika kadro/ilk 11 haberi bulunamadi."
 
     def ai_karar_ve_onay(self, spor_turu, lig_adi, ev_ad, dep_ad, analiz_ozeti, saha_verisi="", yol="", event_id=""):
         hakem_bilgi = ""
         try:
             import hakem_analiz as _hk_ana
-            hakem_bilgi = _hk_ana.mac_hakem_verisi_cek("https://espn.com", yol, event_id, {"User-Agent": "Mozilla/5.0"}, ev_ad, dep_ad)
+            hakem_bilgi = _hk_ana.mac_hakem_verisi_cek(
+                "https://espn.com",
+                yol,
+                event_id,
+                {"User-Agent": "Mozilla/5.0"},
+                ev_ad,
+                dep_ad,
+            )
         except Exception:
             pass
-       
+
         hafiza = self._evrim_hafizasi_oku()
-        ogrenilenler = hafiza.get("ogrenilen_kurallar", list())[-5:]
+        ogrenilenler = hafiza.get("ogrenilen_kurallar", [])[-5:]
         kural_metni = "\n".join(ogrenilenler) if ogrenilenler else "Henuz ek ozel kural yok."
         karne_dersi = self._karne_oz_ogrenme_ozeti(lig_adi)
         web_istihbarat = self.canli_web_istihbarati(ev_ad, dep_ad, spor_turu)
@@ -390,7 +397,11 @@ class PusulaAnalizBeyni:
             o_veri = mac_oran_bul(lig_adi, ev_ad, dep_ad)
             if o_veri:
                 msx_yazi = f" | MS X: {o_veri['msx']}" if o_veri.get("msx", 0) > 0 else ""
-                barem_yazi = f" | Acilan Barem: {o_veri['barem']} (Ust: {o_veri['ust']} / Alt: {o_veri['alt']})" if o_veri.get("barem", 0) > 0 else ""
+                barem_yazi = (
+                    f" | Acilan Barem: {o_veri['barem']} (Ust: {o_veri['ust']} / Alt: {o_veri['alt']})"
+                    if o_veri.get("barem", 0) > 0
+                    else ""
+                )
                 hdp_yazi = f" | Handikap: {o_veri['handikap']}" if o_veri.get("handikap", 0) != 0 else ""
                 oran_metni = f"GERCEK BAHIS SIRKETI ORANLARI -> MS 1: {o_veri['ms1']}{msx_yazi} | MS 2: {o_veri['ms2']}{barem_yazi}{hdp_yazi}"
         except Exception:
@@ -404,7 +415,7 @@ class PusulaAnalizBeyni:
             f"Saha & Skor Verisi: {saha_verisi}\n"
             f"Karne Dersi: {karne_dersi}\n"
             f"Resmi Hakem & Istihbarat Verisi:\n{hakem_bilgi}\n{web_istihbarat}\n"
-            f"HAKEM KURALI: Yukarida resmi hakem ismi varsa o hakemin duduk sikligi, faul/serbest atis veya kart/tempo karakterini mutlaka analiz et; hakem ismi yoksa ASLA hakem ismi uydurma.\n"
+            "HAKEM KURALI: Yukarida resmi hakem ismi varsa o hakemin duduk sikligi, faul/serbest atis veya kart/tempo karakterini mutlaka analiz et; hakem ismi yoksa ASLA hakem ismi uydurma.\n"
             f"Kurallar:\n{kural_metni}\n"
             "Piyasa verilerinin hem mac oncesi hem canli olarak gosterdigi yukaridaki GERCEK SECENEKLERI VE DEGERLERI (MS 1/X/2, acilan barem, ust/alt ve handikap) "
             "macin mevcut skoru, dakikasi, resmi ilk 11/ilk 5, sakatlik ve karne dersleriyle tek tek suzerek "
