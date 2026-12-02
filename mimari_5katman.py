@@ -252,7 +252,14 @@ def _espn_takim_hucum_savunma(tarih_str):
             r = requests.get(f"{_ESPN_V2_BASE}{y}/standings", headers=_HDR, timeout=4)
             if r.status_code != 200:
                 continue
-            gruplar = r.json().get("children") or [r.json()]
+            _rj = r.json()
+            gruplar = []
+            for _c1 in (_rj.get("children") or [_rj]):
+                if (_c1.get("standings") or {}).get("entries"):
+                    gruplar.append(_c1)
+                for _c2 in (_c1.get("children") or []):
+                    if (_c2.get("standings") or {}).get("entries"):
+                        gruplar.append(_c2)
             for grp in gruplar:
                 for ent in ((grp.get("standings") or {}).get("entries") or []):
                     t_ad = _norm_tk((ent.get("team") or {}).get("displayName") or "")
