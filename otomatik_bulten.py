@@ -232,19 +232,11 @@ def bulten_olustur_ve_gonder():
     for s_adi, lig_sozluk in TUM_LIGLER.items():
         for l_adi, l_yolu in lig_sozluk.items():
             try:
-                _t_o = datetime.strptime(str(tarih), "%Y%m%d")
-                _dun_o = (_t_o - timedelta(days=1)).strftime("%Y%m%d")
-                _evs_o = []
-                for _q_o in ([_dun_o, str(tarih)] if s_adi == "Basketbol" else [str(tarih)]):
-                    _rq_o = _el_get(_q_o) if l_yolu == "euroleague_resmi" else requests.get(f"{url_basi}{l_yolu}/scoreboard?dates={_q_o}", headers=basliklar, timeout=8).json()
-                    for _e_o in _rq_o.get("events", list()):
-                        if _e_o.get("date"):
-                            _tr_o = (datetime.fromisoformat(str(_e_o["date"]).replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%Y%m%d")
-                            if _tr_o == str(tarih):
-                                _evs_o.append(_e_o)
-                        elif _q_o == str(tarih):
-                            _evs_o.append(_e_o)
-                resp = {"events": _evs_o}
+                resp = (
+                    _el_get(tarih)
+                    if l_yolu == "euroleague_resmi"
+                    else requests.get(f"{url_basi}{l_yolu}/scoreboard?dates={tarih}", headers=basliklar, timeout=8).json()
+                )
                 for ev in resp.get("events", list()):
                     comp = ev.get("competitions", list()).pop(0)
                     t_list = comp.get("competitors", list())
@@ -542,19 +534,8 @@ def otonom_gunluk_tahmin_ve_komut_motoru():
         for sp_ad, lgs in TUM_LIGLER.items():
             for l_ad, yol in lgs.items():
                 try:
-                    _dun_s = (tr_now - timedelta(days=1)).strftime("%Y%m%d")
-                    _evs_m = []
-                    for _q_m in ([_dun_s, bugun_s] if sp_ad == "Basketbol" else [bugun_s]):
-                        _rq_m = _el_get(_q_m) if yol == "euroleague_resmi" else requests.get(f"{url_basi}{yol}/scoreboard", params={"dates": _q_m}, headers=basliklar, timeout=8).json()
-                        for _e_m in (_rq_m.get("events") if isinstance(_rq_m, dict) else []):
-                            if isinstance(_e_m, dict) and _e_m.get("date"):
-                                _tr_m = (datetime.fromisoformat(str(_e_m["date"]).replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%Y%m%d")
-                                if _tr_m == bugun_s:
-                                    _evs_m.append(_e_m)
-                            elif _q_m == bugun_s:
-                                _evs_m.append(_e_m)
-                    r = {"events": _evs_m}
-                    for ev in r.get("events", []):
+                    r = _el_get(bugun_s) if yol == "euroleague_resmi" else requests.get(f"{url_basi}{yol}/scoreboard", params={"dates": bugun_s}, headers=basliklar, timeout=8).json()
+                    for ev in (r.get("events") if isinstance(r, dict) else []):
                         if not isinstance(ev, dict):
                             continue
                         cmp = next((x for x in (ev.get("competitions") or []) if isinstance(x, dict)), None)
@@ -660,11 +641,11 @@ def karne_otomatik_guncelle():
             return
         kv = json.load(open("gunluk_performans_karne_v2.json", "r", encoding="utf-8"))
         tr_now = datetime.now(timezone(timedelta(hours=3)))
-        tarihler = [(tr_now - timedelta(days=i)).strftime("%Y%m%d") for i in range(7)]
+        tarihler = [(tr_now - timedelta(days=1)).strftime("%Y%m%d"), tr_now.strftime("%Y%m%d")]
         if not any(v.get("durum") not in ("✅ TUTTU", "❌ YATTI") for k in ("taraf", "barem") for dt in tarihler for v in (kv.get(k) or {}).get(dt, {}).values()):
             return
         sonuc_harita = {}
-        for sp, lgs in [("soccer", ["eng.1","esp.1","ita.1","ger.1","fra.1","tur.1","ned.1","por.1","bel.1","uefa.champions","uefa.europa","ger.dfb_pokal","esp.copa_del_rey","ita.coppa_italia","ned.cup","eng.fa","eng.league_cup","fra.coupe_de_france","por.taca.portugal","bel.cup","tur.cup"]), ("basketball", ["nba","euroleague","eurocup","tur.bsl","esp.acb","ita.lba","ger.bbl","fra.lnb"])]:
+        for sp, lgs in [("soccer", ["eng.1","esp.1","ita.1","ger.1","fra.1","tur.1","ned.1","por.1","bel.1","uefa.champions","uefa.europa"]), ("basketball", ["nba","euroleague","tur.1"])]:
             for lg in lgs:
                 for dt in tarihler:
                     try:
