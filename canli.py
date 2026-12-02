@@ -842,7 +842,7 @@ def gemini_taktik_yorumu_uret(api_key, spor_turu, lig_adi, ev_ad, dep_ad, ev_rec
     if groq_anahtar:
         g_base = "https://" + "api." + "groq.com" + "/openai/v1"
         g_headers = {"Authorization": f"Bearer {groq_anahtar}", "Content-Type": "application/json"}
-        denenecek_modeller = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+        denenecek_modeller = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
         for aktif_model in denenecek_modeller[:6]:
             try:
                 g_resp = requests.post(
@@ -1882,11 +1882,12 @@ else:
                         st.toast(f"SKOR DEGISTI! {ev_ad} {skor_gosterim} {dep_ad}")
                     st.session_state.eski_skorlar[mac_id] = skor_gosterim
                 iy_ceyrek_str = periyot_ve_iy_cikar(ev_t, dep_t, spor, state)
-                ozet_tahmin = ""  
+                ozet_tahmin = ""
                 _saha_ozet, _etki_p, _tempo_p, _kritik_al = "Saha & Kadro Dengeli", 0.0, 0.0, ""
+                if state == "in":
+                    _saha_ozet, _etki_p, _tempo_p, _kritik_al = koc_ve_rotasyon_etkisi_getir(aktif_yol, mac_id, ev_id, dep_id, spor, ev_ad, dep_ad)
                 deger_rapor = {"tuzak_notu": ""}
                 if state in ("pre", "in"):
-                    
                     deger_rapor = beyin.mac_deger_analizi(spor, aktif_lig_ad, ev_ad, dep_ad, ev_rec, dep_rec, state=state)
                 try:
                     import mimari_5katman as _m5
@@ -1894,12 +1895,22 @@ else:
                     deger_rapor.update(_m5_sonuc)
                     if _etki_p != 0.0 or _tempo_p != 0.0:
                         _m5.saha_ve_kadro_etkisi_uygula(deger_rapor, spor, ev_ad, dep_ad, _etki_p, _tempo_p, _saha_ozet)
-                    ozet_tahmin = _m5_sonuc["ozet_satir"]
+                    ozet_tahmin = deger_rapor.get("ozet_satir", _m5_sonuc["ozet_satir"])
                 except Exception as _m5_err:
                     ozet_tahmin = f"M5 Hata: ({_m5_err})"
 
-                if not deger_rapor["tuzak_notu"]:
-                    banko_havuzu.append({"mac": f"{ev_ad} vs {dep_ad}", "lig": aktif_lig_ad, "ev": ev_ad, "dep": dep_ad, "ozet": ozet_tahmin, "guven": deger_rapor["oran_sutun"]})
+                if not deger_rapor.get("tuzak_notu"):
+                    banko_havuzu.append({
+                        "mac": f"{ev_ad} vs {dep_ad}",
+                        "lig": aktif_lig_ad,
+                        "yol": aktif_yol,
+                        "ev": ev_ad,
+                        "dep": dep_ad,
+                        "ozet": ozet_tahmin,
+                        "saha": _saha_ozet,
+                        "guven": deger_rapor.get("oran_sutun", ""),
+                        "guven_int": int(deger_rapor.get("guven", 0)),
+                    })
 
                 maclar.append({"ID": mac_id, "Spor": spor, "Lig": aktif_lig_ad, "LigYolu": aktif_yol, "EvID": ev_id, "DepID": dep_id, "State": state, "Durum": durum_detay})
                 _mac_tek = f"{ev_ad} vs {dep_ad}"
