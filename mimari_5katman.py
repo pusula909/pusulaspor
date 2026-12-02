@@ -245,41 +245,17 @@ def _espn_sakatlik_sayisi(yol):
         r = requests.get(u, headers=_HDR, timeout=4)
         if r.status_code != 200:
             return sakat_map
-        for tk in (r.json().get("injuries") or []):
-            t_ad = _norm_tk(tk.get("displayName") or (tk.get("team") or {}).get("displayName") or "")
-            eksik = 0
-            for inj in (tk.get("injuries") or []):
-                st_txt = str(inj.get("status") or "").lower()
-                if any(k in st_txt for k in ("out", "doubtful", "suspended", "injured", "inactive", "questionable", "day-to-day", "red card")):
-                    eksik += 1
+        rj = r.json()
+        for tk in (rj.get("injuries") or rj.get("items") or []):
+            t_obj = tk.get("team") or tk
+            t_ad = _norm_tk(t_obj.get("displayName") or t_obj.get("name") or "")
+            inj_list = tk.get("injuries") or []
+            eksik = len(inj_list)
             if t_ad and eksik > 0:
                 sakat_map[t_ad] = eksik
     except Exception:
         pass
     return sakat_map
-@st.cache_data(ttl=900, show_spinner=False)
-def _espn_sakatlik_sayisi(yol):
-    sakat_map = {}
-    if not yol or "/" not in yol:
-        return sakat_map
-    try:
-        u = "https://" + "site.api." + "espn." + f"com/apis/site/v2/sports/{yol}/injuries"
-        r = requests.get(u, headers=_HDR, timeout=4)
-        if r.status_code != 200:
-            return sakat_map
-        for tk in (r.json().get("injuries") or []):
-            t_ad = _norm_tk(tk.get("displayName") or (tk.get("team") or {}).get("displayName") or "")
-            eksik = 0
-            for inj in (tk.get("injuries") or []):
-                st_txt = str(inj.get("status") or "").lower()
-                if any(k in st_txt for k in ("out", "doubtful", "suspended", "injured")):
-                    eksik += 1
-            if t_ad and eksik > 0:
-                sakat_map[t_ad] = eksik
-    except Exception:
-        pass
-    return sakat_map
-@st.cache_data(ttl=1800, show_spinner=False)
 def _espn_takim_hucum_savunma(tarih_str):
     veri = {}
     ana_ligler = (
