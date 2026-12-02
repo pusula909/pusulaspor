@@ -555,7 +555,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         else:
             barem_tercih, barem_guven = f"Barem Pas Gec (Beklenti: {bek_gol} gol)", max(yz_ust, yz_alt)
 
-else:
+    else:
         is_nba = "NBA" in str(lig_adi).upper()
         lig_ort = 113.5 if is_nba else 82.5
         sigma_fark = 11.5 if is_nba else 9.5
