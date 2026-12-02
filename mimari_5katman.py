@@ -436,7 +436,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 "tuzak_notu": "Alt lig / eksik istatistik verisi.",
             }
 
-_form_ozet = ""
+        _form_ozet = ""
         if _sb:
             if _sb.get("form_ev_att", 0) > 0 and _sb.get("form_dep_att", 0) > 0:
                 form_ort = (_sb["form_ev_att"] + _sb["form_ev_yed"] + _sb["form_dep_att"] + _sb["form_dep_yed"]) / 2.0
