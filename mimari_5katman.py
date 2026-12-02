@@ -396,6 +396,21 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         if not dep_st and _sb.get("form_dep_att", 0) > 0:
             dep_st = (_sb["form_dep_att"], max(0.3, _sb["form_dep_yed"]), 1)
 
+    if not piyasa.get("ms1") and not piyasa.get("ms2"):
+        try:
+            from oran_motoru import mac_oran_bul
+            _ro = mac_oran_bul(lig_adi, ev_ad, dep_ad, ev_skor=ev_skor, dep_skor=dep_skor, state=state)
+            if isinstance(_ro, dict):
+                if _ro.get("ms1", 0) > 1.01:
+                    piyasa["ms1"] = _ro["ms1"]
+                if _ro.get("ms2", 0) > 1.01:
+                    piyasa["ms2"] = _ro["ms2"]
+                if _ro.get("msx", 0) > 1.01:
+                    piyasa["msx"] = _ro["msx"]
+                if _ro.get("barem", 0) > 0:
+                    piyasa["barem"] = _ro["barem"]
+        except Exception:
+            pass
     ev_guc = _kayit_orani(ev_rec)
     dep_guc = _kayit_orani(dep_rec)
     ana_tercih, barem_tercih = "PAS GEC", "Barem Pas Gec"
