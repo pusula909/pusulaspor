@@ -20,7 +20,7 @@ class PusulaAnalizBeyni:
         if g_key and g_key.startswith("AIza"):
             for m in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
                 try:
-                    u = f"https://googleapis.com{m}:generateContent?key={g_key}"
+                    u = "https://generativelanguage." + "googleapis." + f"com/v1beta/models/{m}:generateContent?key={g_key}"
                     r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=15).json()
                     adaylar = r.get("candidates", [])
                     if adaylar:
@@ -34,7 +34,7 @@ class PusulaAnalizBeyni:
                     son_hata = str(e)[:140]
 
         if q_key:
-            q_url = "https://groq.com"
+            q_url = "https://api." + "groq." + "com/openai/v1/chat/completions"
             for m in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant", "gemma2-9b-it"):
                 try:
                     resp = requests.post(
