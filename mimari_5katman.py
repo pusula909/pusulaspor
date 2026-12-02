@@ -235,6 +235,28 @@ def _espn_sinirsiz_oranlar(yol):
     except Exception:
         pass
     return oran_map
+@st.cache_data(ttl=900, show_spinner=False)
+def _espn_sakatlik_sayisi(yol):
+    sakat_map = {}
+    if not yol or "/" not in yol:
+        return sakat_map
+    try:
+        u = "https://" + "site.api." + "espn." + f"com/apis/site/v2/sports/{yol}/injuries"
+        r = requests.get(u, headers=_HDR, timeout=4)
+        if r.status_code != 200:
+            return sakat_map
+        for tk in (r.json().get("injuries") or []):
+            t_ad = _norm_tk(tk.get("displayName") or (tk.get("team") or {}).get("displayName") or "")
+            eksik = 0
+            for inj in (tk.get("injuries") or []):
+                st_txt = str(inj.get("status") or "").lower()
+                if any(k in st_txt for k in ("out", "doubtful", "suspended", "injured")):
+                    eksik += 1
+            if t_ad and eksik > 0:
+                sakat_map[t_ad] = eksik
+    except Exception:
+        pass
+    return sakat_map
 @st.cache_data(ttl=1800, show_spinner=False)
 def _espn_takim_hucum_savunma(tarih_str):
     veri = {}
@@ -458,6 +480,28 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             ev_st = (_sb["form_ev_att"], max(0.3, _sb["form_ev_yed"]), 1)
         if not dep_st and _sb.get("form_dep_att", 0) > 0:
             dep_st = (_sb["form_dep_att"], max(0.3, _sb["form_dep_yed"]), 1)
+    @st.cache_data(ttl=900, show_spinner=False)
+def _espn_sakatlik_sayisi(yol):
+    sakat_map = {}
+    if not yol or "/" not in yol:
+        return sakat_map
+    try:
+        u = "https://" + "site.api." + "espn." + f"com/apis/site/v2/sports/{yol}/injuries"
+        r = requests.get(u, headers=_HDR, timeout=4)
+        if r.status_code != 200:
+            return sakat_map
+        for tk in (r.json().get("injuries") or []):
+            t_ad = _norm_tk(tk.get("displayName") or (tk.get("team") or {}).get("displayName") or "")
+            eksik = 0
+            for inj in (tk.get("injuries") or []):
+                st_txt = str(inj.get("status") or "").lower()
+                if any(k in st_txt for k in ("out", "doubtful", "suspended", "injured")):
+                    eksik += 1
+            if t_ad and eksik > 0:
+                sakat_map[t_ad] = eksik
+    except Exception:
+        pass
+    return sakat_map
 
     if not piyasa.get("ms1") and not piyasa.get("ms2"):
         try:
