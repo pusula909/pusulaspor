@@ -268,6 +268,22 @@ def _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str):
                 gercek_ms2 = _am_to_dec(_a_od.get("moneyLine") or (_a_od.get("current") or {}).get("moneyLine") or 0)
                 gercek_msx = _am_to_dec(_d_od.get("moneyLine") or (_d_od.get("current") or {}).get("moneyLine") or 0)
                 gercek_barem = float(pick0.get("overUnder") or (pick0.get("total") or {}).get("over", {}).get("line", 0) or 0.0)
+                if gercek_ms1 == 0.0 and "/" in yol:
+                 try:
+                     _sp_k, _lg_k = yol.split("/", 1)
+                     _core_u = "https://core.api." + "espn." + f"com/v2/sports/{_sp_k}/leagues/{_lg_k}/events/{ev_id}/competitions/{ev_id}/odds"
+                     _cj = requests.get(_core_u, headers=_HDR, timeout=3).json()
+                     _it0 = (_cj.get("items") or [{}])[0]
+                     _ch = _it0.get("homeTeamOdds") or {}
+                     _ca = _it0.get("awayTeamOdds") or {}
+                     _cd = _it0.get("drawOdds") or {}
+                     gercek_ms1 = _am_to_dec(_ch.get("moneyLine") or (_ch.get("current") or {}).get("moneyLine") or 0)
+                     gercek_ms2 = _am_to_dec(_ca.get("moneyLine") or (_ca.get("current") or {}).get("moneyLine") or 0)
+                     gercek_msx = _am_to_dec(_cd.get("moneyLine") or (_cd.get("current") or {}).get("moneyLine") or 0)
+                     if gercek_barem == 0.0:
+                         gercek_barem = float(_it0.get("overUnder") or 0.0)
+                 except Exception:
+                     pass
 
                 s_ev, s_dep = {}, {}
                 if len(t_list) >= 2:
