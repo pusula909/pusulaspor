@@ -250,7 +250,7 @@ def _espn_sakatlik_sayisi(yol):
             eksik = 0
             for inj in (tk.get("injuries") or []):
                 st_txt = str(inj.get("status") or "").lower()
-                if any(k in st_txt for k in ("out", "doubtful", "suspended", "injured")):
+                if any(k in st_txt for k in ("out", "doubtful", "suspended", "injured", "inactive", "questionable", "day-to-day", "red card")):
                     eksik += 1
             if t_ad and eksik > 0:
                 sakat_map[t_ad] = eksik
@@ -879,6 +879,9 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         .replace("Canli Pas Gec", "Pas")
         .replace("Canli ", "")
     )
+    _eksik_tag = f" · 🏥 Ev:{ev_eksik} Dep:{dep_eksik} Eksik" if (ev_eksik > 0 or dep_eksik > 0) else ""
+    _kisa_saha = _baski_etiket.split(" | ⚡")[0].replace("Sut:", "S:").replace(" K:", " K:") if _baski_etiket else ""
+    barem_tam = (f"{_kisa_brm} · {_kisa_saha}{_smart_etiket}" if _kisa_saha else f"{_kisa_brm}{_smart_etiket}") + _eksik_tag
     _kisa_saha = _baski_etiket.split(" | ⚡")[0].replace("Şut:", "Ş:").replace(" K:", " K:") if _baski_etiket else ""
     barem_tam = f"{_kisa_brm} · {_kisa_saha}{_smart_etiket}" if _kisa_saha else f"{_kisa_brm}{_smart_etiket}"
     deger_puani = round(min(9.6, max(3.5, (guven / 10.0) - (1.8 if pas_mi else 0.0))), 1)
