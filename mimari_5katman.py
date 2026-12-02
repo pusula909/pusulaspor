@@ -855,13 +855,12 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         .replace("Canli Pas Gec", "Pas")
         .replace("Canli ", "")
     )
-    _eksik_tag = f" · 🏥 Ev:{ev_eksik} Dep:{dep_eksik} Eksik"
+    _eksik_tag = f" · 🏥 Ev:{ev_eksik} Dep:{dep_eksik} Eksik" if (ev_eksik > 0 or dep_eksik > 0) else ""
     _kisa_saha = _baski_etiket.split(" | ⚡")[0].replace("Sut:", "S:").replace(" K:", " K:") if _baski_etiket else ""
     
     barem_tam = f"{_kisa_brm} · {_kisa_saha}{_smart_etiket}" if _kisa_saha else f"{_kisa_brm}{_smart_etiket}"
     deger_puani = round(min(9.6, max(3.5, (guven / 10.0) - (1.8 if pas_mi else 0.0))), 1)
-    ozet_satir = f"{karar_etiket} | {ana_tercih} ({oran_sutun}) | {barem_tam}"
-
+    ozet_satir = f"{karar_etiket} | {ana_tercih} ({oran_sutun}) | {barem_tam}{_eksik_tag}"
     return {
         "ana_tercih": ana_tercih,
         "guven": guven,
