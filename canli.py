@@ -1931,58 +1931,58 @@ else:
 
     
 
-        st.markdown("""
-        <style>
-        .pro-wrap {background:#F8FAFC; padding:16px; border-radius:18px; border:1px solid #E2E8F0; margin:10px 0 18px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
-        .pro-head {display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding:0 4px;}
-        .pro-title {font-size:18px; font-weight:800; color:#0F172A; letter-spacing:-0.3px;}
-        .pro-sub {font-size:12px; color:#64748B; font-weight:600; background:#FFFFFF; padding:4px 10px; border-radius:99px; border:1px solid #E2E8F0;}
-        .pro-row {display:grid; grid-template-columns:115px 1.5fr 85px 1.25fr 1.35fr 115px 1.5fr; align-items:center; gap:10px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:11px 14px; margin-bottom:8px; box-shadow:0 2px 6px rgba(15,23,42,0.03); transition:all .15s ease;}
-        .pro-row:hover {border-color:#94A3B8; box-shadow:0 6px 16px rgba(15,23,42,0.07); transform:translateY(-1px);}
-        .p-dk {font-size:12px; font-weight:700; color:#334155;}
-        .p-live {display:inline-block; background:#FEE2E2; color:#DC2626; padding:3px 8px; border-radius:8px; font-weight:800; font-size:11px;}
-        .p-mac {font-size:13.5px; font-weight:700; color:#0F172A;}
-        .p-skor {font-size:14px; font-weight:800; color:#0F172A; background:#F1F5F9; text-align:center; padding:5px 8px; border-radius:9px; border:1px solid #E2E8F0;}
-        .p-badge {display:inline-block; padding:4px 10px; border-radius:99px; font-size:11.5px; font-weight:700; white-space:nowrap;}
-        .b-green {background:#DCFCE7; color:#15803D; border:1px solid #BBF7D0;}
-        .b-blue {background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD;}
-        .b-amber {background:#FEF3C7; color:#B45309; border:1px solid #FDE68A;}
-        .b-gray {background:#F1F5F9; color:#475569; border:1px solid #E2E8F0;}
-        .p-tercih {font-size:13px; font-weight:700; color:#1E293B;}
-        .p-oran {font-size:12.5px; font-weight:700; color:#0F172A; background:#F8FAFC; padding:4px 8px; border-radius:8px; text-align:center; border:1px solid #E2E8F0;}
-        .p-detay {font-size:12px; font-weight:600; color:#475569; line-height:1.35;}
-        </style>
-        """, unsafe_allow_html=True)
-        import os as _os_s, json as _js_s
-        _sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": 62}
-        if not maclar:
-            st.info(f"📅 Seçili tarihte ({tarih}) aktif/başlamamış yeni maç kalmadı; aşağıda o güne ait Performans Karnesi sonuçları listelenmektedir.")
-        _ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...", key=f"alt_karne_{__import__('time').time_ns()}").strip().lower()
-        if _ara_q:
-            maclar = [m for m in maclar if _ara_q in f"{m.get('Maç','')} {m.get('Lig','')} {m.get('🎯 Tercih','')} {m.get('🎯 Değer & Barem','')}".lower()]   
-        _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum', 1.0)} · Eşik %{_sv_bilgi.get('esik', 62)}</div></div>"]
-    
-        for _m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Ceyrek","")) else (2 if ("Bitti" in str(x.get("Dakika / Ceyrek","")) or "MS (" in str(x.get("Dakika / Ceyrek",""))) else 1), ("1" + str(x.get("Dakika / Ceyrek",""))) if str(x.get("Dakika / Ceyrek","")).strip()[:2] in ("00","01","02","03","04","05","06","07","08","09","10","11") else ("0" + str(x.get("Dakika / Ceyrek",""))))):
-            _dk = str(_m.get("Dakika / Ceyrek", ""))
-            _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
-            _kr = str(next((v for k, v in _m.items() if "Karar" in k), ""))
-            _cls = "b-green" if "DEĞERLİ" in _kr else ("b-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr) else ("b-amber" if ("ASKIDA" in _kr or "FAVORİ" in _kr) else "b-gray"))
-            _trc_s = str(next((v for k, v in _m.items() if "Tercih" in k), "-"))
-            _orn_s = str(next((v for k, v in _m.items() if "Oran" in k or "İhtimal" in k), "-"))
-            _d_parca = str(next((v for k, v in _m.items() if "Barem" in k), "")).replace("⚡ Canlı Akış | ", "").split(" · ")
-            _ust_d = _d_parca[0]
-            _alt_d = " · ".join(_d_parca[1:]) if len(_d_parca) > 1 else ""
-            _sag_html = f"<div style='font-weight:700;color:#0F172A;font-size:12.5px'>{_ust_d}</div>" + (f"<div style='font-size:11px;color:#64748B;margin-top:2px'>{_alt_d}</div>" if _alt_d else "")
+    st.markdown("""
+    <style>
+    .pro-wrap {background:#F8FAFC; padding:16px; border-radius:18px; border:1px solid #E2E8F0; margin:10px 0 18px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+    .pro-head {display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding:0 4px;}
+    .pro-title {font-size:18px; font-weight:800; color:#0F172A; letter-spacing:-0.3px;}
+    .pro-sub {font-size:12px; color:#64748B; font-weight:600; background:#FFFFFF; padding:4px 10px; border-radius:99px; border:1px solid #E2E8F0;}
+    .pro-row {display:grid; grid-template-columns:115px 1.5fr 85px 1.25fr 1.35fr 115px 1.5fr; align-items:center; gap:10px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:11px 14px; margin-bottom:8px; box-shadow:0 2px 6px rgba(15,23,42,0.03); transition:all .15s ease;}
+    .pro-row:hover {border-color:#94A3B8; box-shadow:0 6px 16px rgba(15,23,42,0.07); transform:translateY(-1px);}
+    .p-dk {font-size:12px; font-weight:700; color:#334155;}
+    .p-live {display:inline-block; background:#FEE2E2; color:#DC2626; padding:3px 8px; border-radius:8px; font-weight:800; font-size:11px;}
+    .p-mac {font-size:13.5px; font-weight:700; color:#0F172A;}
+    .p-skor {font-size:14px; font-weight:800; color:#0F172A; background:#F1F5F9; text-align:center; padding:5px 8px; border-radius:9px; border:1px solid #E2E8F0;}
+    .p-badge {display:inline-block; padding:4px 10px; border-radius:99px; font-size:11.5px; font-weight:700; white-space:nowrap;}
+    .b-green {background:#DCFCE7; color:#15803D; border:1px solid #BBF7D0;}
+    .b-blue {background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD;}
+    .b-amber {background:#FEF3C7; color:#B45309; border:1px solid #FDE68A;}
+    .b-gray {background:#F1F5F9; color:#475569; border:1px solid #E2E8F0;}
+    .p-tercih {font-size:13px; font-weight:700; color:#1E293B;}
+    .p-oran {font-size:12.5px; font-weight:700; color:#0F172A; background:#F8FAFC; padding:4px 8px; border-radius:8px; text-align:center; border:1px solid #E2E8F0;}
+    .p-detay {font-size:12px; font-weight:600; color:#475569; line-height:1.35;}
+    </style>
+    """, unsafe_allow_html=True)
+    import os as _os_s, json as _js_s
+    _sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": 62}
+    if not maclar:
+        st.info(f"📅 Seçili tarihte ({tarih}) aktif/başlamamış yeni maç kalmadı; aşağıda o güne ait Performans Karnesi sonuçları listelenmektedir.")
+    _ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...", key=f"alt_karne_{__import__('time').time_ns()}").strip().lower()
+    if _ara_q:
+        maclar = [m for m in maclar if _ara_q in f"{m.get('Maç','')} {m.get('Lig','')} {m.get('🎯 Tercih','')} {m.get('🎯 Değer & Barem','')}".lower()]   
+    _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum', 1.0)} · Eşik %{_sv_bilgi.get('esik', 62)}</div></div>"]
 
-            _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_trc_s}</div><div class='p-oran'>{_orn_s}</div><div class='p-detay'>{_sag_html}</div></div>")
-            _kart_html.append("</div>")
-        st.markdown("".join(_kart_html), unsafe_allow_html=True)
+    for _m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Ceyrek","")) else (2 if ("Bitti" in str(x.get("Dakika / Ceyrek","")) or "MS (" in str(x.get("Dakika / Ceyrek",""))) else 1), ("1" + str(x.get("Dakika / Ceyrek",""))) if str(x.get("Dakika / Ceyrek","")).strip()[:2] in ("00","01","02","03","04","05","06","07","08","09","10","11") else ("0" + str(x.get("Dakika / Ceyrek",""))))):
+        _dk = str(_m.get("Dakika / Ceyrek", ""))
+        _dk_h = f"<span class='p-live'>{_dk}</span>" if "CANLI" in _dk else f"<span class='p-dk'>{_dk}</span>"
+        _kr = str(next((v for k, v in _m.items() if "Karar" in k), ""))
+        _cls = "b-green" if "DEĞERLİ" in _kr else ("b-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr) else ("b-amber" if ("ASKIDA" in _kr or "FAVORİ" in _kr) else "b-gray"))
+        _trc_s = str(next((v for k, v in _m.items() if "Tercih" in k), "-"))
+        _orn_s = str(next((v for k, v in _m.items() if "Oran" in k or "İhtimal" in k), "-"))
+        _d_parca = str(next((v for k, v in _m.items() if "Barem" in k), "")).replace("⚡ Canlı Akış | ", "").split(" · ")
+        _ust_d = _d_parca[0]
+        _alt_d = " · ".join(_d_parca[1:]) if len(_d_parca) > 1 else ""
+        _sag_html = f"<div style='font-weight:700;color:#0F172A;font-size:12.5px'>{_ust_d}</div>" + (f"<div style='font-size:11px;color:#64748B;margin-top:2px'>{_alt_d}</div>" if _alt_d else "")
+
+        _kart_html.append(f"<div class='pro-row'><div>{_dk_h}</div><div class='p-mac'>{_m.get('Maç','')}</div><div class='p-skor'>{_m.get('Canli Skor','vs')}</div><div><span class='p-badge {_cls}'>{_kr}</span></div><div class='p-tercih'>{_trc_s}</div><div class='p-oran'>{_orn_s}</div><div class='p-detay'>{_sag_html}</div></div>")
+        _kart_html.append("</div>")
+    st.markdown("".join(_kart_html), unsafe_allow_html=True)
         import os as _os_k, json as _js_k
         _karne_yol = "gunluk_performans_karne_v2.json"
         if not _os_k.path.exists(_karne_yol) and not st.session_state.get("_kv_karne_cekildi"):
             st.session_state["_kv_karne_cekildi"] = True
             try:
-                _kv_r = requests.get("https://workers.dev", params={"karne_oku": "1"}, timeout=5)
+                _kv_r = requests.get("https://rapid-cell-74eb." + "demirbasmehmet140." + "workers.dev/", params={"karne_oku": "1"}, timeout=5)
                 if _kv_r.status_code == 200 and isinstance(_kv_r.json(), dict) and ("taraf" in _kv_r.json() or "barem" in _kv_r.json()):
                     _js_k.dump(_kv_r.json(), open(_karne_yol, "w", encoding="utf-8"), ensure_ascii=False)
             except Exception:
