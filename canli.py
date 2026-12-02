@@ -2105,13 +2105,13 @@ _kr_tarihler = sorted(set(list((_kr_veri.get("taraf") or {}).keys()) + list((_kr
 _secili_kr_t = st.selectbox("📅 Karne Tarihi Seçin:", _kr_tarihler, index=0, format_func=lambda x: f"{x[6:8]}.{x[4:6]}.{x[:4]}" if len(str(x)) == 8 else str(x), key="karne_tarih_sec")
 _tab_taraf, _tab_barem = st.tabs(["🎯 Taraf Karnesi (MS & Çifte Şans)", "⚽ Gol / Sayı Karnesi (Alt & Üst)"])
 def _saat_sirasi(x_item):
-_s_txt = "".join(ch for ch in str(x_item.get("saat", "99:99")) if ch.isdigit() or ch == ":")
-if ":" in _s_txt and len(_s_txt) >= 4:
-    _p = _s_txt.split(":")
-    _h = int(_p[0]) if _p[0].isdigit() else 99
-    _m_v = int(_p[1][:2]) if len(_p) > 1 and _p[1][:2].isdigit() else 99
-    return (1 if _h < 12 else 0, _h, _m_v)
-return (2, 99, 99)
+    _s_txt = "".join(ch for ch in str(x_item.get("saat", "99:99")) if ch.isdigit() or ch == ":")
+    if ":" in _s_txt and len(_s_txt) >= 4:
+        _p = _s_txt.split(":")
+        _h = int(_p[0]) if _p[0].isdigit() else 99
+        _m_v = int(_p[1][:2]) if len(_p) > 1 and _p[1][:2].isdigit() else 99
+        return (1 if _h < 12 else 0, _h, _m_v)
+    return (2, 99, 99)
 for _tab_obj, _kat_ad in ((_tab_taraf, "taraf"), (_tab_barem, "barem")):
 with _tab_obj:
     _dolu = [str(_secili_kr_t)] if _kr_veri[_kat_ad].get(str(_secili_kr_t)) else []
