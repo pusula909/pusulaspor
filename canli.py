@@ -2181,10 +2181,10 @@ def _saat_sirasi(x_item):
                     _stat_g[_grp_s][1] += 1
         _ozet_parca = [f"{k}: **%{round((v[0]/v[1])*100)}** ({v[0]}/{v[1]})" for k, v in _stat_g.items() if v[1] > 0]
         if _ozet_parca:
-        st.info("🏆 **Genel Performans & En Çok Kazandıran Tercihler:**  " + "  |  ".join(_ozet_parca))       
+            st.info("🏆 **Genel Performans & En Çok Kazandıran Tercihler:**  " + "  |  ".join(_ozet_parca))       
         try:
             if _kr_veri:
-                requests.post("https://rapid-cell-74eb." + "demirbasmehmet140." + "workers.dev/", json={"karne_kaydet": _kr_veri}, timeout=5)
+                        requests.post("https://rapid-cell-74eb." + "demirbasmehmet140." + "workers.dev/", json={"karne_kaydet": _kr_veri}, timeout=5)
         except Exception:
             pass
 
