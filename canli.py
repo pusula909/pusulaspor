@@ -1845,11 +1845,16 @@ else:
     secili_ligler = list(TUM_LIGLER[spor].items()) if lig == "Tumu (Butun Ligler)" else [(lig, yol)]
     maclar = list()
     banko_havuzu = list()
-    for aktif_lig_ad, aktif_yol in secili_ligler:
+    from concurrent.futures import ThreadPoolExecutor as _TPE
+    def _lig_hizli_cek(_item):
+        _la, _ay = _item
         try:
-            r = _el_get(tarih) if aktif_yol == "euroleague_resmi" else requests.get(f"{url_basi}{aktif_yol}/scoreboard?dates={tarih}&limit=100", headers=basliklar, timeout=8).json()
+            return _la, (_el_get(tarih) if _ay == "euroleague_resmi" else requests.get(f"{url_basi}{_ay}/scoreboard?dates={tarih}&limit=100", headers=basliklar, timeout=5).json())
         except Exception:
-            r = {}
+            return _la, {}
+    with _TPE(max_workers=12) as _ex:
+        _paralel_sonuc = list(_ex.map(_lig_hizli_cek, secili_ligler))
+    for aktif_lig_ad, r in _paralel_sonuc:
         for ev in r.get("events", list()):
             try:
                 mac_id = ev.get("id", "")
