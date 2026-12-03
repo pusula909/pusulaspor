@@ -25,6 +25,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.title("AI Pro Spor Veri Merkezi | Canli Analiz, Radar & Taktik Yorum")
+@st.fragment(run_every=20)
+def _canli_otomatik_tetik():
+    import time as _t_canli
+    if "_son_canli_t" not in st.session_state:
+        st.session_state["_son_canli_t"] = _t_canli.time()
+    elif _t_canli.time() - st.session_state["_son_canli_t"] >= 18:
+        st.session_state["_son_canli_t"] = _t_canli.time()
+        st.rerun(scope="app")
+_canli_otomatik_tetik()
 
     
 @st.cache_data(ttl=30, show_spinner=False)
@@ -2148,17 +2157,7 @@ if _ozet_parca:
             requests.post("https://rapid-cell-74eb." + "demirbasmehmet140." + "workers.dev/", json={"karne_kaydet": _kr_veri}, timeout=5)
     except Exception:
         pass
-    if st.toggle("📡 Canlı Otomatik Akış (20 Saniyede Bir Canlı Güncelle)", value=True):
-        st.caption("📡 Canlı skorlar, şut/ribaund akışı ve canlı büro oranları her 20 saniyede bir otomatik güncelleniyor...")
-        @st.fragment(run_every=20)
-        def _canli_otomatik_tetik():
-            import time as _t_canli
-            if "_son_canli_t" not in st.session_state:
-                st.session_state["_son_canli_t"] = _t_canli.time()
-            elif _t_canli.time() - st.session_state["_son_canli_t"] >= 18:
-                st.session_state["_son_canli_t"] = _t_canli.time()
-                st.rerun(scope="app")
-        _canli_otomatik_tetik()
+    
     
 
         
