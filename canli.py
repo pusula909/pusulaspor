@@ -2149,9 +2149,16 @@ if _ozet_parca:
     except Exception:
         pass
     if st.toggle("📡 Canlı Otomatik Akış (20 Saniyede Bir Canlı Güncelle)", value=True):
-        import streamlit.components.v1 as _stc
         st.caption("📡 Canlı skorlar, şut/ribaund akışı ve canlı büro oranları her 20 saniyede bir otomatik güncelleniyor...")
-        _stc.html("<script>setTimeout(function(){ window.parent.location.reload(); }, 20000);</script>", height=0)
+        @st.fragment(run_every=20)
+        def _canli_otomatik_tetik():
+            import time as _t_canli
+            if "_son_canli_t" not in st.session_state:
+                st.session_state["_son_canli_t"] = _t_canli.time()
+            elif _t_canli.time() - st.session_state["_son_canli_t"] >= 18:
+                st.session_state["_son_canli_t"] = _t_canli.time()
+                st.rerun(scope="app")
+        _canli_otomatik_tetik()
     
 
         
