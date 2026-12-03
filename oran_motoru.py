@@ -322,15 +322,30 @@ def mac_oran_bul(lig_adi, ev_ad, dep_ad, lig_yolu="", ev_skor=0, dep_skor=0, sta
     if tr_maclar:
         if tam in tr_maclar:
             return _oran_hareket_isle(tam, tr_maclar[tam])
+        _alias_map = {
+            "crvenazvezda": "kizilyildiz", "redstar": "kizilyildiz",
+            "olimpia": "milano", "milan": "milano", "armani": "milano",
+            "munich": "munih", "bayern": "bayern",
+            "cologne": "koln", "copenhagen": "kopenhag", "athens": "atina",
+            "olympiacos": "olympiakos", "fenerbahce": "fenerbahce",
+            "besiktas": "besiktas", "galatasaray": "galatasaray", "trabzonspor": "trabzon",
+            "basaksehir": "basaksehir", "kasimpasa": "kasimpasa", "goztepe": "goztepe",
+            "antalyaspor": "antalya", "konyaspor": "konya", "sivasspor": "sivas",
+            "kayserispor": "kayseri", "alanyaspor": "alanya", "rizespor": "rize",
+            "gaziantep": "gaziantep", "eyupspor": "eyup", "samsunspor": "samsun",
+            "bodrum": "bodrum", "hatayspor": "hatay", "adanademir": "adanademir",
+        }
         def _kok_bul(_s):
-            for _sil in ("tarfin", "kosner", "mozzart", "meridianbet", "rapyd", "beko", "ibi", "vitoriagasteiz", "telaviv", "belgrade", "istanbul", "milan", "olimpia", "armani", "basket", "basketball", "munich"):
+            for _sil in ("tarfin", "kosner", "mozzart", "meridianbet", "rapyd", "beko", "ibi", "vitoriagasteiz", "telaviv", "belgrade", "istanbul", "basket", "basketball", "spor", "kulubu"):
                 _s = _s.replace(_sil, "")
+            for _k_en, _k_tr in _alias_map.items():
+                if _k_en in _s:
+                    return _k_tr[:5]
             return _s[:5]
         _rk1, _rk2 = _kok_bul(k1), _kok_bul(k2)
         for anahtar, veri in tr_maclar.items():
             if (_rk1 and _rk1 in anahtar) and (_rk2 and _rk2 in anahtar):
                 return _oran_hareket_isle(tam, veri)
-
     maclar = gercek_oranlari_getir(lig_adi, lig_yolu)
     if maclar:
         if tam in maclar:
