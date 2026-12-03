@@ -295,6 +295,20 @@ def _espn_takim_hucum_savunma(tarih_str):
                             veri[t_ad] = (round(att / gp, 2), round(yed / gp, 2), kademe)
         except Exception:
             continue
+    try:
+        _el_r = requests.get("https://euroleague.net", headers=_HDR, timeout=4)
+        if _el_r.status_code == 200 and "<team>" in _el_r.text:
+            import xml.etree.ElementTree as _ET
+            _root = _ET.fromstring(_el_r.text)
+            for _tm in _root.findall(".//team"):
+                _nm = _norm_tk(_tm.findtext("name") or "")
+                _gp = float(_tm.findtext("gamesplayed") or 0)
+                _pf = float(_tm.findtext("ptsfavour") or 0)
+                _pa = float(_tm.findtext("ptsagainst") or 0)
+                if _nm and _gp >= 1 and (_pf > 0 or _pa > 0):
+                    veri[_nm] = (round(_pf / _gp, 2), round(_pa / _gp, 2), 1)
+    except Exception:
+        pass
     return veri
 
 
@@ -517,7 +531,8 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     except Exception:
         pass
 
-    if spor == "Futbol":
+    _basket_mi = str(spor).lower() in ("basketbol", "basketball") or _LIG_ESLESME.get(lig_adi, "").startswith("basketball") or any(k in str(lig_adi).lower() for k in ("nba", "euroleague", "eurocup", "basket", "acb", "lba", "bbl", "lnb"))
+    if spor == "Futbol" and not _basket_mi:
         lig_ort_gol = _LIG_GOL_ORT.get(lig_adi, 1.42)
         if ev_st and dep_st:
             ev_att, ev_yed, ev_lvl = ev_st
@@ -677,9 +692,12 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 bek_ev = max(104.0, lig_ort + ((ev_guc - dep_guc) * 9.0) + 2.5)
                 bek_dep = max(102.0, lig_ort - ((ev_guc - dep_guc) * 9.0) - 1.5)
         else:
-            fark_puan = (ev_guc - dep_guc) * (18.0 if is_nba else 14.0) + (2.8 if is_nba else 2.2)
-            bek_ev = lig_ort + (fark_puan / 2.0)
-            bek_dep = lig_ort - (fark_puan / 2.0)
+            return {
+                "ana_tercih": "PAS GEC (Veri Eksik)",
+                "guven": 45,
+                "barem_tercih": "Veri Eksik",
+                "barem_guven": 45,
+            }
 
         bek_fark = bek_ev - bek_dep
         bek_top = round(bek_ev + bek_dep, 1)
