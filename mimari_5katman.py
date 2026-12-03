@@ -296,25 +296,31 @@ def _espn_takim_hucum_savunma(tarih_str):
         except Exception:
             continue
     try:
-        _el_r = None
-        for _sc in ("E2026", "E2025"):
-            _tmp_r = requests.get("https://" + "api-live." + "euroleague." + f"net/v1/standings?seasonCode={_sc}", headers=_HDR, timeout=5)
-            if _tmp_r.status_code == 200 and "<team>" in _tmp_r.text:
-                _el_r = _tmp_r
-                break
-        
-        if _el_r.status_code == 200 and "<team>" in _el_r.text:
+        _yil = int(tarih_str[:4])
+        _ay = int(tarih_str[4:6])
+        _sc = f"E{_yil if _ay >= 8 else _yil - 1}"
+        _el_h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "application/xml, text/xml"}
+        _el_r = requests.get("https://" + "api-live." + "euroleague." + f"net/v1/results?seasonCode={_sc}", headers=_el_h, timeout=6)
+        if _el_r.status_code == 200 and "<game>" in _el_r.text:
             import xml.etree.ElementTree as _ET
-            _root = _ET.fromstring(_el_r.text)
-            for _tm in _root.findall(".//team"):
-                _nm = _norm_tk(_tm.findtext("name") or "")
-                _gp = float(_tm.findtext("gamesplayed") or 0)
-                _pf = float(_tm.findtext("ptsfavour") or 0)
-                _pa = float(_tm.findtext("ptsagainst") or 0)
-                if _nm and _gp >= 1 and (_pf > 0 or _pa > 0):
-                    _val_el = (round(_pf / _gp, 2), round(_pa / _gp, 2), 1)
-                    veri[_nm] = _val_el
-                    for _pr in _nm.split():
+            _el_stats = {}
+            for _g in _ET.fromstring(_el_r.content).findall(".//game"):
+                if (_g.findtext("played") or "").strip().lower() != "true":
+                    continue
+                _t1 = _norm_tk(_g.findtext("hometeam") or "")
+                _t2 = _norm_tk(_g.findtext("awayteam") or "")
+                _hs = float(_g.findtext("homescore") or 0)
+                _ds = float(_g.findtext("awayscore") or 0)
+                if _t1 and _t2 and (_hs > 30 and _ds > 30):
+                    for _tk, _att, _yed in ((_t1, _hs, _ds), (_t2, _ds, _hs)):
+                        _cur = _el_stats.get(_tk, [0.0, 0.0, 0])
+                        _cur[0] += _att; _cur[1] += _yed; _cur[2] += 1
+                        _el_stats[_tk] = _cur
+            for _tk, (_sa, _sy, _gm) in _el_stats.items():
+                if _gm >= 1:
+                    _val_el = (round(_sa / _gm, 2), round(_sy / _gm, 2), 1)
+                    veri[_tk] = _val_el
+                    for _pr in _tk.split():
                         if len(_pr) >= 5 and _pr not in ("basket", "basketball", "istanbul", "madrid", "belgrade", "tel", "aviv", "milan", "munich", "paris", "berlin", "athens", "bologna", "monaco", "valencia", "vitoria", "gasteiz", "lyon", "villeurbanne"):
                             veri[_pr] = _val_el
     except Exception:
@@ -694,7 +700,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         sigma_fark = 11.5 if is_nba else 9.5
         sigma_top = 14.5 if is_nba else 11.5
 
-        if ev_st and dep_st:
+        if ev_st and dep_st and ev_st > 40 and dep_st > 40:
             ev_att, ev_yed, _ = ev_st
             dep_att, dep_yed, _ = dep_st
             bek_ev = ((ev_att + dep_yed) / 2.0) + (2.5 if is_nba else 2.0)
