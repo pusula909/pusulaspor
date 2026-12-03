@@ -190,7 +190,8 @@ def _tr_bulten_cek():
                                     uo = od
                                 elif "alt" in nm or nm == "under" or nm == "2":
                                     ao = od
-                            if b_val > 0 and (uo > 1.01 or ao > 1.01):
+                            _barem_gecerli = (1.5 <= b_val <= 6.5) if sp_id == 1 else (b_val >= 135.0)
+                            if _barem_gecerli and (uo > 1.01 or ao > 1.01):
                                 if not any(b["barem"] == b_val for b in tum_baremler):
                                     tum_baremler.append({"barem": b_val, "ust": uo or 1.85, "alt": ao or 1.85})
                     if tum_baremler:
@@ -321,8 +322,13 @@ def mac_oran_bul(lig_adi, ev_ad, dep_ad, lig_yolu="", ev_skor=0, dep_skor=0, sta
     if tr_maclar:
         if tam in tr_maclar:
             return _oran_hareket_isle(tam, tr_maclar[tam])
+        def _kok_bul(_s):
+            for _sil in ("tarfin", "kosner", "mozzart", "meridianbet", "rapyd", "beko", "ibi", "vitoriagasteiz", "telaviv", "belgrade", "istanbul", "milan", "olimpia", "armani", "basket", "basketball", "munich"):
+                _s = _s.replace(_sil, "")
+            return _s[:5]
+        _rk1, _rk2 = _kok_bul(k1), _kok_bul(k2)
         for anahtar, veri in tr_maclar.items():
-            if (len(k1) >= 4 and k1[:4] in anahtar) and (len(k2) >= 4 and k2[:4] in anahtar):
+            if (_rk1 and _rk1 in anahtar) and (_rk2 and _rk2 in anahtar):
                 return _oran_hareket_isle(tam, veri)
 
     maclar = gercek_oranlari_getir(lig_adi, lig_yolu)
