@@ -327,7 +327,7 @@ def _espn_takim_hucum_savunma(tarih_str):
         pass
     return veri
 
-@st.cache_data(ttl=900, show_spinner=False)
+@st.cache_data(ttl=60, show_spinner=False)
 def _kuresel_sakatlik_haritasi(tarih_str):
     import xml.etree.ElementTree as _ET_inj
     sakat_map = {}
@@ -355,7 +355,7 @@ def _kuresel_sakatlik_haritasi(tarih_str):
                 if _gc in incelenen_gc:
                     continue
                 incelenen_gc.add(_gc)
-                r_gm = requests.get("https://" + "api-live." + "euroleague." + f"net/v1/games?seasonCode={_sc}&gameCode={_gc}", headers=hdr, timeout=4)
+                r_gm = requests.get("https://" + "api-live." + "euroleague." + f"net/v1/boxscore?seasonCode={_sc}&gameCode={_gc}", headers=hdr, timeout=4)
                 if r_gm.status_code == 200 and "<" in r_gm.text:
                     root_g = _ET_inj.fromstring(r_gm.content)
                     for _side, _tag in (("hometeam", "local"), ("awayteam", "road")):
