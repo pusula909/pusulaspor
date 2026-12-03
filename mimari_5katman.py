@@ -748,12 +748,12 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         )
 
         if state == "in" and (ev_skor + dep_skor) > 0:
-        _canli_piyasa_gecerli = piyasa_hat > 0
-        canli_hat = (
-            piyasa_hat
-            if _canli_piyasa_gecerli
-            else (round(bek_top - 4.5) + 0.5 if _canli_hiz > _sezon_hiz else round(bek_top + 4.5) - 0.5)
-        )
+                _canli_piyasa_gecerli = piyasa_hat > 0
+                canli_hat = (
+                    piyasa_hat
+                    if _canli_piyasa_gecerli
+                    else (round(bek_top - 4.5) + 0.5 if _canli_hiz > _sezon_hiz else round(bek_top + 4.5) - 0.5)
+                )
             _p_cu = 1.0 - _normal_cdf(canli_hat, bek_top, sigma_top)
             _yz_cu = int(round(_p_cu * 100))
             if _yz_cu >= 56:
