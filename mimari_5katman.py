@@ -877,10 +877,10 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         _canli_agirlik = min(0.75, max(0.15, (_gecen_dk / _toplam_sure) * 0.85))
         _karma_hiz = (_canli_hiz * _canli_agirlik) + (_sezon_hiz * (1.0 - _canli_agirlik))
         bek_top = round((ev_skor + dep_skor) + (_karma_hiz * _kalan_dk), 1)
-            _b_kalan = _kalan_dk / _toplam_sure
-            bek_fark = (ev_skor - dep_skor) + ((bek_ev - bek_dep) * _b_kalan)
-            sigma_fark = max(4.0, round(sigma_fark * math.sqrt(_b_kalan), 1))
-            sigma_top = max(5.0, round(sigma_top * math.sqrt(_b_kalan), 1))
+        _b_kalan = _kalan_dk / _toplam_sure
+        bek_fark = (ev_skor - dep_skor) + ((bek_ev - bek_dep) * _b_kalan)
+        sigma_fark = max(4.0, round(sigma_fark * math.sqrt(_b_kalan), 1))
+        sigma_top = max(5.0, round(sigma_top * math.sqrt(_b_kalan), 1))
         else:
             _canli_hiz, _sezon_hiz = 0.0, 0.0
 
