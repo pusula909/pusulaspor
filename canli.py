@@ -25,14 +25,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.title("AI Pro Spor Veri Merkezi | Canli Analiz, Radar & Taktik Yorum")
-@st.fragment(run_every=20)
+@st.fragment(run_every=45)
 def _canli_otomatik_tetik():
     import time as _t_canli
     if "_son_canli_t" not in st.session_state:
         st.session_state["_son_canli_t"] = _t_canli.time()
-    elif _t_canli.time() - st.session_state["_son_canli_t"] >= 18:
+    elif _t_canli.time() - st.session_state["_son_canli_t"] >= 42:
         st.session_state["_son_canli_t"] = _t_canli.time()
         st.rerun(scope="app")
+st.markdown("<style>[data-testid='stAppViewContainer'], .stApp, div[data-stale='true'] { opacity: 1 !important; transition: none !important; }</style>", unsafe_allow_html=True)
 _canli_otomatik_tetik()
 
     
