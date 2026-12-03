@@ -327,47 +327,44 @@ def _espn_takim_hucum_savunma(tarih_str):
         pass
     return veri
 
-@st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(ttl=900, show_spinner=False)
 def _kuresel_sakatlik_haritasi(tarih_str):
-    import re as _re_inj
+    import xml.etree.ElementTree as _ET_inj
     sakat_map = {}
-    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "application/xml, text/xml, application/json"}
 
-    # 1. EUROLEAGUE (BasketNews En Guncel Haftalik Sakatlik Raporu)
+    # 1. EUROLEAGUE RESMI API (Bloklanmayan Resmi Uç Nokta - Son Mac Kadro Eksikleri)
     try:
-        r_idx = requests.get("https://" + "basketnews." + "com/leagues/25-euroleague/news.html", headers=hdr, timeout=5)
-        _rapor_url = ""
-        if r_idx.status_code == 200:
-            _m_lnk = _re_inj.search(r'href="(/news-\d+-euroleague-injury-report[^"]*\.html)"', r_idx.text, _re_inj.IGNORECASE)
-            if _m_lnk:
-                _rapor_url = "https://" + "basketnews." + "com" + _m_lnk.group(1)
-        if _rapor_url:
-            r_bn = requests.get(_rapor_url, headers=hdr, timeout=6)
-            if r_bn.status_code == 200:
-                temiz_html = _re_inj.sub(r"<[^>]+>", "\n", r_bn.text)
-                satirlar = [s.strip() for s in temiz_html.splitlines() if s.strip()]
-                _el_takimlar = {
-                    "anadolu efes": "efes", "efes": "efes",
-                    "fenerbahce": "fenerbahce", "crvena zvezda": "redstar", "red star": "redstar",
-                    "hapoel": "hapoel", "olimpia milan": "milano", "armani milan": "milano", "milan": "milano",
-                    "bayern": "bayern", "paris": "paris",
-                    "real madrid": "realmadrid", "barcelona": "barcelona",
-                    "baskonia": "baskonia", "maccabi": "maccabi",
-                    "virtus": "virtus", "partizan": "partizan",
-                    "olympiacos": "olympiacos", "panathinaikos": "panathinaikos",
-                    "monaco": "monaco", "zalgiris": "zalgiris", "asvel": "asvel",
-                    "valencia": "valencia", "dubai": "dubai",
-                }
-                aktif_tk = ""
-                for s in satirlar:
-                    sl = _norm_tk(s)
-                    if len(s) <= 45:
-                        eslesen = next((v for k, v in _el_takimlar.items() if _norm_tk(k) in sl), "")
-                        if eslesen:
-                            aktif_tk = eslesen
-                            continue
-                    if aktif_tk and any(w in s.lower() for w in ("out", "doubtful", "questionable", "ruled out", "sidelined", "injury", "knee", "ankle", "hamstring", "back", "shoulder", "illness", "wrist", "foot", "calf")):
-                        sakat_map[aktif_tk] = sakat_map.get(aktif_tk, 0) + 1
+        _yil = int(tarih_str[:4])
+        _ay = int(tarih_str[4:6])
+        _sc = f"E{_yil if _ay >= 8 else _yil - 1}"
+        r_res = requests.get("https://" + "api-live." + "euroleague." + f"net/v1/results?seasonCode={_sc}", headers=hdr, timeout=5)
+        if r_res.status_code == 200 and "<game>" in r_res.text:
+            son_maclar = {}
+            for _g in _ET_inj.fromstring(r_res.content).findall(".//game"):
+                if (_g.findtext("played") or "").strip().lower() != "true":
+                    continue
+                _gc = (_g.findtext("gamecode") or "").strip()
+                _t1 = _norm_tk(_g.findtext("hometeam") or "")
+                _t2 = _norm_tk(_g.findtext("awayteam") or "")
+                if _gc and _t1 and _t2:
+                    son_maclar[_t1] = _gc
+                    son_maclar[_t2] = _gc
+            incelenen_gc = set()
+            for _tk, _gc in son_maclar.items():
+                if _gc in incelenen_gc:
+                    continue
+                incelenen_gc.add(_gc)
+                r_gm = requests.get("https://" + "api-live." + "euroleague." + f"net/v1/games?seasonCode={_sc}&gameCode={_gc}", headers=hdr, timeout=4)
+                if r_gm.status_code == 200 and "<" in r_gm.text:
+                    root_g = _ET_inj.fromstring(r_gm.content)
+                    for _side, _tag in (("hometeam", "local"), ("awayteam", "road")):
+                        _tn = _norm_tk(root_g.findtext(f".//{_side}") or root_g.findtext(f".//{_tag}club") or "")
+                        _oyuncular = root_g.findall(f".//{_tag}players//player") or root_g.findall(f".//{_tag}//player")
+                        if _tn and _oyuncular:
+                            _dnp = sum(1 for _p in _oyuncular if (_p.findtext("minutes") or _p.findtext("timeplayed") or "").strip() in ("0", "00:00", "DNP", ""))
+                            if _dnp > 0:
+                                sakat_map[_tn] = _dnp
     except Exception:
         pass
     try:
