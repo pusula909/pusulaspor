@@ -1972,41 +1972,41 @@ else:
         .p-eksik-pill {font-size:11px; font-weight:600; color:#64748B;}
         </style>
         """, unsafe_allow_html=True)
-        import os as _os_s, json as _js_s, re as _re_s
-        _sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": %62}
-        if not maclar:
-            st.info(f"📅 Seçili tarihte ({tarih}) aktif/başlamamış yeni maç kalmadı; aşağıda o güne ait Performans Karnesi sonuçları listelenmektedir.")
-        _ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...", key=f"alt_karne_{_import_f_tim}")
-        if _ara_q:
-            maclar = [m for m in maclar if _ara_q.lower() in f"{m.get('Maç','')} {m.get('Lig','')} {m.get('🎯 Tercih','')} {m.get('📊 Değer & Barem','')}".lower()]
-        def _temiz_tk_ad(_ad_ham):
-            for _sp_kel in ("TARFIN ISTANBUL", "MERIDIANBET BELGRADE", "MOZZART BET BELGRADE", "RAPYD TEL AVIV", "VITORIA-GASTEIZ", "KOSNER ", "IBI ", "OLIMPIA MILAN", "BASKETBALL", "BASKET"):
-                _ad_ham = _re_s.sub(_sp_kel, "", _ad_ham, flags=_re_s.IGNORECASE)
-            return " ".join(_ad_ham.split()).title() if _ad_ham.isupper() else " ".join(_ad_ham.split())
-        _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum',1.0)} · Eşik %{_sv_bilgi.get('esik',62)}</div></div>"]
-        for _m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Çeyrek","")) else (2 if ("Bitti" in str(x.get("Dakika / Çeyrek","")) or "MS (" in str(x.get("Dakika / Çeyrek",""))) else 1))):
-            _dk = str(_m.get("Dakika / Çeyrek", ""))
-            _skr_val = str(_m.get("Canlı Skor", "vs"))
-            _skr_html = f"<div class='p-skor-mini'>{_skr_val}</div>" if _skr_val and _skr_val != "vs" else ""
-            _dk_h = f"<div class='p-time-box'><span class='p-live'>{_dk}</span>{_skr_html}</div>" if "CANLI" in _dk else f"<div class='p-time-box'><span class='p-dk'>{_dk}</span>{_skr_html}</div>"
-            _kr = str(next((v for k, v in _m.items() if "Karar" in k), ""))
-            _cls = "b-green" if "DEĞERLİ" in _kr else ("b-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr or "FAVORİ" in _kr) else ("b-amber" if "ASKIDA" in _kr else "b-gray"))
-            _row_acc = "accent-green" if "DEĞERLİ" in _kr else ("accent-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr or "FAVORİ" in _kr) else ("accent-amber" if "ASKIDA" in _kr else ""))
-            _mac_raw = str(_m.get("Maç", ""))
-            if " vs " in _mac_raw:
-                _t_ev, _t_dep = _mac_raw.split(" vs ", 1)
-                _teams_h = f"<div class='p-teams'><div class='p-team-line'>{_temiz_tk_ad(_t_ev)}</div><div class='p-team-line away'>{_temiz_tk_ad(_t_dep)}</div></div>"
-            else:
-                _teams_h = f"<div class='p-teams'><div class='p-team-line'>{_temiz_tk_ad(_mac_raw)}</div></div>"
-            _trc_s = _temiz_tk_ad(str(next((v for k, v in _m.items() if "Tercih" in k), "-")))
-            _orn_s = str(next((v for k, v in _m.items() if "Oran" in k or "İhtimal" in k), "-"))
-            _d_parca = str(next((v for k, v in _m.items() if "Barem" in k), "")).replace("⚡ Canlı Akış | ", "").split(" · ")
-            _ust_d = _d_parca[0]
-            _alt_d = " · ".join(_d_parca[1:]) if len(_d_parca) > 1 else ""
-            _sag_html = f"<div class='p-detay'><div>{_ust_d}</div>" + (f"<div class='p-eksik-pill'>{_alt_d}</div></div>" if _alt_d else "</div>")
-            _kart_html.append(f"<div class='pro-row {_row_acc}'>{_dk_h}{_teams_h}<span class='p-badge {_cls}'>{_kr}</span><div class='p-pick-box'><div class='p-tercih'>{_trc_s}</div><div class='p-oran-pill'>{_orn_s}</div></div>{_sag_html}</div>")
-        _kart_html.append("</div>")
-        st.markdown("".join(_kart_html), unsafe_allow_html=True)
+import os as _os_s, json as _js_s, re as _re_s
+_sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": %62}
+if not maclar:
+    st.info(f"📅 Seçili tarihte ({tarih}) aktif/başlamamış yeni maç kalmadı; aşağıda o güne ait Performans Karnesi sonuçları listelenmektedir.")
+_ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...", key=f"alt_karne_{_import_f_tim}")
+if _ara_q:
+    maclar = [m for m in maclar if _ara_q.lower() in f"{m.get('Maç','')} {m.get('Lig','')} {m.get('🎯 Tercih','')} {m.get('📊 Değer & Barem','')}".lower()]
+def _temiz_tk_ad(_ad_ham):
+    for _sp_kel in ("TARFIN ISTANBUL", "MERIDIANBET BELGRADE", "MOZZART BET BELGRADE", "RAPYD TEL AVIV", "VITORIA-GASTEIZ", "KOSNER ", "IBI ", "OLIMPIA MILAN", "BASKETBALL", "BASKET"):
+        _ad_ham = _re_s.sub(_sp_kel, "", _ad_ham, flags=_re_s.IGNORECASE)
+    return " ".join(_ad_ham.split()).title() if _ad_ham.isupper() else " ".join(_ad_ham.split())
+_kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum',1.0)} · Eşik %{_sv_bilgi.get('esik',62)}</div></div>"]
+for _m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Çeyrek","")) else (2 if ("Bitti" in str(x.get("Dakika / Çeyrek","")) or "MS (" in str(x.get("Dakika / Çeyrek",""))) else 1))):
+    _dk = str(_m.get("Dakika / Çeyrek", ""))
+    _skr_val = str(_m.get("Canlı Skor", "vs"))
+    _skr_html = f"<div class='p-skor-mini'>{_skr_val}</div>" if _skr_val and _skr_val != "vs" else ""
+    _dk_h = f"<div class='p-time-box'><span class='p-live'>{_dk}</span>{_skr_html}</div>" if "CANLI" in _dk else f"<div class='p-time-box'><span class='p-dk'>{_dk}</span>{_skr_html}</div>"
+    _kr = str(next((v for k, v in _m.items() if "Karar" in k), ""))
+    _cls = "b-green" if "DEĞERLİ" in _kr else ("b-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr or "FAVORİ" in _kr) else ("b-amber" if "ASKIDA" in _kr else "b-gray"))
+    _row_acc = "accent-green" if "DEĞERLİ" in _kr else ("accent-blue" if ("CANLI" in _kr or "İSTATİSTİK" in _kr or "FAVORİ" in _kr) else ("accent-amber" if "ASKIDA" in _kr else ""))
+    _mac_raw = str(_m.get("Maç", ""))
+    if " vs " in _mac_raw:
+        _t_ev, _t_dep = _mac_raw.split(" vs ", 1)
+        _teams_h = f"<div class='p-teams'><div class='p-team-line'>{_temiz_tk_ad(_t_ev)}</div><div class='p-team-line away'>{_temiz_tk_ad(_t_dep)}</div></div>"
+    else:
+        _teams_h = f"<div class='p-teams'><div class='p-team-line'>{_temiz_tk_ad(_mac_raw)}</div></div>"
+    _trc_s = _temiz_tk_ad(str(next((v for k, v in _m.items() if "Tercih" in k), "-")))
+    _orn_s = str(next((v for k, v in _m.items() if "Oran" in k or "İhtimal" in k), "-"))
+    _d_parca = str(next((v for k, v in _m.items() if "Barem" in k), "")).replace("⚡ Canlı Akış | ", "").split(" · ")
+    _ust_d = _d_parca[0]
+    _alt_d = " · ".join(_d_parca[1:]) if len(_d_parca) > 1 else ""
+    _sag_html = f"<div class='p-detay'><div>{_ust_d}</div>" + (f"<div class='p-eksik-pill'>{_alt_d}</div></div>" if _alt_d else "</div>")
+    _kart_html.append(f"<div class='pro-row {_row_acc}'>{_dk_h}{_teams_h}<span class='p-badge {_cls}'>{_kr}</span><div class='p-pick-box'><div class='p-tercih'>{_trc_s}</div><div class='p-oran-pill'>{_orn_s}</div></div>{_sag_html}</div>")
+_kart_html.append("</div>")
+st.markdown("".join(_kart_html), unsafe_allow_html=True)
     import os as _os_k, json as _js_k
     _karne_yol = "gunluk_performans_karne_v2.json"
     if not _os_k.path.exists(_karne_yol) and not st.session_state.get("_kv_karne_cekildi"):
