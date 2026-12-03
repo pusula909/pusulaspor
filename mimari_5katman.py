@@ -889,7 +889,24 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     else:
         karar_etiket = "🔵 İSTATİSTİK ÜSTÜN"
 
-    oran_sutun = f"%{guven} · Büro {b_oran}" if (b_oran and b_oran > 1.01) else f"%{guven} · Oran Yok"
+    _ok_etiket = ""
+    if "MS 1" in str(ana_tercih) and float(piyasa.get("ms1_fark", 0) or 0) != 0:
+        _f1 = float(piyasa.get("ms1_fark", 0) or 0)
+        _a1 = float(piyasa.get("acilis_ms1", 0) or 0)
+        _ok_etiket = f" {'📉' if _f1 < 0 else '📈'} ({_a1}→{b_oran})" if _a1 > 1.01 else ""
+    elif "MS 2" in str(ana_tercih) and float(piyasa.get("ms2_fark", 0) or 0) != 0:
+        _f2 = float(piyasa.get("ms2_fark", 0) or 0)
+        _a2 = float(piyasa.get("acilis_ms2", 0) or 0)
+        _ok_etiket = f" {'📉' if _f2 < 0 else '📈'} ({_a2}→{b_oran})" if _a2 > 1.01 else ""
+
+    if b_oran and b_oran > 1.01:
+        oran_sutun = f"%{guven} · Büro {b_oran}{_ok_etiket}"
+    elif float(piyasa.get("ms1", 0) or 0) > 1.01 or float(piyasa.get("ms2", 0) or 0) > 1.01:
+        _m1_g = float(piyasa.get("ms1", 0) or 0)
+        _m2_g = float(piyasa.get("ms2", 0) or 0)
+        oran_sutun = f"%{guven} · 1:{_m1_g if _m1_g > 1 else '-'} | 2:{_m2_g if _m2_g > 1 else '-'}"
+    else:
+        oran_sutun = f"%{guven} · Oran Yok"
     ev_sutun = (
         "📡 Canlı Akış"
         if canli_mi
