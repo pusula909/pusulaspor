@@ -2166,19 +2166,19 @@ def _saat_sirasi(x_item):
                             st.markdown(f"<div style='background:{_rnk};padding:8px 12px;border-radius:6px;margin-bottom:4px;font-size:13px;'>{_sp_ikon} {_saat_ek}<b>{_km.get('mac','')}</b> — <i>{_km.get('tercih','')}</i> <span style='float:right;'>Skor: <b>{_km.get('skor','-')}</b> | <b>{_km.get('durum','')}</b></span></div>", unsafe_allow_html=True)
         _stat_g = {k: list((0, 0)) for k in ("Futbol", "Basketbol", "MS 1/2", "Çifte Şans (1X/X2)", "ÜST / ALT")}
         for _k_s in ("taraf", "barem"):
-        for _dt_s in (_kr_veri.get(_k_s) or {}).values():
-            for _it_s in (_dt_s or {}).values():
-                _dr_s = _it_s.get("durum", "")
-                if _dr_s not in ("✅ TUTTU", "❌ YATTI"):
-                    continue
-                _ok_s = 1 if _dr_s == "✅ TUTTU" else 0
-                _sp_s = "Basketbol" if _it_s.get("spor") == "Basketbol" else "Futbol"
-                _stat_g[_sp_s][0] += _ok_s
-                _stat_g[_sp_s][1] += 1
-                _tr_s = str(_it_s.get("tercih", "")).upper()
-                _grp_s = "ÜST / ALT" if _k_s == "barem" else ("Çifte Şans (1X/X2)" if ("1X" in _tr_s or "X2" in _tr_s) else "MS 1/2")
-                _stat_g[_grp_s][0] += _ok_s
-                _stat_g[_grp_s][1] += 1
+            for _dt_s in (_kr_veri.get(_k_s) or {}).values():
+                for _it_s in (_dt_s or {}).values():
+                    _dr_s = _it_s.get("durum", "")
+                    if _dr_s not in ("✅ TUTTU", "❌ YATTI"):
+                        continue
+                    _ok_s = 1 if _dr_s == "✅ TUTTU" else 0
+                    _sp_s = "Basketbol" if _it_s.get("spor") == "Basketbol" else "Futbol"
+                    _stat_g[_sp_s][0] += _ok_s
+                    _stat_g[_sp_s][1] += 1
+                    _tr_s = str(_it_s.get("tercih", "")).upper()
+                    _grp_s = "ÜST / ALT" if _k_s == "barem" else ("Çifte Şans (1X/X2)" if ("1X" in _tr_s or "X2" in _tr_s) else "MS 1/2")
+                    _stat_g[_grp_s][0] += _ok_s
+                    _stat_g[_grp_s][1] += 1
         _ozet_parca = [f"{k}: **%{round((v[0]/v[1])*100)}** ({v[0]}/{v[1]})" for k, v in _stat_g.items() if v[1] > 0]
         if _ozet_parca:
         st.info("🏆 **Genel Performans & En Çok Kazandıran Tercihler:**  " + "  |  ".join(_ozet_parca))       
