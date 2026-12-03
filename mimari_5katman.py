@@ -843,46 +843,42 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         bek_top = round(bek_ev + bek_dep, 1)
 
         if state == "in" and (ev_skor + dep_skor) > 0:
-            _dm_b = str(durum_detay or "").upper()
-            _per_sure = 12.0 if is_nba else 10.0
-            _toplam_sure = _per_sure * 4.0
-            _p_no = (
-                4
-                if ("4P" in _dm_b or "4TH" in _dm_b or "Q4" in _dm_b)
-                else (
-                    3
-                    if ("3P" in _dm_b or "3RD" in _dm_b or "Q3" in _dm_b)
-                    else (2 if ("2P" in _dm_b or "2ND" in _dm_b or "Q2" in _dm_b or "HALF" in _dm_b or "DEVRE" in _dm_b) else 1)
-                )
-            )
-            _m_saat = re.search(r"(\d{1,2}):(\d{2})", _dm_b)
-            _m_sn = re.search(r"(?:^|\s)(\d{1,2}\.\d)\s*-", _dm_b)
-            if "HALF" in _dm_b or "DEVRE" in _dm_b:
-                _gecen_dk = _per_sure * 2.0
-            elif "SONU" in _dm_b or "END" in _dm_b:
-                _gecen_dk = _p_no * _per_sure
-            elif _m_saat:
-                _kalan_per_dk = int(_m_saat.group(1)) + (int(_m_saat.group(2)) / 60.0)
-                _gecen_dk = ((_p_no - 1) * _per_sure) + max(0.5, _per_sure - _kalan_per_dk)
-            elif _m_sn:
-                _kalan_per_dk = float(_m_sn.group(1)) / 60.0
-                _gecen_dk = ((_p_no - 1) * _per_sure) + max(0.5, _per_sure - _kalan_per_dk)
+        _dm_b = str(durum_detay or "").upper()
+        _per_sure = 12.0 if is_nba else 10.0
+        _toplam_sure = _per_sure * 4.0
+        if "4P" in _dm_b or "4TH" in _dm_b or "Q4" in _dm_b:
+            _p_no = 4
+        elif "3P" in _dm_b or "3RD" in _dm_b or "Q3" in _dm_b:
+            _p_no = 3
+        elif "2P" in _dm_b or "2ND" in _dm_b or "Q2" in _dm_b or "HALF" in _dm_b or "DEVRE" in _dm_b:
+            _p_no = 2
+        else:
+            _p_no = 1
+
+        _m_saat = re.search(r"(\d{1,2}):(\d{2})", _dm_b)
+        if "HALF" in _dm_b or "DEVRE" in _dm_b:
+            _gecen_dk = _per_sure * 2.0
+        elif "SONU" in _dm_b or "END" in _dm_b:
+            _gecen_dk = _p_no * _per_sure
+        elif _m_saat:
+            _kalan_per_dk = int(_m_saat.group(1)) + int(_m_saat.group(2)) / 60.0
+            _gecen_dk = (_p_no - 1) * _per_sure + max(0.5, _per_sure - _kalan_per_dk)
         else:
             _cs = len(re.findall(r"\d+\s*-\s*\d+", _dm_b))
-            _gecen_dk = ((_p_no - 1) * _per_sure) + (_per_sure * (0.55 if _cs >= 2 else 0.45))
+            _gecen_dk = (_p_no - 1) * _per_sure + _per_sure * (0.55 if _cs >= 2 else 0.45)
+
         _gecen_dk = max(1.5, min(_toplam_sure - 1.0, _gecen_dk))
         _kalan_dk = max(1.0, _toplam_sure - _gecen_dk)
         _canli_hiz = (ev_skor + dep_skor) / _gecen_dk
         _sezon_hiz = (bek_ev + bek_dep) / _toplam_sure
         _canli_agirlik = min(0.75, max(0.15, (_gecen_dk / _toplam_sure) * 0.85))
-        _karma_hiz = (_canli_hiz * _canli_agirlik) + (_sezon_hiz * (1.0 - _canli_agirlik))
-        bek_top = round((ev_skor + dep_skor) + (_karma_hiz * _kalan_dk), 1)
+        _karma_hiz = _canli_hiz * _canli_agirlik + _sezon_hiz * (1.0 - _canli_agirlik)
+        bek_top = round(ev_skor + dep_skor + _karma_hiz * _kalan_dk, 1)
         _b_kalan = _kalan_dk / _toplam_sure
-        bek_fark = (ev_skor - dep_skor) + ((bek_ev - bek_dep) * _b_kalan)
+        bek_fark = (ev_skor - dep_skor) + (bek_ev - bek_dep) * _b_kalan
         sigma_fark = max(4.0, round(sigma_fark * math.sqrt(_b_kalan), 1))
         sigma_top = max(5.0, round(sigma_top * math.sqrt(_b_kalan), 1))
-        
-            else:
+    else:
         _canli_hiz, _sezon_hiz = 0.0, 0.0
 
         p1 = 1.0 - _normal_cdf(0.0, bek_fark, sigma_fark)
