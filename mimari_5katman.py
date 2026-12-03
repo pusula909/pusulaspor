@@ -332,18 +332,20 @@ def _kuresel_sakatlik_haritasi(tarih_str):
     sakat_map = {}
     hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
     try:
-        r_el = requests.get("https://" + "www.rotowire." + "com/euroleague/injury-report.php", headers=hdr, timeout=6)
+        import re as _re_inj
+        _el_kodlar = {
+            "ASV": "asvel", "BAR": "barcelona", "BAY": "bayern", "BJK": "besiktas",
+            "CZV": "redstar", "DUB": "dubai", "EFS": "efes", "FBT": "fenerbahce",
+            "HTA": "hapoel", "KBA": "baskonia", "MIL": "milano", "MTA": "maccabi",
+            "OLY": "olympiacos", "PAO": "panathinaikos", "PAR": "partizan",
+            "PBB": "paris", "RMB": "realmadrid", "VBC": "valencia", "VIR": "virtus", "ZAL": "zalgiris"
+        }
+        r_el = requests.get("https://" + "www.rotowire." + "com/euro/news.php?view=injuries", headers=hdr, timeout=6)
         if r_el.status_code == 200:
-            import re as _re_inj
-            satirlar = _re_inj.findall(r'<tr[^>]*>(.*?)</tr>', r_el.text, _re_inj.DOTALL)
-            for tr in satirlar:
-                if "Out" in tr or "Questionable" in tr or "Doubtful" in tr or "Game-Time" in tr:
-                    td_ler = _re_inj.findall(r'<td[^>]*>(.*?)</td>', tr, _re_inj.DOTALL)
-                    if len(td_ler) >= 2:
-                        tk_ham = _re_inj.sub(r'<[^>]+>', '', td_ler[1]).strip()
-                        if tk_ham and len(tk_ham) >= 3:
-                            kn = _norm_tk(tk_ham)
-                            sakat_map[kn] = sakat_map.get(kn, 0) + 1
+            for _kod, _tk_norm in _el_kodlar.items():
+                _sayi = len(_re_inj.findall(rf">\s*{_kod}\s*<", r_el.text))
+                if _sayi > 0:
+                    sakat_map[_tk_norm] = _sayi
     except Exception:
         pass
 
