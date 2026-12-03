@@ -1986,16 +1986,30 @@ def _temiz_tk_ad(_ad_ham):
 _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum',1.0)} · Eşik %{_sv_bilgi.get('esik',62)}</div></div>"]
 for _m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Çeyrek","")) else (2 if ("Bitti" in str(x.get("Dakika / Çeyrek","")) or "MS (" in str(x.get("Dakika / Çeyrek",""))) else 1))):
     _dk = str(next((v for k, v in _m.items() if any(x in k for x in ("Dakika", "Saat", "Durum", "Çeyrek")) and v), ""))
-    _m_est = _re_s.search(r"(\d{1,2}):(\d{2})\s*(AM|PM)\s*EST", _dk, _re_s.IGNORECASE)
-    _m_cet = _re_s.match(r"^(\d{1,2}):(\d{2})$", _dk.strip())
+    def _tr_saat_ve_sira(_m_item):
+    _dk_raw = str(next((v for k, v in _m_item.items() if any(x in k for x in ("Dakika", "Saat", "Durum", "Çeyrek")) and v), ""))
+    _m_est = _re_s.search(r"(\d{1,2}):(\d{2})\s*(AM|PM)\s*EST", _dk_raw, _re_s.IGNORECASE)
+    _m_cet = _re_s.match(r"^(\d{1,2}):(\d{2})$", _dk_raw.strip())
     if _m_est:
         _eh, _em, _ap = int(_m_est.group(1)), int(_m_est.group(2)), _m_est.group(3).upper()
         if _ap == "PM" and _eh != 12: _eh += 12
         elif _ap == "AM" and _eh == 12: _eh = 0
-        _dk = f"{(_eh + 8) % 24:02d}:{_em:02d}"
+        _dk_raw = f"{(_eh + 8) % 24:02d}:{_em:02d}"
     elif _m_cet:
         _ch, _cm = int(_m_cet.group(1)), int(_m_cet.group(2))
-        _dk = f"{(_ch + 2) % 24:02d}:{_cm:02d}"
+        _dk_raw = f"{(_ch + 2) % 24:02d}:{_cm:02d}"
+    if "CANLI" in _dk_raw:
+        return (0, 0, 0, _dk_raw)
+    if "Bitti" in _dk_raw or "MS (" in _dk_raw:
+        return (2, 99, 99, _dk_raw)
+    _sp = _re_s.match(r"^(\d{2}):(\d{2})$", _dk_raw.strip())
+    if _sp:
+        _hh, _mm = int(_sp.group(1)), int(_sp.group(2))
+        return (1, _hh + 24 if _hh < 12 else _hh, _mm, _dk_raw)
+    return (1, 99, 99, _dk_raw)
+
+for _m in sorted(maclar, key=lambda x: _tr_saat_ve_sira(x)[:3]):
+    _dk = _tr_saat_ve_sira(_m)[3]
     _skr_val = str(_m.get("Canlı Skor", "vs"))
     _skr_html = f"<div class='p-skor-mini'>{_skr_val}</div>" if _skr_val and _skr_val != "vs" else ""
     _dk_h = f"<div class='p-time-box'><span class='p-live'>{_dk}</span>{_skr_html}</div>" if "CANLI" in _dk else f"<div class='p-time-box'><span class='p-dk'>{_dk}</span>{_skr_html}</div>"
