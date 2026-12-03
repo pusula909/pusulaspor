@@ -306,7 +306,11 @@ def _espn_takim_hucum_savunma(tarih_str):
                 _pf = float(_tm.findtext("ptsfavour") or 0)
                 _pa = float(_tm.findtext("ptsagainst") or 0)
                 if _nm and _gp >= 1 and (_pf > 0 or _pa > 0):
-                    veri[_nm] = (round(_pf / _gp, 2), round(_pa / _gp, 2), 1)
+                    _val_el = (round(_pf / _gp, 2), round(_pa / _gp, 2), 1)
+                    veri[_nm] = _val_el
+                    for _pr in _nm.split():
+                        if len(_pr) >= 5 and _pr not in ("basket", "basketball", "istanbul", "madrid", "belgrade", "tel", "aviv", "milan", "munich", "paris", "berlin", "athens", "bologna", "monaco", "valencia", "vitoria", "gasteiz", "lyon", "villeurbanne"):
+                            veri[_pr] = _val_el
     except Exception:
         pass
     return veri
@@ -531,7 +535,8 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     except Exception:
         pass
 
-    _basket_mi = str(spor).lower() in ("basketbol", "basketball") or _LIG_ESLESME.get(lig_adi, "").startswith("basketball") or any(k in str(lig_adi).lower() for k in ("nba", "euroleague", "eurocup", "basket", "acb", "lba", "bbl", "lnb"))
+    _basket_tk = ("basketball", "basket", "anadolu efes", "fenerbahce", "olympiacos", "panathinaikos", "maccabi", "zalgiris", "virtus bologna", "partizan", "crvena zvezda", "armani", "baskonia", "valencia", "asvel", "monaco", "alba berlin", "paris basketball", "hapoel")
+    _basket_mi = str(spor).lower() in ("basketbol", "basketball") or _LIG_ESLESME.get(lig_adi, "").startswith("basketball") or any(k in str(lig_adi).lower() for k in ("nba", "euroleague", "eurocup", "basket", "acb", "lba", "bbl", "lnb")) or any(t in f"{ev_ad} {dep_ad}".lower() for t in _basket_tk)
     if spor == "Futbol" and not _basket_mi:
         lig_ort_gol = _LIG_GOL_ORT.get(lig_adi, 1.42)
         if ev_st and dep_st:
@@ -697,6 +702,8 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 "guven": 45,
                 "barem_tercih": "Veri Eksik",
                 "barem_guven": 45,
+                "ozet_satir": "⚪ PAS GEÇ (Veri Eksik) | Veri Yetersiz | İstatistik Bulunamadı",
+                "tuzak_notu": "Takım sezon istatistiği bulunamadı",
             }
 
         bek_fark = bek_ev - bek_dep
