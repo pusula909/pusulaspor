@@ -511,28 +511,41 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     _sak_m = _espn_sakatlik_sayisi(_LIG_ESLESME.get(lig_adi, ""))
     ev_eksik = next((v for k, v in _sak_m.items() if ev_u in k or k in ev_u), 0)
     dep_eksik = next((v for k, v in _sak_m.items() if dep_u in k or k in dep_u), 0)
-    if ev_st and ev_eksik >= 2:
-        _carpan_e = max(0.82, 1.0 - (ev_eksik * 0.03))
+    if ev_st and ev_eksik >= 1:
+        _carpan_e = max(0.75, 1.0 - (ev_eksik * 0.045))
         ev_st = (round(ev_st[0] * _carpan_e, 2), round(ev_st[1] / _carpan_e, 2), ev_st[2])
-    if dep_st and dep_eksik >= 2:
-        _carpan_d = max(0.82, 1.0 - (dep_eksik * 0.03))
+    if dep_st and dep_eksik >= 1:
+        _carpan_d = max(0.75, 1.0 - (dep_eksik * 0.045))
         dep_st = (round(dep_st[0] * _carpan_d, 2), round(dep_st[1] / _carpan_d, 2), dep_st[2])
 
-    if not piyasa.get("ms1") and not piyasa.get("ms2"):
-        try:
-            from oran_motoru import mac_oran_bul
-            _ro = mac_oran_bul(lig_adi, ev_ad, dep_ad, ev_skor=ev_skor, dep_skor=dep_skor, state=state)
-            if isinstance(_ro, dict):
-                if _ro.get("ms1", 0) > 1.01:
-                    piyasa["ms1"] = _ro["ms1"]
-                if _ro.get("ms2", 0) > 1.01:
-                    piyasa["ms2"] = _ro["ms2"]
-                if _ro.get("msx", 0) > 1.01:
-                    piyasa["msx"] = _ro["msx"]
-                if _ro.get("barem", 0) > 0:
-                    piyasa["barem"] = _ro["barem"]
-        except Exception:
-            pass
+    try:
+        from oran_motoru import mac_oran_bul
+        _ro = mac_oran_bul(lig_adi, ev_ad, dep_ad, lig_yolu=_LIG_ESLESME.get(lig_adi, ""), ev_skor=ev_skor, dep_skor=dep_skor, state=state)
+        if isinstance(_ro, dict):
+            if _ro.get("ms1", 0) > 1.01 and (not piyasa.get("ms1") or _ro.get("kaynak") == "TR_Bulten"):
+                piyasa["ms1"] = _ro["ms1"]
+            if _ro.get("ms2", 0) > 1.01 and (not piyasa.get("ms2") or _ro.get("kaynak") == "TR_Bulten"):
+                piyasa["ms2"] = _ro["ms2"]
+            if _ro.get("msx", 0) > 1.01 and (not piyasa.get("msx") or _ro.get("kaynak") == "TR_Bulten"):
+                piyasa["msx"] = _ro["msx"]
+            if _ro.get("barem", 0) > 0 and (not piyasa.get("barem") or _ro.get("kaynak") == "TR_Bulten"):
+                piyasa["barem"] = _ro["barem"]
+            for _hk in ("acilis_ms1", "acilis_ms2", "acilis_barem", "ms1_fark", "ms2_fark", "barem_fark", "kaynak"):
+                if _hk in _ro:
+                    piyasa[_hk] = _ro[_hk]
+    except Exception:
+        pass
+
+    _ms1_f = float(piyasa.get("ms1_fark", 0.0) or 0.0)
+    _ms2_f = float(piyasa.get("ms2_fark", 0.0) or 0.0)
+    if ev_st and _ms1_f <= -0.10:
+        ev_st = (round(ev_st[0] * 1.07, 2), round(ev_st[1] * 0.94, 2), ev_st[2])
+    elif ev_st and _ms1_f >= 0.15:
+        ev_st = (round(ev_st[0] * 0.93, 2), round(ev_st[1] * 1.06, 2), ev_st[2])
+    if dep_st and _ms2_f <= -0.10:
+        dep_st = (round(dep_st[0] * 1.07, 2), round(dep_st[1] * 0.94, 2), dep_st[2])
+    elif dep_st and _ms2_f >= 0.15:
+        dep_st = (round(dep_st[0] * 0.93, 2), round(dep_st[1] * 1.06, 2), dep_st[2])
     ev_guc = _kayit_orani(ev_rec)
     dep_guc = _kayit_orani(dep_rec)
     ana_tercih, barem_tercih = "PAS GEC", "Barem Pas Gec"
