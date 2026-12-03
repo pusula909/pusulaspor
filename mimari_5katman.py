@@ -700,7 +700,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         sigma_fark = 11.5 if is_nba else 9.5
         sigma_top = 14.5 if is_nba else 11.5
 
-        if ev_st and dep_st and ev_st > 40 and dep_st > 40:
+        if ev_st and dep_st and ev_st[0] > 40 and dep_st[0] > 40:
             ev_att, ev_yed, _ = ev_st
             dep_att, dep_yed, _ = dep_st
             bek_ev = ((ev_att + dep_yed) / 2.0) + (2.5 if is_nba else 2.0)
