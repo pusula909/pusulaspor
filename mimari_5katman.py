@@ -464,7 +464,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         if _bul_o:
             piyasa.update({k: v for k, v in _bul_o.items() if v})
 
-    _sb = _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str)
+    _sb = _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str) if state == "in" else None
     if _sb:
         if not piyasa.get("ms1") and _sb.get("gercek_ms1", 0) > 1.01:
             piyasa["ms1"] = _sb["gercek_ms1"]
