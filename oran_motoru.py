@@ -146,7 +146,7 @@ for m in ev.get("m", []):
                         outcomes = m.get("o", [])
                         if not outcomes:
                             continue
-                        if not sov and ms1 == 0.0 and len(outcomes) in (2, 3):
+                        if m.get("t") in (1, 3, 10) and ms1 == 0.0:
                             _tmp1, _tmpx, _tmp2 = 0.0, 0.0, 0.0
                             for o in outcomes:
                                 nm = str(o.get("n", "")).strip()
