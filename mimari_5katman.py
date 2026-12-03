@@ -327,44 +327,49 @@ def _espn_takim_hucum_savunma(tarih_str):
         pass
     return veri
 
-@st.cache_data(ttl=900, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def _kuresel_sakatlik_haritasi(tarih_str):
     import re as _re_inj
     sakat_map = {}
     hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
-    # 1. EUROLEAGUE (BasketNews Gunluk Duz HTML Sakatlik Raporu)
+    # 1. EUROLEAGUE (BasketNews En Guncel Haftalik Sakatlik Raporu)
     try:
-        r_bn = requests.get("https://" + "m.basketnews." + "com/news-212393-euroleague-injury-report-updated.html", headers=hdr, timeout=6)
-        if r_bn.status_code == 200:
-            temiz_html = _re_inj.sub(r"<[^>]+>", "\n", r_bn.text)
-            satirlar = [s.strip() for s in temiz_html.splitlines() if s.strip()]
-            _el_takimlar = {
-                "anadolu efes": "efes", "efes": "efes",
-                "fenerbahce": "fenerbahce", "crvena zvezda": "redstar", "red star": "redstar",
-                "hapoel": "hapoel", "olimpia milan": "milano", "armani milan": "milano", "milan": "milano",
-                "bayern": "bayern", "paris": "paris",
-                "real madrid": "realmadrid", "barcelona": "barcelona",
-                "baskonia": "baskonia", "maccabi": "maccabi",
-                "virtus": "virtus", "partizan": "partizan",
-                "olympiacos": "olympiacos", "panathinaikos": "panathinaikos",
-                "monaco": "monaco", "zalgiris": "zalgiris", "asvel": "asvel",
-                "valencia": "valencia", "dubai": "dubai",
-            }
-            aktif_tk = ""
-            for s in satirlar:
-                sl = _norm_tk(s)
-                if len(s) <= 45:
-                    eslesen = next((v for k, v in _el_takimlar.items() if _norm_tk(k) in sl), "")
-                    if eslesen:
-                        aktif_tk = eslesen
-                        continue
-                if aktif_tk and any(w in s.lower() for w in ("out", "doubtful", "questionable", "ruled out", "sidelined", "injury", "knee", "ankle", "hamstring", "back", "shoulder", "illness", "wrist", "foot", "calf")):
-                    sakat_map[aktif_tk] = sakat_map.get(aktif_tk, 0) + 1
+        r_idx = requests.get("https://" + "basketnews." + "com/leagues/25-euroleague/news.html", headers=hdr, timeout=5)
+        _rapor_url = ""
+        if r_idx.status_code == 200:
+            _m_lnk = _re_inj.search(r'href="(/news-\d+-euroleague-injury-report[^"]*\.html)"', r_idx.text, _re_inj.IGNORECASE)
+            if _m_lnk:
+                _rapor_url = "https://" + "basketnews." + "com" + _m_lnk.group(1)
+        if _rapor_url:
+            r_bn = requests.get(_rapor_url, headers=hdr, timeout=6)
+            if r_bn.status_code == 200:
+                temiz_html = _re_inj.sub(r"<[^>]+>", "\n", r_bn.text)
+                satirlar = [s.strip() for s in temiz_html.splitlines() if s.strip()]
+                _el_takimlar = {
+                    "anadolu efes": "efes", "efes": "efes",
+                    "fenerbahce": "fenerbahce", "crvena zvezda": "redstar", "red star": "redstar",
+                    "hapoel": "hapoel", "olimpia milan": "milano", "armani milan": "milano", "milan": "milano",
+                    "bayern": "bayern", "paris": "paris",
+                    "real madrid": "realmadrid", "barcelona": "barcelona",
+                    "baskonia": "baskonia", "maccabi": "maccabi",
+                    "virtus": "virtus", "partizan": "partizan",
+                    "olympiacos": "olympiacos", "panathinaikos": "panathinaikos",
+                    "monaco": "monaco", "zalgiris": "zalgiris", "asvel": "asvel",
+                    "valencia": "valencia", "dubai": "dubai",
+                }
+                aktif_tk = ""
+                for s in satirlar:
+                    sl = _norm_tk(s)
+                    if len(s) <= 45:
+                        eslesen = next((v for k, v in _el_takimlar.items() if _norm_tk(k) in sl), "")
+                        if eslesen:
+                            aktif_tk = eslesen
+                            continue
+                    if aktif_tk and any(w in s.lower() for w in ("out", "doubtful", "questionable", "ruled out", "sidelined", "injury", "knee", "ankle", "hamstring", "back", "shoulder", "illness", "wrist", "foot", "calf")):
+                        sakat_map[aktif_tk] = sakat_map.get(aktif_tk, 0) + 1
     except Exception:
         pass
-
-    # 2. NBA (Resmi ESPN Sakatlik JSON)
     try:
         r_nba = requests.get(f"{_ESPN_SITE_BASE}/basketball/nba/injuries", headers=hdr, timeout=5)
         if r_nba.status_code == 200:
