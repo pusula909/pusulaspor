@@ -298,13 +298,13 @@ def _espn_takim_hucum_savunma(tarih_str):
     return veri
 
 
-@st.cache_data(ttl=5, show_spinner=False)
+@st.cache_data(ttl=15, show_spinner=False)
 def _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str):
     yol = _LIG_ESLESME.get(lig_adi, "")
     if not yol:
         return None
     try:
-        r = requests.get(f"{_ESPN_SITE_BASE}{yol}/scoreboard?dates={tarih_str}", headers=_HDR, timeout=4)
+        r = requests.get(f"{_ESPN_SITE_BASE}{yol}/scoreboard?dates={tarih_str}", headers=_HDR, timeout=2)
         if r.status_code != 200:
             return None
         ev_u, dep_u = _norm_tk(ev_ad), _norm_tk(dep_ad)
