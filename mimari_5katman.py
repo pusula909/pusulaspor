@@ -545,11 +545,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
 
     tarih_str = datetime.now().strftime("%Y%m%d")
     takim_stats = _espn_takim_hucum_savunma(tarih_str)
-    _kuresel_sakat = _kuresel_sakatlik_haritasi(tarih_str)
-    if ev_eksik == 0:
-        ev_eksik = _takim_eksik_sayisi_bul(ev_ad, _kuresel_sakat)
-    if dep_eksik == 0:
-        dep_eksik = _takim_eksik_sayisi_bul(dep_ad, _kuresel_sakat)
+    
     piyasa_map = _canli_piyasa_oranlari_cek(odds_api_key)
 
     ev_u = _norm_tk(ev_ad)
@@ -585,6 +581,11 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     _sak_m = _espn_sakatlik_sayisi(_LIG_ESLESME.get(lig_adi, ""))
     ev_eksik = next((v for k, v in _sak_m.items() if ev_u in k or k in ev_u), 0)
     dep_eksik = next((v for k, v in _sak_m.items() if dep_u in k or k in dep_u), 0)
+    _kuresel_sakat = _kuresel_sakatlik_haritasi(tarih_str)
+    if ev_eksik == 0:
+        ev_eksik = _takim_eksik_sayisi_bul(ev_ad, _kuresel_sakat)
+    if dep_eksik == 0:
+        dep_eksik = _takim_eksik_sayisi_bul(dep_ad, _kuresel_sakat)
     if ev_st and ev_eksik >= 1:
         _carpan_e = max(0.75, 1.0 - (ev_eksik * 0.045))
         ev_st = (round(ev_st[0] * _carpan_e, 2), round(ev_st[1] / _carpan_e, 2), ev_st[2])
