@@ -167,7 +167,7 @@ def _tr_bulten_cek():
                         m_sub = m.get("st")
                         sov = m.get("sov")
                         outcomes = m.get("o", [])
-                        if m_tip == 1 and ms1 == 0.0:
+                        if m_tip in (1, 3, 10) and ms1 == 0.0:
                             for o in outcomes:
                                 nm = str(o.get("n", ""))
                                 od = float(o.get("odd", 0) or 0)
@@ -177,7 +177,7 @@ def _tr_bulten_cek():
                                     msx = od
                                 elif nm == "2":
                                     ms2 = od
-                        elif m_tip in (2, 101, 201) and sov:
+                        elif m_tip in (2, 101, 201, 202) and sov:
                             try:
                                 b_val = float(str(sov).replace(",", "."))
                             except Exception:
