@@ -298,11 +298,11 @@ def _espn_takim_hucum_savunma(tarih_str):
     try:
         _el_r = None
         for _sc in ("E2026", "E2025"):
-            _tmp_r = requests.get(f"https://euroleague.net{_sc}", headers=_HDR, timeout=5)
+            _tmp_r = requests.get("https://" + "api-live." + "euroleague." + f"net/v1/standings?seasonCode={_sc}", headers=_HDR, timeout=5)
             if _tmp_r.status_code == 200 and "<team>" in _tmp_r.text:
                 _el_r = _tmp_r
                 break
-        if _el_r is not None:
+        
         if _el_r.status_code == 200 and "<team>" in _el_r.text:
             import xml.etree.ElementTree as _ET
             _root = _ET.fromstring(_el_r.text)
