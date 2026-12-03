@@ -329,26 +329,42 @@ def _espn_takim_hucum_savunma(tarih_str):
 
 @st.cache_data(ttl=900, show_spinner=False)
 def _kuresel_sakatlik_haritasi(tarih_str):
+    import re as _re_inj
     sakat_map = {}
     hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+
+    # 1. EUROLEAGUE (BasketNews Gunluk Duz HTML Sakatlik Raporu)
     try:
-        import re as _re_inj
-        _el_kodlar = {
-            "ASV": "asvel", "BAR": "barcelona", "BAY": "bayern", "BJK": "besiktas",
-            "CZV": "redstar", "DUB": "dubai", "EFS": "efes", "FBT": "fenerbahce",
-            "HTA": "hapoel", "KBA": "baskonia", "MIL": "milano", "MTA": "maccabi",
-            "OLY": "olympiacos", "PAO": "panathinaikos", "PAR": "partizan",
-            "PBB": "paris", "RMB": "realmadrid", "VBC": "valencia", "VIR": "virtus", "ZAL": "zalgiris"
-        }
-        r_el = requests.get("https://" + "www.rotowire." + "com/euro/news.php?view=injuries", headers=hdr, timeout=6)
-        if r_el.status_code == 200:
-            for _kod, _tk_norm in _el_kodlar.items():
-                _sayi = len(_re_inj.findall(rf">\s*{_kod}\s*<", r_el.text))
-                if _sayi > 0:
-                    sakat_map[_tk_norm] = _sayi
+        r_bn = requests.get("https://" + "m.basketnews." + "com/news-212393-euroleague-injury-report-updated.html", headers=hdr, timeout=6)
+        if r_bn.status_code == 200:
+            temiz_html = _re_inj.sub(r"<[^>]+>", "\n", r_bn.text)
+            satirlar = [s.strip() for s in temiz_html.splitlines() if s.strip()]
+            _el_takimlar = {
+                "anadolu efes": "efes", "efes": "efes",
+                "fenerbahce": "fenerbahce", "crvena zvezda": "redstar", "red star": "redstar",
+                "hapoel": "hapoel", "olimpia milan": "milano", "armani milan": "milano", "milan": "milano",
+                "bayern": "bayern", "paris": "paris",
+                "real madrid": "realmadrid", "barcelona": "barcelona",
+                "baskonia": "baskonia", "maccabi": "maccabi",
+                "virtus": "virtus", "partizan": "partizan",
+                "olympiacos": "olympiacos", "panathinaikos": "panathinaikos",
+                "monaco": "monaco", "zalgiris": "zalgiris", "asvel": "asvel",
+                "valencia": "valencia", "dubai": "dubai",
+            }
+            aktif_tk = ""
+            for s in satirlar:
+                sl = _norm_tk(s)
+                if len(s) <= 45:
+                    eslesen = next((v for k, v in _el_takimlar.items() if _norm_tk(k) in sl), "")
+                    if eslesen:
+                        aktif_tk = eslesen
+                        continue
+                if aktif_tk and any(w in s.lower() for w in ("out", "doubtful", "questionable", "ruled out", "sidelined", "injury", "knee", "ankle", "hamstring", "back", "shoulder", "illness", "wrist", "foot", "calf")):
+                    sakat_map[aktif_tk] = sakat_map.get(aktif_tk, 0) + 1
     except Exception:
         pass
 
+    # 2. NBA (Resmi ESPN Sakatlik JSON)
     try:
         r_nba = requests.get(f"{_ESPN_SITE_BASE}/basketball/nba/injuries", headers=hdr, timeout=5)
         if r_nba.status_code == 200:
@@ -360,6 +376,7 @@ def _kuresel_sakatlik_haritasi(tarih_str):
     except Exception:
         pass
 
+    # 3. FUTBOL TUM LIGLER (Super Lig + Avrupa Ligleri - ESPN + RotoWire Duz Metin)
     for _f_lig in ("tur.1", "eng.1", "esp.1", "ger.1", "ita.1", "fra.1", "uefa.champions", "uefa.europa"):
         try:
             r_fb = requests.get(f"{_ESPN_SITE_BASE}/soccer/{_f_lig}/injuries", headers=hdr, timeout=4)
@@ -371,6 +388,17 @@ def _kuresel_sakatlik_haritasi(tarih_str):
                         sakat_map[tk_ad] = max(sakat_map.get(tk_ad, 0), len(injs))
         except Exception:
             continue
+
+    try:
+        r_rw_fb = requests.get("https://" + "www.rotowire." + "com/soccer/news.php?view=injuries", headers=hdr, timeout=5)
+        if r_rw_fb.status_code == 200:
+            for m_tk in _re_inj.findall(r'class="news-update__player-link"[^>]*>.*?</div>\s*<div[^>]*>(.*?)</div>', r_rw_fb.text, _re_inj.DOTALL):
+                tk_clean = _norm_tk(_re_inj.sub(r"<[^>]+>", "", m_tk))
+                if tk_clean and len(tk_clean) >= 4:
+                    sakat_map[tk_clean] = sakat_map.get(tk_clean, 0) + 1
+    except Exception:
+        pass
+
     return sakat_map
 
 
@@ -387,7 +415,8 @@ def _takim_eksik_sayisi_bul(tk_ad, sakat_map):
         "fenerbahce": "fenerbahce", "anadoluefes": "efes",
         "baskonia": "baskonia", "maccabi": "maccabi",
         "partizan": "partizan", "virtus": "virtus",
-        "hapoel": "hapoel", "paris": "paris",
+        "hapoel": "hapoel", "paris": "paris", "valencia": "valencia",
+        "realmadrid": "realmadrid", "barcelona": "barcelona",
         "galatasaray": "galatasaray", "besiktas": "besiktas", "trabzonspor": "trabzon",
     }
     for _k1, _k2 in _alias.items():
