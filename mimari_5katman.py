@@ -327,7 +327,76 @@ def _espn_takim_hucum_savunma(tarih_str):
         pass
     return veri
 
+@st.cache_data(ttl=900, show_spinner=False)
+def _kuresel_sakatlik_haritasi(tarih_str):
+    sakat_map = {}
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+    try:
+        r_el = requests.get("https://" + "www.rotowire." + "com/euroleague/injury-report.php", headers=hdr, timeout=6)
+        if r_el.status_code == 200:
+            import re as _re_inj
+            satirlar = _re_inj.findall(r'<tr[^>]*>(.*?)</tr>', r_el.text, _re_inj.DOTALL)
+            for tr in satirlar:
+                if "Out" in tr or "Questionable" in tr or "Doubtful" in tr or "Game-Time" in tr:
+                    td_ler = _re_inj.findall(r'<td[^>]*>(.*?)</td>', tr, _re_inj.DOTALL)
+                    if len(td_ler) >= 2:
+                        tk_ham = _re_inj.sub(r'<[^>]+>', '', td_ler[1]).strip()
+                        if tk_ham and len(tk_ham) >= 3:
+                            kn = _norm_tk(tk_ham)
+                            sakat_map[kn] = sakat_map.get(kn, 0) + 1
+    except Exception:
+        pass
 
+    try:
+        r_nba = requests.get(f"{_ESPN_SITE_BASE}/basketball/nba/injuries", headers=hdr, timeout=5)
+        if r_nba.status_code == 200:
+            for item in r_nba.json().get("injuries", []):
+                tk_ad = _norm_tk(item.get("displayName", "") or (item.get("team") or {}).get("displayName", ""))
+                injs = item.get("injuries", [])
+                if tk_ad and injs:
+                    sakat_map[tk_ad] = max(sakat_map.get(tk_ad, 0), len(injs))
+    except Exception:
+        pass
+
+    for _f_lig in ("tur.1", "eng.1", "esp.1", "ger.1", "ita.1", "fra.1", "uefa.champions", "uefa.europa"):
+        try:
+            r_fb = requests.get(f"{_ESPN_SITE_BASE}/soccer/{_f_lig}/injuries", headers=hdr, timeout=4)
+            if r_fb.status_code == 200:
+                for item in r_fb.json().get("injuries", []):
+                    tk_ad = _norm_tk(item.get("displayName", "") or (item.get("team") or {}).get("displayName", ""))
+                    injs = item.get("injuries", [])
+                    if tk_ad and injs:
+                        sakat_map[tk_ad] = max(sakat_map.get(tk_ad, 0), len(injs))
+        except Exception:
+            continue
+    return sakat_map
+
+
+def _takim_eksik_sayisi_bul(tk_ad, sakat_map):
+    if not tk_ad or not sakat_map:
+        return 0
+    kn = _norm_tk(tk_ad)
+    if kn in sakat_map:
+        return sakat_map[kn]
+    _alias = {
+        "crvenazvezda": "redstar", "kizilyildiz": "redstar",
+        "olimpia": "milano", "armani": "milano", "milan": "milano",
+        "munich": "bayern", "munih": "bayern",
+        "fenerbahce": "fenerbahce", "anadoluefes": "efes",
+        "baskonia": "baskonia", "maccabi": "maccabi",
+        "partizan": "partizan", "virtus": "virtus",
+        "hapoel": "hapoel", "paris": "paris",
+        "galatasaray": "galatasaray", "besiktas": "besiktas", "trabzonspor": "trabzon",
+    }
+    for _k1, _k2 in _alias.items():
+        if _k1 in kn:
+            for sk_k, sk_v in sakat_map.items():
+                if _k2 in sk_k or _k1 in sk_k:
+                    return sk_v
+    for sk_k, sk_v in sakat_map.items():
+        if (len(kn) >= 5 and kn[:5] in sk_k) or (len(sk_k) >= 5 and sk_k[:5] in kn):
+            return sk_v
+    return 0
 @st.cache_data(ttl=15, show_spinner=False)
 def _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str):
     yol = _LIG_ESLESME.get(lig_adi, "")
@@ -476,6 +545,11 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
 
     tarih_str = datetime.now().strftime("%Y%m%d")
     takim_stats = _espn_takim_hucum_savunma(tarih_str)
+    _kuresel_sakat = _kuresel_sakatlik_haritasi(tarih_str)
+    if ev_eksik == 0:
+        ev_eksik = _takim_eksik_sayisi_bul(ev_ad, _kuresel_sakat)
+    if dep_eksik == 0:
+        dep_eksik = _takim_eksik_sayisi_bul(dep_ad, _kuresel_sakat)
     piyasa_map = _canli_piyasa_oranlari_cek(odds_api_key)
 
     ev_u = _norm_tk(ev_ad)
