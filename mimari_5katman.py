@@ -881,6 +881,8 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         bek_fark = (ev_skor - dep_skor) + ((bek_ev - bek_dep) * _b_kalan)
         sigma_fark = max(4.0, round(sigma_fark * math.sqrt(_b_kalan), 1))
         sigma_top = max(5.0, round(sigma_top * math.sqrt(_b_kalan), 1))
+        except Exception:
+            pass  
     else:
         _canli_hiz, _sezon_hiz = 0.0, 0.0
 
