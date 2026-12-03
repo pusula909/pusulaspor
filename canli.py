@@ -1849,16 +1849,16 @@ else:
     def _lig_hizli_cek(_item):
         _la, _ay = _item
         if _ay == "euroleague_resmi":
-            return _la, {}
+            return _la, _ay, {}
         try:
-            return _la, requests.get(f"{url_basi}{_ay}/scoreboard?dates={tarih}&limit=100", headers=basliklar, timeout=5).json()
+            return _la, _ay, requests.get(f"{url_basi}{_ay}/scoreboard?dates={tarih}&limit=100", headers=basliklar, timeout=5).json()
         except Exception:
-            return _la, {}
+            return _la, _ay, {}
     with _TPE(max_workers=12) as _ex:
         _paralel_sonuc = list(_ex.map(_lig_hizli_cek, secili_ligler))
     if any(_ay == "euroleague_resmi" for _, _ay in secili_ligler):
-        _paralel_sonuc.append(("EuroLeague", _el_get(tarih)))
-    for aktif_lig_ad, r in _paralel_sonuc:
+        _paralel_sonuc.append(("EuroLeague", "euroleague_resmi", _el_get(tarih)))
+    for aktif_lig_ad, aktif_yol, r in _paralel_sonuc:
         for ev in r.get("events", list()):
             try:
                 mac_id = ev.get("id", "")
