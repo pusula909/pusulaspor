@@ -296,7 +296,13 @@ def _espn_takim_hucum_savunma(tarih_str):
         except Exception:
             continue
     try:
-        _el_r = requests.get("https://euroleague.net", headers=_HDR, timeout=4)
+        _el_r = None
+        for _sc in ("E2026", "E2025"):
+            _tmp_r = requests.get(f"https://euroleague.net{_sc}", headers=_HDR, timeout=5)
+            if _tmp_r.status_code == 200 and "<team>" in _tmp_r.text:
+                _el_r = _tmp_r
+                break
+        if _el_r is not None:
         if _el_r.status_code == 200 and "<team>" in _el_r.text:
             import xml.etree.ElementTree as _ET
             _root = _ET.fromstring(_el_r.text)
@@ -535,8 +541,8 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
     except Exception:
         pass
 
-    _basket_tk = ("basketball", "basket", "anadolu efes", "fenerbahce", "olympiacos", "panathinaikos", "maccabi", "zalgiris", "virtus bologna", "partizan", "crvena zvezda", "armani", "baskonia", "valencia", "asvel", "monaco", "alba berlin", "paris basketball", "hapoel")
-    _basket_mi = str(spor).lower() in ("basketbol", "basketball") or _LIG_ESLESME.get(lig_adi, "").startswith("basketball") or any(k in str(lig_adi).lower() for k in ("nba", "euroleague", "eurocup", "basket", "acb", "lba", "bbl", "lnb")) or any(t in f"{ev_ad} {dep_ad}".lower() for t in _basket_tk)
+    _basket_tk = ("basketball", "basket", "anadolu efes", "fenerbahce", "olympiacos", "panathinaikos", "maccabi", "zalgiris", "virtus bologna", "partizan", "crvena zvezda", "armani", "baskonia", "valencia", "asvel", "monaco", "alba berlin", "paris basketball", "hapoel", "bayern munich")
+    _basket_mi = str(spor).lower() in ("basketbol", "basketball") or _LIG_ESLESME.get(lig_adi, "").startswith("basketball") or any(k in str(lig_adi).lower() for k in ("nba", "euroleague", "eurocup", "basket", "acb", "lba", "bbl", "lnb")) or any(t in f"{ev_ad} {dep_ad}".lower() for t in _basket_tk) or ("real madrid" in ev_ad.lower() and "barcelona" in dep_ad.lower() and ("euroleague" in str(lig_adi).lower() or "basket" in str(lig_adi).lower() or ev_ad.isupper()))
     if spor == "Futbol" and not _basket_mi:
         lig_ort_gol = _LIG_GOL_ORT.get(lig_adi, 1.42)
         if ev_st and dep_st:
