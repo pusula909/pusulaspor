@@ -140,26 +140,43 @@ def gercek_oranlari_getir(lig_adi, lig_yolu=""):
     return mac_sozluk
 
 
-@st.cache_data(ttl=10, show_spinner=False)
-for m in ev.get("m", []):
+@st.cache_data(ttl=15, show_spinner=False)
+def _tr_bulten_cek():
+    sonuc = {}
+    hdr = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Accept": "application/json",
+    }
+    for sp_id in (1, 2):
+        for tip in ("pre", "live"):
+            try:
+                u = "https://" + "sportsbookv2." + "iddaa." + f"com/sportsbook/events?st={sp_id}&type={tip}&version=0"
+                r = requests.get(u, headers=hdr, timeout=5)
+                if r.status_code != 200:
+                    continue
+                veri = r.json().get("data", {}).get("events", [])
+                for ev in veri:
+                    ev_ad = ev.get("hn", "")
+                    dep_ad = ev.get("an", "")
+                    if not ev_ad or not dep_ad:
+                        continue
+                    ms1, msx, ms2, barem, ust, alt, hdp = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+                    tum_baremler = []
+                    for m in ev.get("m", []):
+                        m_tip = m.get("t")
                         sov = m.get("sov")
                         outcomes = m.get("o", [])
-                        if not outcomes:
-                            continue
-                        if m.get("t") in (1, 3, 10) and ms1 == 0.0:
-                            _tmp1, _tmpx, _tmp2 = 0.0, 0.0, 0.0
+                        if m_tip in (1, 3, 10) and ms1 == 0.0:
                             for o in outcomes:
                                 nm = str(o.get("n", "")).strip()
                                 od = float(o.get("odd", 0) or 0)
                                 if nm in ("1", "MS 1"):
-                                    _tmp1 = od
+                                    ms1 = od
                                 elif nm in ("0", "X", "MS X"):
-                                    _tmpx = od
+                                    msx = od
                                 elif nm in ("2", "MS 2"):
-                                    _tmp2 = od
-                            if _tmp1 > 1.01 or _tmp2 > 1.01:
-                                ms1, msx, ms2 = _tmp1, _tmpx, _tmp2
-                        elif sov:
+                                    ms2 = od
+                        elif m_tip in (2, 101, 201, 202) and sov:
                             try:
                                 b_val = float(str(sov).replace(",", "."))
                             except Exception:
@@ -175,7 +192,6 @@ for m in ev.get("m", []):
                             _barem_gecerli = (1.5 <= b_val <= 6.5) if sp_id == 1 else (b_val >= 110.0)
                             if _barem_gecerli and (uo > 1.01 or ao > 1.01):
                                 if not any(b["barem"] == b_val for b in tum_baremler):
-                                    tum_baremler.append({"barem": b_val, "ust": uo or 1.85, "alt": ao or 1.85})
                                     tum_baremler.append({"barem": b_val, "ust": uo or 1.85, "alt": ao or 1.85})
                     if tum_baremler:
                         tum_baremler.sort(key=lambda x: abs((x["ust"] or 1.85) - (x["alt"] or 1.85)))
