@@ -202,7 +202,7 @@ def _canli_piyasa_oranlari_cek(odds_api_key):
         except Exception:
             continue
     return sozluk
-@st.cache_data(ttl=20, show_spinner=False)
+@st.cache_data(ttl=5, show_spinner=False)
 def _espn_sinirsiz_oranlar(yol):
     oran_map = {}
     if not yol or "/" not in yol:
@@ -298,7 +298,7 @@ def _espn_takim_hucum_savunma(tarih_str):
     return veri
 
 
-@st.cache_data(ttl=45, show_spinner=False)
+@st.cache_data(ttl=5, show_spinner=False)
 def _canli_saha_baski_getir(lig_adi, ev_ad, dep_ad, tarih_str):
     yol = _LIG_ESLESME.get(lig_adi, "")
     if not yol:
