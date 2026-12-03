@@ -37,7 +37,7 @@ st.markdown("<style>[data-testid='stAppViewContainer'], .stApp, div[data-stale='
 _canli_otomatik_tetik()
 
     
-@st.cache_data(ttl=30, show_spinner=False)
+@st.cache_data(ttl=5, show_spinner=False)
 def _el_get(t):
     ev = list()
     try:
