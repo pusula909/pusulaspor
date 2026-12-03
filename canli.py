@@ -1892,6 +1892,7 @@ else:
                         st.toast(f"SKOR DEGISTI! {ev_ad} {skor_gosterim} {dep_ad}")
                     st.session_state.eski_skorlar[mac_id] = skor_gosterim
                 iy_ceyrek_str = periyot_ve_iy_cikar(ev_t, dep_t, spor, state)
+                if aktif_yol == "euroleague_resmi" or "euroleague" in aktif_lig_ad.lower() or "basket" in aktif_lig_ad.lower(): spor = "Basketbol"
                 ozet_tahmin = ""
                 _saha_ozet, _etki_p, _tempo_p, _kritik_al = "Saha & Kadro Dengeli", 0.0, 0.0, ""
                 if state == "in":
