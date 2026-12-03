@@ -1973,7 +1973,7 @@ else:
         </style>
         """, unsafe_allow_html=True)
 import os as _os_s, json as _js_s, re as _re_s
-_sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": %62}
+_sv_bilgi = _js_s.load(open("sistem_versiyon.json", "r", encoding="utf-8")) if _os_s.path.exists("sistem_versiyon.json") else {"surum": 1.0, "esik": 62}
 if not maclar:
     st.info(f"📅 Seçili tarihte ({tarih}) aktif/başlamamış yeni maç kalmadı; aşağıda o güne ait Performans Karnesi sonuçları listelenmektedir.")
 _ara_q = st.text_input("🔍 Takım veya Tahmin Ara (Futbol / Basketbol)", placeholder="Örn: Barcelona, Lakers, 2.5 ÜST, MS 1...", key=f"alt_karne_{_import_f_tim}")
