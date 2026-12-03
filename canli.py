@@ -1985,7 +1985,7 @@ def _temiz_tk_ad(_ad_ham):
     return " ".join(_ad_ham.split()).title() if _ad_ham.isupper() else " ".join(_ad_ham.split())
 _kart_html = [f"<div class='pro-wrap'><div class='pro-head'><div class='pro-title'>⚡ {lig} · Canlı Analiz & Akış Terminali</div><div class='pro-sub'>{len(maclar)} Karşılaşma · v{_sv_bilgi.get('surum',1.0)} · Eşik %{_sv_bilgi.get('esik',62)}</div></div>"]
 for _m in sorted(maclar, key=lambda x: (0 if "CANLI" in str(x.get("Dakika / Çeyrek","")) else (2 if ("Bitti" in str(x.get("Dakika / Çeyrek","")) or "MS (" in str(x.get("Dakika / Çeyrek",""))) else 1))):
-    _dk = str(_m.get("Dakika / Çeyrek", ""))
+    _dk = str(next((v for k, v in _m.items() if any(x in k for x in ("Dakika", "Saat", "Durum", "Çeyrek")) and v), ""))
     _skr_val = str(_m.get("Canlı Skor", "vs"))
     _skr_html = f"<div class='p-skor-mini'>{_skr_val}</div>" if _skr_val and _skr_val != "vs" else ""
     _dk_h = f"<div class='p-time-box'><span class='p-live'>{_dk}</span>{_skr_html}</div>" if "CANLI" in _dk else f"<div class='p-time-box'><span class='p-dk'>{_dk}</span>{_skr_html}</div>"
