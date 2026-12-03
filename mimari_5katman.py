@@ -856,7 +856,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 )
             )
             _m_saat = re.search(r"(\d{1,2}):(\d{2})", _dm_b)
-            _m_sn = re.search(r"(?:^|\s)(\d{1,2}\.\d+)\s*-", _dm_b)
+            _m_sn = re.search(r"(?:^|\s)(\d{1,2}\.\d)\s*-", _dm_b)
             if "HALF" in _dm_b or "DEVRE" in _dm_b:
                 _gecen_dk = _per_sure * 2.0
             elif "SONU" in _dm_b or "END" in _dm_b:
@@ -868,14 +868,20 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
                 _kalan_per_dk = float(_m_sn.group(1)) / 60.0
                 _gecen_dk = ((_p_no - 1) * _per_sure) + max(0.5, _per_sure - _kalan_per_dk)
             else:
-                _gecen_dk = (_p_no - 0.5) * _per_sure
+                _ceyrek_skor_sayisi = len(re.findall(r"\d+\s*-\s*\d+", _dm_b))
+                if _ceyrek_skor_sayisi >= 2 and _p_no >= 2:
+                   _gecen_dk = ((_p_no - 1) * _per_sure) + (_per_sure * 0.45)
+            else:
+                _tahmini_per_dk = min(_per_sure * 0.95, max(_per_sure * 0.25, ((ev_skor + dep_skor) / max(1.0, bek_ev + bek_dep)) * _toplam_sure))
+                _gecen_dk = max((_p_no - 1) * _per_sure + 1.5, _tahmini_per_dk)
 
-            _gecen_dk = max(1.0, min(_toplam_sure - 1.0, _gecen_dk))
-            _kalan_dk = max(1.0, _toplam_sure - _gecen_dk)
-            _canli_hiz = (ev_skor + dep_skor) / _gecen_dk
-            _sezon_hiz = (bek_ev + bek_dep) / _toplam_sure
-            _karma_hiz = (_canli_hiz * 0.65) + (_sezon_hiz * 0.35)
-            bek_top = round((ev_skor + dep_skor) + (_karma_hiz * _kalan_dk), 1)
+        _gecen_dk = max(1.5, min(_toplam_sure - 1.0, _gecen_dk))
+        _kalan_dk = max(1.0, _toplam_sure - _gecen_dk)
+        _canli_hiz = (ev_skor + dep_skor) / _gecen_dk
+        _sezon_hiz = (bek_ev + bek_dep) / _toplam_sure
+        _canli_agirlik = min(0.75, max(0.15, (_gecen_dk / _toplam_sure) * 0.85))
+        _karma_hiz = (_canli_hiz * _canli_agirlik) + (_sezon_hiz * (1.0 - _canli_agirlik))
+        bek_top = round((ev_skor + dep_skor) + (_karma_hiz * _kalan_dk), 1)
             _b_kalan = _kalan_dk / _toplam_sure
             bek_fark = (ev_skor - dep_skor) + ((bek_ev - bek_dep) * _b_kalan)
             sigma_fark = max(4.0, round(sigma_fark * math.sqrt(_b_kalan), 1))
