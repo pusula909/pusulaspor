@@ -867,7 +867,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
             elif _m_sn:
                 _kalan_per_dk = float(_m_sn.group(1)) / 60.0
                 _gecen_dk = ((_p_no - 1) * _per_sure) + max(0.5, _per_sure - _kalan_per_dk)
-        else:
+    else:
             _cs = len(re.findall(r"\d+\s*-\s*\d+", _dm_b))
             _gecen_dk = ((_p_no - 1) * _per_sure) + (_per_sure * (0.55 if _cs >= 2 else 0.45))
         _gecen_dk = max(1.5, min(_toplam_sure - 1.0, _gecen_dk))
@@ -881,7 +881,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         bek_fark = (ev_skor - dep_skor) + ((bek_ev - bek_dep) * _b_kalan)
         sigma_fark = max(4.0, round(sigma_fark * math.sqrt(_b_kalan), 1))
         sigma_top = max(5.0, round(sigma_top * math.sqrt(_b_kalan), 1))
-        else:
+    else:
         _canli_hiz, _sezon_hiz = 0.0, 0.0
 
         p1 = 1.0 - _normal_cdf(0.0, bek_fark, sigma_fark)
