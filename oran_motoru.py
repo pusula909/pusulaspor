@@ -328,6 +328,7 @@ def mac_oran_bul(lig_adi, ev_ad, dep_ad, lig_yolu="", ev_skor=0, dep_skor=0, sta
             "munich": "munih", "bayern": "bayern",
             "cologne": "koln", "copenhagen": "kopenhag", "athens": "atina",
             "olympiacos": "olympiakos", "fenerbahce": "fenerbahce",
+            "anadoluefes": "efes", "valencia": "valencia", "partizan": "partizan",
             "besiktas": "besiktas", "galatasaray": "galatasaray", "trabzonspor": "trabzon",
             "basaksehir": "basaksehir", "kasimpasa": "kasimpasa", "goztepe": "goztepe",
             "antalyaspor": "antalya", "konyaspor": "konya", "sivasspor": "sivas",
