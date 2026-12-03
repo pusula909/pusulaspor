@@ -748,13 +748,12 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         )
 
         if state == "in" and (ev_skor + dep_skor) > 0:
-            _sezon_top = round(bek_ev + bek_dep, 1)
-            _canli_piyasa_gecerli = piyasa_hat > 0 and abs(piyasa_hat - bek_top) <= 18.0 and abs(piyasa_hat - _sezon_top) > 1.5
-            canli_hat = (
-                piyasa_hat
-                if _canli_piyasa_gecerli
-                else (round(bek_top - 2.5) + 0.5 if _canli_hiz > _sezon_hiz else round(bek_top + 2.5) - 0.5)
-            )
+        _canli_piyasa_gecerli = piyasa_hat > 0
+        canli_hat = (
+            piyasa_hat
+            if _canli_piyasa_gecerli
+            else (round(bek_top - 4.5) + 0.5 if _canli_hiz > _sezon_hiz else round(bek_top + 4.5) - 0.5)
+        )
             _p_cu = 1.0 - _normal_cdf(canli_hat, bek_top, sigma_top)
             _yz_cu = int(round(_p_cu * 100))
             if _yz_cu >= 56:
@@ -822,8 +821,7 @@ def bes_katman_analiz(spor, lig_adi, ev_ad, dep_ad, ev_rec, dep_rec, state="pre"
         pass
 
     canli_mi = state == "in"
-    if canli_mi:
-        b_oran = 0.0
+    
     pas_mi = "PAS GEC" in ana_tercih
     ev_yuzde = round(((guven / 100.0) * b_oran - 1.0) * 100, 1) if (b_oran and b_oran > 1.01) else 0.0
     askida_mi = bool(b_oran and b_oran > 1.01 and ev_yuzde > 40.0)
